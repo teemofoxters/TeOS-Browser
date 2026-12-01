@@ -1,0 +1,19 @@
+{
+  "name": "teos-browser",
+  "version": "0.8.0",
+  "productName": "TeOS Browser",
+  "desktopName": "teos-browser",
+  "description": "TeOS Browser — a Chromium-based browser for desktop platforms",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --config electron-builder.config.cjs --mac dmg zip --x64 --arm64",
+    "dist:win": "electron-builder --config electron-builder.config.cjs --win zip --x64",
+    "dist:linux": "electron-builder --config electron-builder.config.cjs --linux AppImage --x64"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "^26.0.12"
+  }
+}

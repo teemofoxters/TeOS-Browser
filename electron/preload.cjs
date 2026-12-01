@@ -1,0 +1,12 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('lin', {
+  command: (type, value) => ipcRenderer.send('browser:command', { type, ...(value === undefined ? {} : typeof value === 'object' ? value : { value }) }),
+  onState: callback => ipcRenderer.on('browser:state', (_event, state) => callback(state)),
+  onBookmarkRequest: callback => ipcRenderer.on('browser:bookmark-request', (_event, page) => callback(page)),
+  saveBookmark: page => ipcRenderer.send('browser:bookmark-result', page),
+  onBookmarkSave: callback => ipcRenderer.on('browser:bookmark-save', (_event, page) => callback(page)),
+  onPipResult: callback => ipcRenderer.on('browser:pip-result', (_event, ok) => callback(ok)),
+  onAccountResult: callback => ipcRenderer.on('browser:account-result', (_event, result) => callback(result)),
+  onAccountSyncData: callback => ipcRenderer.on('browser:account-sync-data', (_event, data) => callback(data)),
+  onMaterialUnlockResult: callback => ipcRenderer.on('browser:material-unlock-result', (_event, result) => callback(result))
+});

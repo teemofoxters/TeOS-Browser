@@ -1,0 +1,381 @@
+const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Menu, safeStorage } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
+const { promisify } = require('node:util');
+const packageInfo = require('../package.json');
+
+const PRODUCT_NAME = process.platform === 'linux' ? 'TeOS Browser Beta' : 'TeOS Browser';
+app.setName(PRODUCT_NAME);
+if (process.platform === 'win32') app.setAppUserModelId('com.teos.browser');
+app.userAgentFallback = `${app.userAgentFallback} TeOSBrowser/${packageInfo.version}`;
+
+const scryptAsync = promisify(scrypt);
+const RELEASE_LABEL = 'TeOS Browser Technical Preview 1 Beta 1';
+const BUILD_CODENAME = ({ darwin: 'linBrowser_0x3', win32: 'TeOSBrowser_0x91', linux: 'linuxBrowserBeta_931x345' })[process.platform] || 'TeOSBrowser_0x91';
+const MATERIAL_PASSWORD_SALT = Buffer.from('12801a8988fca318c7dea57856fcdc5e', 'hex');
+const MATERIAL_PASSWORD_HASH = Buffer.from('ccab70e11dd15150458349ca2f6edf7fe18a41bffa01716118a5058e78de6ba7', 'hex');
+const PASSWORD_SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
+const CHROME_HEIGHT = 112;
+let win;
+let tabs = [];
+let selectedId;
+let history = [];
+let downloads = [];
+const defaultPrefs = () => ({ engine: 'DuckDuckGo', theme: 'blend', dark: false, home: 'teos://home', restore: true, accountServer: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+let prefs = defaultPrefs();
+let profiles = [{ id: 'default', name: 'Мой профиль' }];
+let profile = profiles[0];
+let profileDir = '';
+let profileDb = '';
+let legacyDb = '';
+let accountSession = null;
+let accountFile = '';
+let localAccountsFile = '';
+let materialUnlockFailures = 0;
+let materialUnlockUntil = 0;
+const adHosts = ['doubleclick.net','googlesyndication.com','googleadservices.com','adservice.google.com','adnxs.com','adsrvr.org','criteo.com','taboola.com','outbrain.com','scorecardresearch.com','amazon-adsystem.com','rubiconproject.com','pubmatic.com','openx.net','casalemedia.com','quantserve.com','hotjar.com','segment.io','mixpanel.com','analytics.tiktok.com'];
+const engines = {
+  DuckDuckGo: q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`,
+  Google: q => `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+  Bing: q => `https://www.bing.com/search?q=${encodeURIComponent(q)}`,
+  Yahoo: q => `https://search.yahoo.com/search?p=${encodeURIComponent(q)}`
+};
+const id = () => Math.random().toString(36).slice(2, 11);
+const selected = () => tabs.find(t => t.id === selectedId);
+
+function state() {
+  const current = selected();
+  return { productName: PRODUCT_NAME, releaseLabel: RELEASE_LABEL, buildCodename: BUILD_CODENAME, platform: process.platform, tabs: tabs.map(({ id, title, url, pinned, group, isPrivate, loading }) => ({ id, title, url, pinned, group, isPrivate, loading })), selectedId,
+    address: current?.url || '', canGoBack: !!current?.view.webContents.navigationHistory?.canGoBack(), canGoForward: !!current?.view.webContents.navigationHistory?.canGoForward(),
+    title: current?.title || '', history: history.slice(0, 30), downloads: downloads.slice(0, 20), prefs,
+    account: accountSession ? { authenticated: true, nickname: accountSession.user.nickname, email: accountSession.user.email, email2fa: accountSession.user.email2fa, local: !!accountSession.user.local } : { authenticated: false, local: false },
+    profile: { id: profile.id, name: profile.name, guest: !!profile.guest }, profiles: profiles.map(({id,name}) => ({id,name})) };
+}
+function sendState() { if (win && !win.isDestroyed()) win.webContents.send('browser:state', state()); }
+async function loadAccountSession() {
+  try { if (accountFile && fs.existsSync(accountFile) && await safeStorage.isAsyncEncryptionAvailable()) accountSession = JSON.parse(await safeStorage.decryptStringAsync(fs.readFileSync(accountFile))); } catch { accountSession = null; }
+}
+async function storeAccountSession(next) {
+  accountSession = next;
+  try {
+    if (!accountFile) return false;
+    if (!next) { if (fs.existsSync(accountFile)) fs.unlinkSync(accountFile); return true; }
+    if (!(await safeStorage.isAsyncEncryptionAvailable())) return false;
+    const encrypted = await safeStorage.encryptStringAsync(JSON.stringify(next));
+    fs.mkdirSync(path.dirname(accountFile), { recursive: true });
+    const temp = `${accountFile}.tmp`;
+    fs.writeFileSync(temp, encrypted, { mode: 0o600 });
+    fs.renameSync(temp, accountFile);
+    return true;
+  } catch { return false; }
+}
+function validateAccountPassword(password) {
+  const length = [...password].length;
+  if (length < 12 || length > 128) throw new Error('Пароль должен содержать от 12 до 128 символов.');
+  const normalized = password.normalize('NFKC').toLowerCase();
+  if (/^(.)\1{11,}$/u.test(normalized) || ['password123456','qwerty123456','123456789012','iloveyou1234','admin1234567'].includes(normalized)) {
+    throw new Error('Этот пароль слишком легко угадать. Придумайте длинную уникальную фразу.');
+  }
+}
+function readLocalAccounts() {
+  if (!localAccountsFile || !fs.existsSync(localAccountsFile)) return { version: 1, accounts: [] };
+  const data = JSON.parse(fs.readFileSync(localAccountsFile, 'utf8'));
+  if (data?.version !== 1 || !Array.isArray(data.accounts)) throw new Error('Файл локальных аккаунтов повреждён и не был изменён.');
+  return data;
+}
+function writeLocalAccounts(data) {
+  fs.mkdirSync(path.dirname(localAccountsFile), { recursive: true });
+  const temp = `${localAccountsFile}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(temp, JSON.stringify(data, null, 2), { mode: 0o600 });
+    fs.renameSync(temp, localAccountsFile);
+    if (process.platform !== 'win32') fs.chmodSync(localAccountsFile, 0o600);
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch {}
+    throw error;
+  }
+}
+async function hashAccountPassword(password, salt = randomBytes(16)) {
+  const hash = await scryptAsync(password, salt, 64, PASSWORD_SCRYPT);
+  return { scheme: 'scrypt', N: PASSWORD_SCRYPT.N, r: PASSWORD_SCRYPT.r, p: PASSWORD_SCRYPT.p, salt: salt.toString('hex'), hash: hash.toString('hex') };
+}
+async function handleLocalAccountAction(action, payload, sender) {
+  try {
+    const nickname = String(payload.nickname || '').trim().normalize('NFKC');
+    const nicknameKey = nickname.toLocaleLowerCase();
+    const password = String(payload.password || '');
+    if (!/^[\p{L}\p{N}_.-]{3,24}$/u.test(nickname)) throw new Error('Ник: от 3 до 24 букв, цифр, точек, тире или подчёркиваний.');
+    const store = readLocalAccounts();
+    if (action === 'register') {
+      validateAccountPassword(password);
+      if (payload.email2fa) throw new Error('Код по email заработает после подключения сервера. Для локального аккаунта отключите эту настройку.');
+      const email = String(payload.email || '').trim().toLowerCase() || null;
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Укажите корректный email.');
+      if (store.accounts.some(account => String(account.nicknameKey || account.nickname).toLocaleLowerCase() === nicknameKey)) throw new Error('Такой ник уже занят на этом устройстве.');
+      const passwordRecord = await hashAccountPassword(password);
+      store.accounts.push({ nickname, nicknameKey, email, password: passwordRecord, createdAt: new Date().toISOString() });
+      writeLocalAccounts(store);
+    } else if (action === 'login') {
+      const account = store.accounts.find(item => String(item.nicknameKey || item.nickname).toLocaleLowerCase() === nicknameKey);
+      const salt = account?.password?.salt ? Buffer.from(account.password.salt, 'hex') : Buffer.alloc(16, 0x5a);
+      const expected = account?.password?.hash ? Buffer.from(account.password.hash, 'hex') : Buffer.alloc(64, 0x5a);
+      const cost = account?.password?.N === 32768 ? account.password.N : 16384;
+      const derived = await scryptAsync(password, salt, expected.length, { N: cost, r: account?.password?.r || 8, p: account?.password?.p || 1, maxmem: 64 * 1024 * 1024 });
+      if (!account || derived.length !== expected.length || !timingSafeEqual(derived, expected)) throw new Error('Неверный ник или пароль.');
+    }
+    const user = action === 'register' ? store.accounts.at(-1) : store.accounts.find(item => String(item.nicknameKey || item.nickname).toLocaleLowerCase() === nicknameKey);
+    const sessionStored = await storeAccountSession({ server: 'local', token: randomBytes(32).toString('base64url'), user: { nickname: user.nickname, email: user.email, email2fa: false, local: true } });
+    sendState();
+    sender.send('browser:account-result', { action: `local-${action}`, ok: true, data: { user: { nickname: user.nickname, email: user.email, email2fa: false, local: true }, sessionStored } });
+  } catch (error) {
+    if (!sender.isDestroyed()) sender.send('browser:account-result', { action: `local-${action}`, ok: false, error: error.message || 'Не удалось сохранить локальный аккаунт.' });
+  }
+}
+async function verifyMaterialPassword(password, sender) {
+  if (Date.now() < materialUnlockUntil) {
+    sender.send('browser:material-unlock-result', { ok: false, error: 'Слишком много попыток. Подождите 30 секунд.' });
+    return;
+  }
+  let ok = false;
+  try {
+    const value = String(password || '');
+    if (Buffer.byteLength(value, 'utf8') <= 128) {
+      const actual = await scryptAsync(value, MATERIAL_PASSWORD_SALT, MATERIAL_PASSWORD_HASH.length, PASSWORD_SCRYPT);
+      ok = timingSafeEqual(actual, MATERIAL_PASSWORD_HASH);
+    }
+  } catch {}
+  if (ok) materialUnlockFailures = 0;
+  else if (++materialUnlockFailures >= 5) { materialUnlockFailures = 0; materialUnlockUntil = Date.now() + 30_000; }
+  if (!sender.isDestroyed()) sender.send('browser:material-unlock-result', { ok, error: ok ? '' : 'Пароль не подошёл.' });
+}
+function normalizeAccountServer(value) {
+  let url; try { url = new URL(String(value || '').trim()); } catch { throw new Error('Введите адрес сервера аккаунтов.'); }
+  const local = ['localhost','127.0.0.1','::1'].includes(url.hostname);
+  if (!['https:','http:'].includes(url.protocol) || (url.protocol !== 'https:' && !local) || url.username || url.password || url.search || url.hash) throw new Error('Для сервера нужен HTTPS-адрес (HTTP разрешён только для localhost).');
+  return url.href.replace(/\/$/, '');
+}
+async function accountApi(serverUrl, endpoint, { method = 'GET', token, body } = {}) {
+  const response = await fetch(`${serverUrl}${endpoint}`, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
+  let result = {}; try { result = await response.json(); } catch {}
+  if (!response.ok) throw new Error(result.error || `Сервер ответил с ошибкой (${response.status}).`);
+  return result;
+}
+async function handleAccountAction(action, payload, sender) {
+  try {
+    if (action === 'logout' && accountSession?.user.local) {
+      await storeAccountSession(null); sendState(); sender.send('browser:account-result', { action, ok: true, data: {} }); return;
+    }
+    const serverUrl = normalizeAccountServer(payload.server || accountSession?.server || prefs.accountServer);
+    if (action === 'register') {
+      const data = await accountApi(serverUrl, '/v1/auth/register', { method: 'POST', body: { nickname: payload.nickname, password: payload.password, email: payload.email, email2fa: !!payload.email2fa } });
+      if (data.token) { const stored = await storeAccountSession({ server: serverUrl, token: data.token, user: data.user }); sendState(); sender.send('browser:account-result', { action, ok: true, data: { user: data.user, sessionStored: stored } }); }
+      else sender.send('browser:account-result', { action, ok: true, data });
+    } else if (action === 'login') {
+      const data = await accountApi(serverUrl, '/v1/auth/login', { method: 'POST', body: { nickname: payload.nickname, password: payload.password } });
+      if (data.token) { const stored = await storeAccountSession({ server: serverUrl, token: data.token, user: data.user }); sendState(); sender.send('browser:account-result', { action, ok: true, data: { user: data.user, sessionStored: stored } }); }
+      else sender.send('browser:account-result', { action, ok: true, data });
+    } else if (action === 'verify') {
+      const data = await accountApi(serverUrl, '/v1/auth/verify-email', { method: 'POST', body: { challengeId: payload.challengeId, code: payload.code } });
+      const stored = await storeAccountSession({ server: serverUrl, token: data.token, user: data.user }); sendState(); sender.send('browser:account-result', { action, ok: true, data: { user: data.user, sessionStored: stored } });
+    } else if (action === 'sync-get') {
+      if (!accountSession) throw new Error('Сначала войдите в аккаунт.');
+      if (accountSession.user.local) throw new Error('Синхронизация появится после подключения сервера.');
+      const data = await accountApi(accountSession.server, '/v1/sync', { token: accountSession.token });
+      sender.send('browser:account-sync-data', data.data || { preferences: {}, bookmarks: [] });
+      sender.send('browser:account-result', { action, ok: true, data: { updatedAt: data.updatedAt } });
+    } else if (action === 'sync-put') {
+      if (!accountSession) throw new Error('Сначала войдите в аккаунт.');
+      if (accountSession.user.local) throw new Error('Синхронизация появится после подключения сервера.');
+      const data = await accountApi(accountSession.server, '/v1/sync', { method: 'PUT', token: accountSession.token, body: payload.data });
+      sender.send('browser:account-result', { action, ok: true, data });
+    } else if (action === 'logout') {
+      await storeAccountSession(null); sendState(); sender.send('browser:account-result', { action, ok: true, data: {} });
+    }
+  } catch (error) { if (!sender.isDestroyed()) sender.send('browser:account-result', { action, ok: false, error: error.message || 'Не удалось связаться с сервером.' }); }
+}
+function updateBounds() {
+  if (!win) return;
+  const { width, height } = win.getContentBounds();
+  for (const tab of tabs) {
+    const isPageVisible = tab.id === selectedId && !!tab.url && tab.url !== 'about:blank';
+    tab.view.setVisible(isPageVisible);
+    tab.view.setBounds({ x: 0, y: CHROME_HEIGHT, width, height: Math.max(0, height - CHROME_HEIGHT) });
+  }
+}
+function attachEvents(tab) {
+  const wc = tab.view.webContents;
+  if (!wc.getUserAgent().includes('TeOSBrowser/')) wc.setUserAgent(`${wc.getUserAgent()} TeOSBrowser/${packageInfo.version}`);
+  wc.on('page-title-updated', (_e, title) => { tab.title = title || 'Новая вкладка'; sendState(); });
+  wc.on('did-start-loading', () => { tab.loading = true; sendState(); });
+  wc.on('did-stop-loading', () => { tab.loading = false; sendState(); });
+  wc.on('did-navigate', (_e, url) => {
+    tab.url = url === 'about:blank' ? '' : url; tab.title = url === 'about:blank' ? 'Новая вкладка' : wc.getTitle() || new URL(url).hostname; updateBounds();
+    if (!tab.isPrivate && /^https?:/.test(url)) { history.unshift({ title: tab.title, url, date: Date.now() }); history = history.slice(0, 1000); }
+    sendState();
+  });
+  wc.on('did-navigate-in-page', (_e, url) => { tab.url = url; sendState(); });
+  wc.setWindowOpenHandler(({ url }) => { createTab(url, tab.isPrivate); return { action: 'deny' }; });
+  wc.on('will-navigate', (event, url) => { if (!/^https?:|^about:blank$/.test(url)) event.preventDefault(); });
+  wc.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  wc.on('context-menu', (_event, params) => {
+    if (params.mediaType !== 'video') return;
+    Menu.buildFromTemplate([{ label: 'Картинка в картинке', click: () => {
+      const target = params.frame || wc;
+      target.executeJavaScript(`(async()=>{const v=document.querySelector('video');if(!v)return false;await v.requestPictureInPicture();return true})()`, true).then(ok=>{if(!ok)win?.webContents.send('browser:pip-result',false);}).catch(()=>win?.webContents.send('browser:pip-result',false));
+    }}]).popup({ window: win });
+  });
+}
+function createTab(url = '', isPrivate = false) {
+  const partition = isPrivate ? `temp:${profile.id}-private-${id()}` : (profile.guest ? `temp:guest-${profile.id}` : `persist:linbrowser-${profile.id}`);
+  const ses = session.fromPartition(partition);
+  installSession(ses);
+  const view = new WebContentsView({ webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true } });
+  const tab = { id: id(), title: isPrivate ? 'Приватная вкладка' : 'Новая вкладка', url: '', view, pinned: false, group: '', isPrivate, loading: false };
+  tabs.push(tab); win.contentView.addChildView(view); selectTab(tab.id); attachEvents(tab); updateBounds();
+  if (url) navigate(url);
+  return tab;
+}
+function installSession(ses) {
+  if (ses.__linInstalled) return;
+  ses.__linInstalled = true;
+  ses.webRequest.onBeforeRequest((details, callback) => {
+    let host = '';
+    try { host = new URL(details.url).hostname.toLowerCase(); } catch {}
+    const blocked = prefs.blockAds && adHosts.some(domain => host === domain || host.endsWith(`.${domain}`));
+    callback({ cancel: !!blocked });
+  });
+  ses.on('will-download', (_event, item) => {
+    item.setSavePath(path.join(app.getPath('downloads'), item.getFilename()));
+    const entry = { id: id(), name: item.getFilename(), path: path.join(app.getPath('downloads'), item.getFilename()), received: 0, total: item.getTotalBytes(), state: 'Загружается' };
+    downloads.unshift(entry); sendState();
+    item.on('updated', (_event, status) => { entry.received = item.getReceivedBytes(); entry.state = status === 'interrupted' ? 'Прервано' : 'Загружается'; sendState(); });
+    item.once('done', (_event, status) => { entry.state = status === 'completed' ? 'Готово' : 'Ошибка'; sendState(); });
+  });
+}
+function saveProfile() {
+  if (profile.guest || !profileDb) return;
+  try { fs.mkdirSync(profileDir, {recursive:true}); fs.writeFileSync(profileDb, JSON.stringify({ history, prefs, tabs: prefs.restore ? tabs.filter(t => !t.isPrivate).map(({ title, url, pinned, group }) => ({ title, url, pinned, group })) : [] })); } catch {}
+}
+function loadProfileData(target) {
+  profile = target;
+  history = []; prefs = defaultPrefs(); tabs = []; selectedId = undefined;
+  if (target.guest) { profileDir = ''; profileDb = ''; return []; }
+  profileDir = path.join(app.getPath('userData'), 'profiles', target.id);
+  profileDb = path.join(profileDir, 'linbrowser.json');
+  let data = null;
+  try {
+    if (fs.existsSync(profileDb)) data = JSON.parse(fs.readFileSync(profileDb));
+    else if (target.id === 'default' && legacyDb && fs.existsSync(legacyDb)) { data = JSON.parse(fs.readFileSync(legacyDb)); fs.mkdirSync(profileDir,{recursive:true}); fs.copyFileSync(legacyDb,profileDb); }
+  } catch {}
+  if (!data) return [];
+  history = data.history || []; prefs = { ...prefs, ...(data.prefs || {}) };
+  if (prefs.home === 'lin://home') prefs.home = 'teos://home';
+  return prefs.restore ? (data.tabs || []) : [];
+}
+function switchProfile(target) {
+  if (!target || (!target.guest && !profiles.some(item => item.id === target.id))) return;
+  saveProfile();
+  for (const tab of tabs) { win.contentView.removeChildView(tab.view); tab.view.webContents.close(); }
+  const restored = loadProfileData(target);
+  if (restored.length) {
+    for (const item of restored) createTab(item.url || '');
+    restored.forEach((item,index)=>{ if(tabs[index]){tabs[index].pinned=!!item.pinned;tabs[index].group=item.group||'';} });
+  } else createTab();
+  sendState();
+}
+function selectTab(tabId) { const next = tabs.find(t => t.id === tabId); if (!next) return; selectedId = tabId; updateBounds(); sendState(); }
+function closeTab(tabId) {
+  const index = tabs.findIndex(t => t.id === tabId); if (index < 0) return;
+  const [tab] = tabs.splice(index, 1); win.contentView.removeChildView(tab.view); tab.view.webContents.close();
+  if (!tabs.length) createTab(); else if (selectedId === tabId) selectTab(tabs[Math.max(0, index - 1)].id);
+  sendState();
+}
+function resolve(input) {
+  const value = input.trim(); if (!value) return '';
+  try { const u = new URL(value); if (['http:', 'https:'].includes(u.protocol)) return u.href; } catch {}
+  if (!/\s/.test(value) && value.includes('.')) return `https://${value}`;
+  return (engines[prefs.engine] || engines.DuckDuckGo)(value);
+}
+function navigate(input) {
+  const tab = selected(); if (!tab) return;
+  if (['teos://home', 'lin://home'].includes(String(input || '').trim())) {
+    tab.view.webContents.stop();
+    tab.url = ''; tab.title = 'Новая вкладка'; tab.loading = false;
+    tab.view.webContents.loadURL('about:blank').catch(() => {});
+    updateBounds(); sendState(); return;
+  }
+  const target = resolve(input);
+  if (target) tab.view.webContents.loadURL(target).catch(() => {});
+}
+function createWindow(openInitialTab = true) {
+  win = new BrowserWindow({ width: 1280, height: 820, minWidth: 800, minHeight: 580, title: PRODUCT_NAME, backgroundColor: '#f2f4f7', titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', ...(process.platform === 'darwin' ? { trafficLightPosition: { x: 16, y: 15 } } : {}), webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win.loadFile(path.join(__dirname, 'index.html'));
+  win.on('resize', updateBounds);
+  win.webContents.on('did-finish-load', () => { updateBounds(); sendState(); });
+  win.on('closed', () => { win = null; });
+  if (openInitialTab) createTab();
+}
+app.whenReady().then(async () => {
+  const saved = app.getPath('userData');
+  try { fs.mkdirSync(saved, { recursive: true }); } catch {}
+  for (const oldName of ['linOS Browser', 'linBrowser', 'linbrowser']) {
+    const oldPath = path.join(app.getPath('appData'), oldName);
+    if (!fs.existsSync(oldPath) || oldPath === saved) continue;
+    try {
+      fs.cpSync(oldPath, saved, { recursive: true, filter: source => {
+        const stat = fs.statSync(source);
+        return stat.isDirectory() || !fs.existsSync(path.join(saved, path.relative(oldPath, source)));
+      } });
+    } catch {}
+  }
+  accountFile = path.join(saved, 'account-session.enc');
+  localAccountsFile = path.join(saved, 'accounts.json');
+  await loadAccountSession();
+  legacyDb = path.join(saved, 'linbrowser.json');
+  const meta = path.join(saved, 'profiles.json');
+  try { if (fs.existsSync(meta)) { const data=JSON.parse(fs.readFileSync(meta)); if(Array.isArray(data.profiles)&&data.profiles.length) profiles=data.profiles; } } catch {}
+  const restoredTabs=loadProfileData(profiles[0]);
+  createWindow(!restoredTabs.length);
+  if (restoredTabs.length) { for(const item of restoredTabs)createTab(item.url||''); restoredTabs.forEach((item,index)=>{if(tabs[index]){tabs[index].pinned=!!item.pinned;tabs[index].group=item.group||'';}}); }
+  setInterval(saveProfile, 5000); app.on('before-quit', () => { saveProfile(); try { fs.writeFileSync(meta, JSON.stringify({profiles})); } catch {} });
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+ipcMain.on('browser:command', (event, payload) => {
+  if (event.sender !== win?.webContents || !payload || typeof payload.type !== 'string') return;
+  const tab = selected();
+  switch (payload.type) {
+    case 'navigate': navigate(String(payload.value || '')); break;
+    case 'new-tab': createTab(); break;
+    case 'new-private': createTab('', true); break;
+    case 'picture-in-picture': { const wc=tab?.view.webContents; if(wc)wc.executeJavaScript(`(async()=>{const v=[...document.querySelectorAll('video')].filter(x=>x.readyState>0).sort((a,b)=>(b.videoWidth*b.videoHeight)-(a.videoWidth*a.videoHeight))[0];if(!v)return false;await v.requestPictureInPicture();return true})()`,true).then(ok=>win?.webContents.send('browser:pip-result',!!ok)).catch(()=>win?.webContents.send('browser:pip-result',false)); break; }
+    case 'create-profile': { const name=String(payload.name||'').trim().slice(0,32);if(name){const item={id:`profile-${id()}`,name};profiles.push(item);try{fs.writeFileSync(path.join(app.getPath('userData'),'profiles.json'),JSON.stringify({profiles}));}catch{}switchProfile(item);} break; }
+    case 'switch-profile': switchProfile(profiles.find(item=>item.id===payload.id)); break;
+    case 'guest-profile': switchProfile({id:`guest-${id()}`,name:'Гость',guest:true}); break;
+    case 'select-tab': selectTab(payload.id); break;
+    case 'close-tab': closeTab(payload.id); break;
+    case 'back': tab?.view.webContents.navigationHistory.goBack(); break;
+    case 'forward': tab?.view.webContents.navigationHistory.goForward(); break;
+    case 'reload': tab?.view.webContents.reload(); break;
+    case 'home': navigate(prefs.home || 'teos://home'); break;
+    case 'bookmark': event.sender.send('browser:bookmark-request', { title: tab?.title, url: tab?.url }); break;
+    case 'prefs': { const { type, ...updates } = payload; prefs = { ...prefs, ...updates }; sendState(); break; }
+    case 'account-register': handleAccountAction('register', payload, event.sender); break;
+    case 'account-login': handleAccountAction('login', payload, event.sender); break;
+    case 'account-local-register': handleLocalAccountAction('register', payload, event.sender); break;
+    case 'account-local-login': handleLocalAccountAction('login', payload, event.sender); break;
+    case 'unlock-material': verifyMaterialPassword(payload.password, event.sender); break;
+    case 'account-verify': handleAccountAction('verify', payload, event.sender); break;
+    case 'account-sync-get': handleAccountAction('sync-get', payload, event.sender); break;
+    case 'account-sync-put': handleAccountAction('sync-put', payload, event.sender); break;
+    case 'account-logout': handleAccountAction('logout', payload, event.sender); break;
+    case 'clear-history': history = []; sendState(); break;
+    case 'open-file': if (payload.path) shell.showItemInFolder(payload.path); break;
+    case 'toggle-pin': if (tab) { tab.pinned = !tab.pinned; sendState(); } break;
+    case 'set-group': if (tab) { tab.group = String(payload.value || ''); sendState(); } break;
+  }
+});
+ipcMain.on('browser:bookmark-result', (event, bookmark) => { if (event.sender === win?.webContents && bookmark && /^https?:/.test(bookmark.url)) win.webContents.send('browser:bookmark-save', bookmark); });

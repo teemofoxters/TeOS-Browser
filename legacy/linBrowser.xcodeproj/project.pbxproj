@@ -1,0 +1,26 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A10000000000000000000001 /* linBrowser.app */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000009; buildPhases = (A10000000000000000000004, A10000000000000000000005, A10000000000000000000006,); buildRules = (); dependencies = (); name = linBrowser; productName = linBrowser; productReference = A10000000000000000000002; productType = "com.apple.product-type.application"; };
+		A10000000000000000000002 /* linBrowser.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = linBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000003 /* linBrowserApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = linBrowserApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000008 /* Project root group */ = {isa = PBXGroup; children = (A10000000000000000000003, A10000000000000000000007, A1000000000000000000000A,); sourceTree = "<group>"; };
+		A1000000000000000000000A /* Products */ = {isa = PBXGroup; children = (A10000000000000000000002,); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000B,); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000000B /* linBrowserApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003; };
+		A10000000000000000000005 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000006 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000C, A1000000000000000000000D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000E /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600;}; buildConfigurationList = A1000000000000000000000F; compatibilityVersion = "Xcode 14.0"; developmentRegion = ru; hasScannedForEncodings = 0; knownRegions = (ru, en, Base,); mainGroup = A10000000000000000000008; productRefGroup = A1000000000000000000000A; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000001,); };
+		A1000000000000000000000F /* Project build configuration list */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000010, A10000000000000000000011,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000010 /* Project Debug */ = {isa = XCBuildConfiguration; buildSettings = { MACOSX_DEPLOYMENT_TARGET = 13.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A10000000000000000000011 /* Project Release */ = {isa = XCBuildConfiguration; buildSettings = { MACOSX_DEPLOYMENT_TARGET = 13.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+		A1000000000000000000000C /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.lin.ecosystem.linBrowser; PRODUCT_NAME = linBrowser; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 13.0; }; name = Debug; };
+		A1000000000000000000000D /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.lin.ecosystem.linBrowser; PRODUCT_NAME = linBrowser; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 13.0; }; name = Release; };
+	};
+	rootObject = A1000000000000000000000E;
+}
