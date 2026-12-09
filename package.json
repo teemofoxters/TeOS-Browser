@@ -1,7 +1,7 @@
 {
   "name": "teos-browser",
   "version": "0.8.5",
-  "displayVersion": "0.8.5 SP1",
+  "displayVersion": "0.8.5 SP1 Beta 2",
   "productName": "TeOS Browser",
   "desktopName": "teos-browser",
   "description": "TeOS Browser — a Chromium-based browser for desktop platforms",

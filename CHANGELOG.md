@@ -1,24 +1,25 @@
-# TeOS Browser 0.8.5 SP1
+# TeOS Browser 0.8.5 SP1 Beta 2
 
 ## Highlights
 
-- **Universal popups & overlays**: All dialogs, panels (History, Bookmarks, Downloads), Tab Search, Find Bar, Toasts, and browser menus now work cleanly over any loaded website without clipping or hiding behind web pages (using live page snapshot backdrops and dynamic view bounds).
-- **Theme-authentic menus**:
-  - Side slide-out menus for **8 Classic** (Windows 8 Charms Bar + live clock), **8 Reborn** (Action Center), **iOS 7** (Side Sheet), **iOS 26 Liquid Glass** (Floating Glass Sheet), and **Material Design 3 Beta** (Modal Navigation Drawer).
-  - Theme-matched menus for **Classic · Windows** (Windows 98 vertical banner Start Menu), **Windows Aero** (two-column Aero Glass menu), **Windows Fluent** (Acrylic Flyout with quick actions), **OS X Mavericks** (Aqua pull-down), **OS X Yosemite** (Vibrancy popover), **Mac OS 9** (Platinum striped menu), and **Light Design** (Editorial side card).
-- **5 new themes**:
-  - **Windows Aero** (Vista / 7 glass)
-  - **Windows Fluent** (Windows 11 Mica / Acrylic)
-  - **OS X Mavericks** (10.9 brushed metallic + Aqua + Dock)
-  - **OS X Yosemite** (10.10 frosted Vibrancy + Dock)
-  - **Mac OS 9** (Classic Platinum pinstripes)
-- **Everyday desktop browser upgrades**:
-  - Tab favicons, loading indicators, mute badges, middle-click close, double-click new tab, native tab & page right-click context menus.
-  - Find in Page (`Cmd/Ctrl+F`), Zoom controls (`Cmd/Ctrl + / - / 0`), Reopen Closed Tab (`Cmd/Ctrl+Shift+T`), Reload/Stop toggle, Bookmark star toggle, and zero `prompt()` dialogs.
-  - Preserved all signature TeOS features: live tiles, custom tiles, per-theme wallpapers, folders, profiles, local & server accounts, ad blocker, PiP, and password-gated Material Design 3 Beta.
+- **5 Languages (live UI switching):**
+  - Русский (`ru`)
+  - English (`en`)
+  - Українська (`uk`)
+  - 中文 (简体) (`zh`)
+  - 日本語 (`ja`)
+  Includes full localization of the browser UI, settings, dialogs, menus, panels, date formatting, and native context menus.
+- **Material Design 3 Expressive (unlocked & upgraded):**
+  - Expressive color palette, shape-morphing hover physics, connected segmented pills, floating pill toolbar, Expressive Side Sheet, and Navigation Drawer with Expressive CTA.
+  - Per-tile **icon size** (`Small`, `Medium`, `Large`) and **icon shape** (`Auto`, `Circle`, `Squircle`, `Pill`, `Leaf`, `M3 Cookie`, `Arch`) customization.
+- **Upgraded iOS 7 & iOS 26 Liquid Glass:**
+  - Authentic iOS 7 bokeh wallpaper, flat-gradient SpringBoard icons, frosted Dock, and Control Center side menu.
+  - Authentic iOS 26 Liquid Glass translucent clear icons with reactive specular rim highlights, aquatic wave wallpaper, and floating Liquid Glass Dock.
+- **Universal popups & slide-out settings** across all 12 themes.
 
-## Build codenames
+## Downloads
 
-- macOS: `linBrowser_0x3`
-- Windows: `TeOSBrowser_0x91`
-- Linux: `linuxBrowserBeta_931x345`
+- macOS Apple Silicon (arm64): DMG & ZIP
+- macOS Intel (x64): DMG & ZIP
+- Windows (x64): ZIP
+- Linux (universal): AppImage

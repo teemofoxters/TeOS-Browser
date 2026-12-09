@@ -8,13 +8,14 @@ const state = {
   history: [],
   downloads: [],
   account: { authenticated: false },
-  version: '0.8.5 SP1',
-  releaseLabel: 'TeOS Browser 0.8.5 SP1',
+  version: '0.8.5 SP1 Beta 2',
+  releaseLabel: 'TeOS Browser 0.8.5 SP1 Beta 2',
   buildCodename: '',
   platform: '',
   zoom: 100,
   canReopen: false,
   prefs: {
+    lang: 'ru',
     engine: 'DuckDuckGo',
     theme: 'blend',
     dark: false,
@@ -201,6 +202,16 @@ const serviceChoices = {
 };
 
 function send(type, value) { window.lin.command(type, value); }
+function tr(key, vars = {}) { return window.TEOS_I18N ? window.TEOS_I18N.t(state.prefs.lang || 'ru', key, vars) : key; }
+function currentLocale() { return tr('locale') || 'ru'; }
+function applyI18n() {
+  const lang = state.prefs.lang || 'ru';
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+  $$('[data-i18n-title]').forEach(el => { el.title = tr(el.dataset.i18nTitle); });
+  if ($('#language')) $('#language').value = lang;
+}
 function esc(value = '') { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function validColor(value, fallback) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback; }
 function validImage(value) { return typeof value === 'string' && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : ''; }
@@ -382,23 +393,23 @@ function folderTileMarkup(theme, folder) {
 /* ===== Home Page ===== */
 function renderHome() {
   const date = new Date();
-  $('#today').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+  $('#today').textContent = new Intl.DateTimeFormat(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
   const mode = state.prefs.theme;
   const assigned = folderedItems(mode);
   const selectedTiles = tilesForTheme(mode).filter(entry => !supportsFolders(mode) || !assigned.has(`app:${entry.key}`));
 
   const heroMeta = {
-    windows8: { title: 'Пуск', sub: '', chip: true, mark: false },
-    'windows8-reborn': { title: '8 Reborn', sub: 'Ваши сайты и приложения — на новых плитках', chip: true, mark: false },
-    classic: { title: 'Рабочий стол', sub: 'Классическая тема Windows', chip: false, mark: true },
-    aero: { title: 'Windows Aero', sub: 'Стеклянное пространство для повседневного интернета', chip: true, mark: false },
-    fluent: { title: 'TeOS Fluent', sub: 'Спокойный современный рабочий стол Windows 11', chip: true, mark: false },
-    mavericks: { title: 'OS X Mavericks', sub: 'Классическая эстетика Aqua и быстрый доступ к сайтам', chip: false, mark: true },
-    yosemite: { title: 'OS X Yosemite', sub: 'Воздушная полупрозрачность и чистая типографика', chip: false, mark: false },
-    macos9: { title: 'Mac OS 9', sub: 'Классический рабочий стол Platinum', chip: false, mark: true },
-    ios7: { title: state.productName || 'TeOS Browser', sub: 'iOS 7 · Всё нужное под рукой', chip: false, mark: false },
-    ios26: { title: 'TeOS · Liquid Glass', sub: 'Прозрачные слои, глубина и быстрый доступ', chip: false, mark: false },
-    material: { title: 'Material 3 Expressive', sub: 'Выразительные формы, цвет и движение Google', chip: true, mark: false }
+    windows8: { title: state.prefs.lang === 'ru' ? 'Пуск' : state.prefs.lang === 'uk' ? 'Пуск' : state.prefs.lang === 'zh' ? '开始' : state.prefs.lang === 'ja' ? 'スタート' : 'Start', sub: '', chip: true, mark: false },
+    'windows8-reborn': { title: '8 Reborn', sub: tr('welcomeSubtitle'), chip: true, mark: false },
+    classic: { title: 'Windows Classic', sub: tr('welcomeSubtitle'), chip: false, mark: true },
+    aero: { title: 'Windows Aero', sub: tr('welcomeSubtitle'), chip: true, mark: false },
+    fluent: { title: 'TeOS Fluent', sub: tr('welcomeSubtitle'), chip: true, mark: false },
+    mavericks: { title: 'OS X Mavericks', sub: tr('welcomeSubtitle'), chip: false, mark: true },
+    yosemite: { title: 'OS X Yosemite', sub: tr('welcomeSubtitle'), chip: false, mark: false },
+    macos9: { title: 'Mac OS 9', sub: tr('welcomeSubtitle'), chip: false, mark: true },
+    ios7: { title: state.productName || 'TeOS Browser', sub: tr('welcomeSubtitle'), chip: false, mark: false },
+    ios26: { title: 'TeOS · Liquid Glass', sub: tr('welcomeSubtitle'), chip: false, mark: false },
+    material: { title: 'Material 3 Expressive', sub: tr('welcomeSubtitle'), chip: true, mark: false }
   }[mode];
 
   if (heroMeta) {
@@ -407,13 +418,13 @@ function renderHome() {
     $('.profile-chip').hidden = !heroMeta.chip;
     $('.linmark').hidden = !heroMeta.mark;
   } else {
-    $('#homeTitle').innerHTML = `Добро пожаловать<br>в ${esc(state.productName || 'TeOS Browser')}`;
-    $('#homeSubtitle').textContent = 'Ваше пространство для интернета.';
+    $('#homeTitle').innerHTML = esc(tr('welcomeTitle', { product: state.productName || 'TeOS Browser' })).replaceAll('\n', '<br>');
+    $('#homeSubtitle').textContent = tr('welcomeSubtitle');
     $('.profile-chip').hidden = true;
     $('.linmark').hidden = false;
   }
   const avatarText = (state.account?.nickname || state.profile?.name || 'T').slice(0, 1).toUpperCase();
-  const profileLabel = state.account?.nickname || state.profile?.name || 'Профиль TeOS';
+  const profileLabel = state.account?.nickname || state.profile?.name || tr('myProfile');
   $('.profile-chip .profile-avatar').textContent = avatarText;
   $('.profile-chip span:last-child').textContent = profileLabel;
 
@@ -432,11 +443,11 @@ function renderHome() {
     const tileSize = tileSizeFor(mode, key, span === 2 ? 2 : 1);
     const classes = [tileSize.w === 2 ? 'wide' : '', dateTile === 'date' ? 'live-date' : '', bgImage ? 'has-tile-background' : '', iconImage ? 'has-custom-icon' : ''].filter(Boolean).join(' ');
     const shownGlyph = dateTile === 'date'
-      ? `<span class="date-number">${date.getDate()}</span><span class="date-weekday">${new Intl.DateTimeFormat('ru', { weekday: 'long' }).format(date)}</span>`
+      ? `<span class="date-number">${date.getDate()}</span><span class="date-weekday">${new Intl.DateTimeFormat(currentLocale(), { weekday: 'long' }).format(date)}</span>`
       : esc(glyph);
     const iconContent = iconImage ? `<img class="custom-app-icon" src="${iconImage}" alt="">` : shownGlyph;
     return `<button class="tile ${classes}" draggable="true" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage ? `url('${bgImage}')` : 'none'};--tile-index:${index};grid-column:span ${tileSize.w};grid-row:span ${tileSize.h}" ${isSettings ? 'data-action="browser-settings"' : ''} ${custom ? 'data-custom-tile="true"' : ''} data-tile-key="${key}" data-tile-height="${tileSize.h}" data-icon-size="${iconSize}" data-icon-shape="${iconShape}" data-tile="${esc(isSettings ? '' : target)}"><span class="glyph">${iconContent}</span><span class="label">${esc(label)}</span></button>`;
-  }).join('') + foldersFor(mode).map(folder => folderTileMarkup(mode, folder)).join('') + `<button class="tile create-tile" data-action="create-tile" data-tile=""><span class="glyph">＋</span><span class="label">Своя плитка</span></button>`;
+  }).join('') + foldersFor(mode).map(folder => folderTileMarkup(mode, folder)).join('') + `<button class="tile create-tile" data-action="create-tile" data-tile=""><span class="glyph">＋</span><span class="label">${esc(tr('customTile'))}</span></button>`;
 
   $('#folderToolbar').hidden = !supportsFolders(mode);
 
@@ -456,10 +467,10 @@ function renderHome() {
     return `<button class="tile dock-tile ${bgImage ? 'has-tile-background' : ''} ${iconImage ? 'has-custom-icon' : ''}" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage ? `url('${bgImage}')` : 'none'}" ${isSettings ? 'data-action="browser-settings"' : ''} data-tile="${esc(isSettings ? '' : target)}"><span class="glyph">${iconImage ? `<img class="custom-app-icon" src="${iconImage}" alt="">` : esc(glyph)}</span><span class="label">${esc(label)}</span></button>`;
   }).join('');
 
-  $('#frequent').innerHTML = state.history.slice(0, 6).map(item => pageRow(item, 'history')).join('') || '<div class="pageRow"><span class="rowurl">Посещённые страницы появятся здесь</span></div>';
+  $('#frequent').innerHTML = state.history.slice(0, 6).map(item => pageRow(item, 'history')).join('') || `<div class="pageRow"><span class="rowurl">${esc(tr('emptyHistoryHint'))}</span></div>`;
   const list = readBookmarks();
   const ungroupedBookmarks = list.filter(item => !supportsFolders(mode) || !assigned.has(`bookmark:${item.url}`));
-  $('#saved').innerHTML = ungroupedBookmarks.slice(0, 8).map(item => pageRow(item, 'bookmark')).join('') || '<div class="pageRow"><span class="rowurl">Нажмите ☆ у адреса, чтобы сохранить страницу</span></div>';
+  $('#saved').innerHTML = ungroupedBookmarks.slice(0, 8).map(item => pageRow(item, 'bookmark')).join('') || `<div class="pageRow"><span class="rowurl">${esc(tr('emptyBookmarksHint'))}</span></div>`;
 }
 
 /* ===== Theme-Authentic Browser Menu (Side Drawers & Popovers) ===== */
@@ -469,36 +480,37 @@ function renderThemeMenu() {
   const k = modKey();
   const zoom = state.zoom || 100;
   const now = new Date();
-  const timeStr = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' }).format(now);
-  const dateStr = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-  const profileName = state.account?.nickname || state.profile?.name || 'Мой профиль';
+  const timeStr = new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit' }).format(now);
+  const dateStr = new Intl.DateTimeFormat(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  const profileName = state.account?.nickname || state.profile?.name || tr('myProfile');
+  const ver = state.version || '0.8.5 SP1 Beta 2';
 
   const zoomControls = `
     <div class="menu-zoom-row">
-      <span class="menu-zoom-label">Масштаб</span>
+      <span class="menu-zoom-label">${esc(tr('zoomLabel'))}</span>
       <div class="menu-zoom-btns">
-        <button type="button" data-menu-action="zoom-out" title="Уменьшить">−</button>
-        <button type="button" data-menu-action="zoom-reset" title="Сбросить масштаб">${zoom}%</button>
-        <button type="button" data-menu-action="zoom-in" title="Увеличить">＋</button>
+        <button type="button" data-menu-action="zoom-out">−</button>
+        <button type="button" data-menu-action="zoom-reset">${zoom}%</button>
+        <button type="button" data-menu-action="zoom-in">＋</button>
       </div>
     </div>`;
 
   const mainItems = [
-    { action: 'new-tab', icon: '＋', label: 'Новая вкладка', key: `${k}T` },
-    { action: 'new-private', icon: '◉', label: 'Приватная вкладка', key: `⇧${k}N` },
-    { action: 'reopen-tab', icon: '↺', label: 'Открыть закрытую', key: `⇧${k}T`, disabled: !state.canReopen },
+    { action: 'new-tab', icon: '＋', label: tr('newTab'), key: `${k}T` },
+    { action: 'new-private', icon: '◉', label: tr('privateTab'), key: `⇧${k}N` },
+    { action: 'reopen-tab', icon: '↺', label: tr('menuReopen'), key: `⇧${k}T`, disabled: !state.canReopen },
     { sep: true },
-    { action: 'tab-search', icon: '⌕', label: 'Поиск вкладок', key: '' },
-    { action: 'find', icon: 'Aa', label: 'Найти на странице', key: `${k}F` },
+    { action: 'tab-search', icon: '⌕', label: tr('menuTabSearch'), key: '' },
+    { action: 'find', icon: 'Aa', label: tr('menuFind'), key: `${k}F` },
     { sep: true },
-    { action: 'bookmarks', icon: '▤', label: 'Закладки', key: `${k}B` },
-    { action: 'history', icon: '◷', label: 'История', key: `${k}H` },
-    { action: 'downloads', icon: '↓', label: 'Загрузки', key: `${k}J` },
-    { action: 'pip', icon: '▣', label: 'Картинка в картинке', key: '' },
+    { action: 'bookmarks', icon: '▤', label: tr('bookmarks'), key: `${k}B` },
+    { action: 'history', icon: '◷', label: tr('history'), key: `${k}H` },
+    { action: 'downloads', icon: '↓', label: tr('downloads'), key: `${k}J` },
+    { action: 'pip', icon: '▣', label: tr('pip'), key: '' },
     { sep: true },
-    { action: 'profiles', icon: '●', label: `Профиль: ${profileName}`, key: '' },
-    { action: 'settings', icon: '⚙', label: 'Настройки', key: `${k},` },
-    { action: 'about', icon: 'ℹ', label: `О TeOS Browser ${state.version || '0.8.5 SP1'}`, key: '' }
+    { action: 'profiles', icon: '●', label: `${tr('profilePrefix')}: ${profileName}`, key: '' },
+    { action: 'settings', icon: '⚙', label: tr('settings'), key: `${k},` },
+    { action: 'about', icon: 'ℹ', label: tr('menuAbout', { version: ver }), key: '' }
   ];
 
   const renderItem = item => item.sep
@@ -510,17 +522,17 @@ function renderThemeMenu() {
       <div class="charms-clock">
         <div class="charms-time">${esc(timeStr)}</div>
         <div class="charms-date">${esc(dateStr)}</div>
-        <div class="charms-ver">TeOS ${esc(state.version || '0.8.5 SP1')}</div>
+        <div class="charms-ver">TeOS ${esc(ver)}</div>
       </div>
       <div class="charms-rail">
-        <div class="menu-header"><span>Чудо-кнопки</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+        <div class="menu-header"><span>${esc(tr('charmsTitle'))}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
         <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
         ${zoomControls}
       </div>`;
   } else if (theme === 'classic') {
     menu.innerHTML = `
       <div class="classic-start-layout">
-        <div class="classic-start-banner"><span>TeOS Browser <b>0.8.5 SP1</b></span></div>
+        <div class="classic-start-banner"><span>TeOS Browser <b>${esc(ver)}</b></span></div>
         <div class="classic-start-body">
           <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
           ${zoomControls}
@@ -542,48 +554,46 @@ function renderThemeMenu() {
       </div>`;
   } else if (theme === 'fluent') {
     menu.innerHTML = `
-      <div class="menu-header"><span>TeOS Browser</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-header"><span>TeOS Browser</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
       <div class="fluent-quick-grid">
-        <button type="button" data-menu-action="new-tab"><span>＋</span><small>Вкладка</small></button>
-        <button type="button" data-menu-action="new-private"><span>◉</span><small>Приватно</small></button>
-        <button type="button" data-menu-action="bookmarks"><span>▤</span><small>Закладки</small></button>
-        <button type="button" data-menu-action="settings"><span>⚙</span><small>Настройки</small></button>
+        <button type="button" data-menu-action="new-tab"><span>＋</span><small>${esc(tr('newTab'))}</small></button>
+        <button type="button" data-menu-action="new-private"><span>◉</span><small>${esc(tr('privateBadge'))}</small></button>
+        <button type="button" data-menu-action="bookmarks"><span>▤</span><small>${esc(tr('bookmarks'))}</small></button>
+        <button type="button" data-menu-action="settings"><span>⚙</span><small>${esc(tr('settings'))}</small></button>
       </div>
       ${zoomControls}
       <div class="menu-list">${mainItems.slice(2).map(renderItem).join('')}</div>`;
   } else if (theme === 'material') {
     menu.innerHTML = `
-      <div class="menu-header"><span>Навигация</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-header"><span>${esc(tr('navTitle'))}</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
       <div class="md3-drawer-cta-wrap">
-        <button type="button" class="md3-expressive-cta" data-menu-action="new-tab"><span>＋</span><span>Новая вкладка</span></button>
+        <button type="button" class="md3-expressive-cta" data-menu-action="new-tab"><span>＋</span><span>${esc(tr('newTab'))}</span></button>
       </div>
       <div class="menu-list">${mainItems.slice(1).map(renderItem).join('')}</div>
       ${zoomControls}`;
   } else if (theme === 'ios7') {
     menu.innerHTML = `
-      <div class="menu-header"><span>Пункт управления</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-header"><span>${esc(tr('ccTitle'))}</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
       <div class="ios7-cc-toggles">
-        <button type="button" class="ios7-cc-circle" data-menu-action="new-tab" title="Новая вкладка">＋</button>
-        <button type="button" class="ios7-cc-circle" data-menu-action="new-private" title="Приватная">◉</button>
-        <button type="button" class="ios7-cc-circle" data-menu-action="bookmarks" title="Закладки">☆</button>
-        <button type="button" class="ios7-cc-circle" data-menu-action="pip" title="Картинка в картинке">▣</button>
-        <button type="button" class="ios7-cc-circle" data-menu-action="settings" title="Настройки">⚙</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="new-tab" title="${esc(tr('newTab'))}">＋</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="new-private" title="${esc(tr('privateTab'))}">◉</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="bookmarks" title="${esc(tr('bookmarks'))}">☆</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="pip" title="${esc(tr('pip'))}">▣</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="settings" title="${esc(tr('settings'))}">⚙</button>
       </div>
       <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
       ${zoomControls}`;
   } else {
     const titleByTheme = {
-      material: 'Навигация',
-      ios7: 'Меню TeOS',
-      ios26: 'Центр управления',
-      'windows8-reborn': 'Центр действий',
+      ios26: tr('ccTitle'),
+      'windows8-reborn': tr('actionCenterTitle'),
       mavericks: 'TeOS Browser',
       yosemite: 'TeOS Browser',
-      macos9: 'Меню TeOS',
+      macos9: 'TeOS',
       blend: 'TeOS Browser'
     };
     menu.innerHTML = `
-      <div class="menu-header"><span>${esc(titleByTheme[theme] || 'Меню')}</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-header"><span>${esc(titleByTheme[theme] || tr('menuTitle'))}</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
       <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
       ${zoomControls}`;
   }
@@ -701,14 +711,14 @@ function renderPanel() {
   const panel = $('#panel');
   if (panel.classList.contains('hidden')) return;
   if (panel.dataset.kind === 'history') {
-    panel.innerHTML = `<div class="paneltop"><h2>История</h2><button class="textbutton" id="clearHistoryPanel">Очистить историю</button><button class="icon" id="closePanel">×</button></div>${state.history.map(item => pageRow(item)).join('') || '<p class="panel-empty">История пуста</p>'}`;
+    panel.innerHTML = `<div class="paneltop"><h2>${esc(tr('history'))}</h2><button class="textbutton" id="clearHistoryPanel">${esc(tr('clearHistoryPanel'))}</button><button class="icon" id="closePanel">×</button></div>${state.history.map(item => pageRow(item)).join('') || `<p class="panel-empty">${esc(tr('panelHistoryEmpty'))}</p>`}`;
   }
   if (panel.dataset.kind === 'bookmarks') {
     const list = readBookmarks();
-    panel.innerHTML = `<div class="paneltop"><h2>Закладки</h2><button class="textbutton" id="importPanel">Импорт</button><button class="textbutton" id="exportPanel">Экспорт</button><button class="icon" id="closePanel">×</button></div>${list.map(item => `<div class="pageRow" data-url="${esc(item.url)}" data-kind="bookmark"><span class="rowglyph">★</span><div class="rowtext"><div class="rowtitle">${esc(item.title || item.url)}</div><div class="rowurl">${esc(item.url)}</div></div><button class="icon small remove-bookmark" data-remove-bookmark="${esc(item.url)}" title="Удалить закладку">×</button></div>`).join('') || '<p class="panel-empty">Закладок пока нет</p>'}`;
+    panel.innerHTML = `<div class="paneltop"><h2>${esc(tr('bookmarks'))}</h2><button class="textbutton" id="importPanel">${esc(tr('importBtn'))}</button><button class="textbutton" id="exportPanel">${esc(tr('exportBtn'))}</button><button class="icon" id="closePanel">×</button></div>${list.map(item => `<div class="pageRow" data-url="${esc(item.url)}" data-kind="bookmark"><span class="rowglyph">★</span><div class="rowtext"><div class="rowtitle">${esc(item.title || item.url)}</div><div class="rowurl">${esc(item.url)}</div></div><button class="icon small remove-bookmark" data-remove-bookmark="${esc(item.url)}" title="${esc(tr('removeBookmark'))}">×</button></div>`).join('') || `<p class="panel-empty">${esc(tr('panelBookmarksEmpty'))}</p>`}`;
   }
   if (panel.dataset.kind === 'downloads') {
-    panel.innerHTML = `<div class="paneltop"><h2>Загрузки</h2><button class="icon" id="closePanel">×</button></div>${state.downloads.map(item => `<div class="panelrow"><span>↓</span><div class="rowtext"><div class="rowtitle">${esc(item.name)}</div><div class="rowurl">${esc(item.state)}${item.total ? ` · ${Math.min(100, Math.round((item.received / item.total) * 100))}%` : ''}</div></div><button class="textbutton" data-file="${esc(item.path)}">Показать</button></div>`).join('') || '<p class="panel-empty">Загрузок пока нет</p>'}`;
+    panel.innerHTML = `<div class="paneltop"><h2>${esc(tr('downloads'))}</h2><button class="icon" id="closePanel">×</button></div>${state.downloads.map(item => `<div class="panelrow"><span>↓</span><div class="rowtext"><div class="rowtitle">${esc(item.name)}</div><div class="rowurl">${esc(item.state)}${item.total ? ` · ${Math.min(100, Math.round((item.received / item.total) * 100))}%` : ''}</div></div><button class="textbutton" data-file="${esc(item.path)}">${esc(tr('showInFolder'))}</button></div>`).join('') || `<p class="panel-empty">${esc(tr('panelDownloadsEmpty'))}</p>`}`;
   }
 }
 
@@ -771,9 +781,10 @@ function openCustomUrlDialog(key, currentUrl = '') {
 /* ===== Main UI Sync ===== */
 function update() {
   applyTheme();
+  applyI18n();
   renderTabs();
-  const ver = state.version || '0.8.5 SP1';
-  $('#settingsBrand').textContent = `Персонализируйте ${state.productName || 'TeOS Browser'}`;
+  const ver = state.version || '0.8.5 SP1 Beta 2';
+  $('#settingsBrand').textContent = tr('settingsBrand', { product: state.productName || 'TeOS Browser' });
   $('#settingsFooter').textContent = `${state.productName || 'TeOS Browser'} ${ver} · Chromium`;
   const tab = state.tabs.find(item => item.id === state.selectedId);
   const addr = $('#address');
@@ -782,18 +793,18 @@ function update() {
   $('#security').textContent = (state.address || '').startsWith('https:') ? '🔒' : '◇';
   const zoomNote = state.zoom && state.zoom !== 100 ? ` · ${state.zoom}%` : '';
   $('#status').textContent = tab?.loading
-    ? 'Загрузка…'
-    : (tab?.group ? `Группа: ${tab.group}${zoomNote}` : `${state.profile?.guest ? 'Гостевой режим' : (state.profile?.name || 'Ваше пространство для интернета')}${zoomNote}`);
-  $('#profileButton').title = state.profile?.guest ? 'Гостевой режим' : `Профиль: ${state.profile?.name || 'Мой профиль'}`;
+    ? tr('loading')
+    : (tab?.group ? `${tr('groupPrefix')}: ${tab.group}${zoomNote}` : `${state.profile?.guest ? tr('guestMode') : (state.profile?.name || tr('defaultStatus'))}${zoomNote}`);
+  $('#profileButton').title = state.profile?.guest ? tr('guestMode') : `${tr('profilePrefix')}: ${state.profile?.name || tr('myProfile')}`;
 
   const reloadBtn = $('#reload');
   reloadBtn.textContent = tab?.loading ? '✕' : '↻';
-  reloadBtn.title = tab?.loading ? 'Остановить загрузку' : 'Обновить';
+  reloadBtn.title = tab?.loading ? tr('stopLoading') : tr('reload');
 
   const bookmarked = !!(tab?.url && readBookmarks().some(b => b.url === tab.url));
   $('#bookmark').textContent = bookmarked ? '★' : '☆';
   $('#bookmark').classList.toggle('bookmarked', bookmarked);
-  $('#bookmark').title = bookmarked ? 'Убрать из закладок' : 'Добавить в закладки';
+  $('#bookmark').title = bookmarked ? tr('removeBookmark') : tr('addBookmark');
 
   const home = isHomeUrl(state.address);
   $('#start').classList.toggle('hidden', !home);
@@ -802,6 +813,7 @@ function update() {
   renderHome();
   if (!$('#panel').classList.contains('hidden')) renderPanel();
   if (!$('#themeMenu').classList.contains('hidden')) renderThemeMenu();
+  if ($('#settingsDialog').open) { renderTileControls(); renderWallpaperControls(); }
   syncOverlayState();
 }
 
@@ -909,7 +921,7 @@ function renderWallpaperControls() {
     material: '#f4effa'
   };
   $('#themeBgColor').value = validColor(settings.color, defaults[wallpaperTheme] || '#f2f0e9');
-  $('#wallpaperImage').textContent = validImage(settings.image) ? 'Заменить изображение…' : 'Выбрать изображение…';
+  $('#wallpaperImage').textContent = validImage(settings.image) ? tr('replaceImage') : tr('chooseImage');
 }
 
 function saveThemeBackground(theme, settings) {
@@ -968,7 +980,7 @@ function renderTileControls() {
     const iconShape = ['auto', 'circle', 'squircle', 'pill', 'leaf', 'cookie', 'arch'].includes(paint.iconShape) ? paint.iconShape : 'auto';
     const tileSize = tileSizeFor(shortcutTheme, key, item[4] === 2 ? 2 : 1);
     const sizeValue = `${tileSize.w}x${tileSize.h}`;
-    return `<div class="shortcut-card ${hidden ? 'tile-hidden' : ''}"><div class="shortcut-row"><span class="shortcut-label">${esc(label)}</span><select data-shortcut="${key}" ${isLocked ? 'disabled' : ''}>${choices.map(([name, url], i) => `<option value="${esc(url)}" ${!isCustom && i === (selected < 0 ? 0 : selected) ? 'selected' : ''}>${esc(name)}</option>`).join('')}<option value="__custom__" ${isCustom ? 'selected' : ''}>Свой адрес…</option></select></div><div class="appearance-row">${sizable ? `<label class="size-control">Размер <select data-tile-size="${key}"><option value="1x1" ${sizeValue === '1x1' ? 'selected' : ''}>1 × 1</option><option value="2x1" ${sizeValue === '2x1' ? 'selected' : ''}>2 × 1</option><option value="2x2" ${sizeValue === '2x2' ? 'selected' : ''}>2 × 2</option></select></label>` : ''}${md3Customizable ? `<label class="size-control">Иконка <select data-tile-icon-size="${key}"><option value="small" ${iconSize === 'small' ? 'selected' : ''}>Маленькая</option><option value="medium" ${iconSize === 'medium' ? 'selected' : ''}>Средняя</option><option value="large" ${iconSize === 'large' ? 'selected' : ''}>Большая</option></select></label><label class="size-control">Форма <select data-tile-icon-shape="${key}"><option value="auto" ${iconShape === 'auto' ? 'selected' : ''}>Авто</option><option value="circle" ${iconShape === 'circle' ? 'selected' : ''}>Круг</option><option value="squircle" ${iconShape === 'squircle' ? 'selected' : ''}>Сквиркл</option><option value="pill" ${iconShape === 'pill' ? 'selected' : ''}>Капсула</option><option value="leaf" ${iconShape === 'leaf' ? 'selected' : ''}>Лист</option><option value="cookie" ${iconShape === 'cookie' ? 'selected' : ''}>Печенье M3</option><option value="arch" ${iconShape === 'arch' ? 'selected' : ''}>Арка</option></select></label>` : ''}<label class="color-control" title="Цвет фона"><input type="color" value="${paintColor}" data-tile-color="${key}"><span>Цвет</span></label><button class="appearance-button ${hasBackground ? 'chosen' : ''}" data-tile-background="${key}">${hasBackground ? 'Фон ✓' : 'Фон'}</button><button class="appearance-button ${hasIcon ? 'chosen' : ''}" data-app-icon="${key}">${hasIcon ? 'Иконка ✓' : 'Иконка'}</button>${custom ? `<button class="appearance-button delete-tile" data-delete-tile="${record.id}">Удалить</button>` : `<button class="appearance-button" data-${hidden ? 'restore' : 'hide'}-tile="${key}" data-theme="${shortcutTheme}">${hidden ? 'Вернуть' : 'Убрать'}</button>`}<button class="appearance-button reset-appearance" data-reset-appearance="${key}">Сбросить</button></div></div>`;
+    return `<div class="shortcut-card ${hidden ? 'tile-hidden' : ''}"><div class="shortcut-row"><span class="shortcut-label">${esc(label)}</span><select data-shortcut="${key}" ${isLocked ? 'disabled' : ''}>${choices.map(([name, url], i) => `<option value="${esc(url)}" ${!isCustom && i === (selected < 0 ? 0 : selected) ? 'selected' : ''}>${esc(name)}</option>`).join('')}<option value="__custom__" ${isCustom ? 'selected' : ''}>${esc(tr('customAddressOpt'))}</option></select></div><div class="appearance-row">${sizable ? `<label class="size-control">${esc(tr('sizeLabel'))} <select data-tile-size="${key}"><option value="1x1" ${sizeValue === '1x1' ? 'selected' : ''}>1 × 1</option><option value="2x1" ${sizeValue === '2x1' ? 'selected' : ''}>2 × 1</option><option value="2x2" ${sizeValue === '2x2' ? 'selected' : ''}>2 × 2</option></select></label>` : ''}${md3Customizable ? `<label class="size-control">${esc(tr('iconSizeLabel'))} <select data-tile-icon-size="${key}"><option value="small" ${iconSize === 'small' ? 'selected' : ''}>${esc(tr('iconSmall'))}</option><option value="medium" ${iconSize === 'medium' ? 'selected' : ''}>${esc(tr('iconMedium'))}</option><option value="large" ${iconSize === 'large' ? 'selected' : ''}>${esc(tr('iconLarge'))}</option></select></label><label class="size-control">${esc(tr('iconShapeLabel'))} <select data-tile-icon-shape="${key}"><option value="auto" ${iconShape === 'auto' ? 'selected' : ''}>${esc(tr('shapeAuto'))}</option><option value="circle" ${iconShape === 'circle' ? 'selected' : ''}>${esc(tr('shapeCircle'))}</option><option value="squircle" ${iconShape === 'squircle' ? 'selected' : ''}>${esc(tr('shapeSquircle'))}</option><option value="pill" ${iconShape === 'pill' ? 'selected' : ''}>${esc(tr('shapePill'))}</option><option value="leaf" ${iconShape === 'leaf' ? 'selected' : ''}>${esc(tr('shapeLeaf'))}</option><option value="cookie" ${iconShape === 'cookie' ? 'selected' : ''}>${esc(tr('shapeCookie'))}</option><option value="arch" ${iconShape === 'arch' ? 'selected' : ''}>${esc(tr('shapeArch'))}</option></select></label>` : ''}<label class="color-control"><input type="color" value="${paintColor}" data-tile-color="${key}"><span>${esc(tr('colorLabel'))}</span></label><button class="appearance-button ${hasBackground ? 'chosen' : ''}" data-tile-background="${key}">${esc(tr('bgBtn'))}${hasBackground ? ' ✓' : ''}</button><button class="appearance-button ${hasIcon ? 'chosen' : ''}" data-app-icon="${key}">${esc(tr('iconBtn'))}${hasIcon ? ' ✓' : ''}</button>${custom ? `<button class="appearance-button delete-tile" data-delete-tile="${record.id}">${esc(tr('deleteBtn'))}</button>` : `<button class="appearance-button" data-${hidden ? 'restore' : 'hide'}-tile="${key}" data-theme="${shortcutTheme}">${esc(hidden ? tr('restoreBtn') : tr('hideBtn'))}</button>`}<button class="appearance-button reset-appearance" data-reset-appearance="${key}">${esc(tr('reset'))}</button></div></div>`;
   }).join('');
 }
 
@@ -1029,7 +1041,7 @@ function reorderTile(from, to, theme) {
 }
 
 function syncablePreferences() {
-  const keys = ['engine', 'theme', 'dark', 'home', 'restore', 'tileTargets', 'tileAppearance', 'themeBackgrounds', 'tileOrder', 'tileSizes', 'folders', 'hiddenTiles', 'customTiles', 'blockAds'];
+  const keys = ['lang', 'engine', 'theme', 'dark', 'home', 'restore', 'tileTargets', 'tileAppearance', 'themeBackgrounds', 'tileOrder', 'tileSizes', 'folders', 'hiddenTiles', 'customTiles', 'blockAds'];
   return Object.fromEntries(keys.filter(key => key in state.prefs).map(key => [key, state.prefs[key]]));
 }
 
@@ -1107,6 +1119,7 @@ window.lin.onState(next => {
   updateAccountUI();
   renderAbout();
   if (!$('#settingsDialog').open) {
+    $('#language').value = state.prefs.lang || 'ru';
     $('#engine').value = state.prefs.engine;
     $('#homePage').value = state.prefs.home;
     $('#restore').checked = state.prefs.restore;
@@ -1366,6 +1379,8 @@ $('#saveTabGroup').onclick = () => {
 };
 $('#tabGroupInput').addEventListener('keydown', event => { if (event.key === 'Enter') $('#saveTabGroup').click(); });
 $('#tabGroupDialog').addEventListener('click', event => {
+  const presetKey = event.target.closest('[data-group-preset-key]');
+  if (presetKey) { $('#tabGroupInput').value = tr(presetKey.dataset.groupPresetKey); return; }
   const preset = event.target.closest('[data-group-preset]');
   if (preset) $('#tabGroupInput').value = preset.dataset.groupPreset;
 });
@@ -1563,6 +1578,7 @@ $('#appearanceFile').addEventListener('change', async event => {
   } catch { toast('Не удалось обработать это изображение'); }
 });
 
+$('#language').onchange = event => persistPrefs({ lang: event.target.value });
 $('#darkMode').onchange = event => persistPrefs({ dark: event.target.checked });
 $('#engine').onchange = event => persistPrefs({ engine: event.target.value });
 $('#homePage').onchange = event => persistPrefs({ home: event.target.value.trim() || 'teos://home' });

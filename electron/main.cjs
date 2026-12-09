@@ -6,7 +6,7 @@ const { promisify } = require('node:util');
 const packageInfo = require('../package.json');
 
 const PRODUCT_NAME = process.platform === 'linux' ? 'TeOS Browser Beta' : 'TeOS Browser';
-const DISPLAY_VERSION = packageInfo.displayVersion || '0.8.5 SP1';
+const DISPLAY_VERSION = packageInfo.displayVersion || '0.8.5 SP1 Beta 2';
 app.setName(PRODUCT_NAME);
 if (process.platform === 'win32') app.setAppUserModelId('com.teos.browser');
 app.userAgentFallback = `${app.userAgentFallback} TeOSBrowser/${packageInfo.version}`;
@@ -29,7 +29,15 @@ let overlayActive = false;
 let overlaySeq = 0;
 let topInset = 0;
 let isHtmlFullscreen = false;
-const defaultPrefs = () => ({ engine: 'DuckDuckGo', theme: 'blend', dark: false, home: 'teos://home', restore: true, accountServer: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, home: 'teos://home', restore: true, accountServer: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const MAIN_I18N = {
+  ru: { newTab: 'Новая вкладка', privateTab: 'Приватная вкладка', pin: 'Закрепить вкладку', unpin: 'Открепить вкладку', group: 'Назначить группу…', duplicate: 'Дублировать вкладку', reloadTab: 'Обновить вкладку', mute: 'Выключить звук', unmute: 'Включить звук', closeOthers: 'Закрыть другие вкладки', closeTab: 'Закрыть вкладку', openLink: 'Открыть ссылку в новой вкладке', copyLink: 'Скопировать адрес ссылки', pip: 'Картинка в картинке', copy: 'Копировать', cut: 'Вырезать', paste: 'Вставить', searchIn: 'Найти «{q}» в {e}', back: 'Назад', forward: 'Вперёд', reload: 'Обновить', inspect: 'Просмотреть код элемента' },
+  en: { newTab: 'New Tab', privateTab: 'Private Tab', pin: 'Pin tab', unpin: 'Unpin tab', group: 'Set group…', duplicate: 'Duplicate tab', reloadTab: 'Reload tab', mute: 'Mute tab', unmute: 'Unmute tab', closeOthers: 'Close other tabs', closeTab: 'Close tab', openLink: 'Open link in new tab', copyLink: 'Copy link address', pip: 'Picture-in-Picture', copy: 'Copy', cut: 'Cut', paste: 'Paste', searchIn: 'Search "{q}" with {e}', back: 'Back', forward: 'Forward', reload: 'Reload', inspect: 'Inspect Element' },
+  uk: { newTab: 'Нова вкладка', privateTab: 'Приватна вкладка', pin: 'Закріпити вкладку', unpin: 'Відкріпити вкладку', group: 'Призначити групу…', duplicate: 'Дублювати вкладку', reloadTab: 'Оновити вкладку', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', closeOthers: 'Закрити інші вкладки', closeTab: 'Закрити вкладку', openLink: 'Відкрити посилання в новій вкладці', copyLink: 'Скопіювати адресу посилання', pip: 'Картинка в картинці', copy: 'Копіювати', cut: 'Вирізати', paste: 'Вставити', searchIn: 'Знайти «{q}» у {e}', back: 'Назад', forward: 'Вперед', reload: 'Оновити', inspect: 'Переглянути код елемента' },
+  zh: { newTab: '新标签页', privateTab: '隐私标签页', pin: '固定标签页', unpin: '取消固定标签页', group: '设置分组…', duplicate: '复制标签页', reloadTab: '刷新标签页', mute: '静音标签页', unmute: '取消静音', closeOthers: '关闭其他标签页', closeTab: '关闭标签页', openLink: '在新标签页中打开链接', copyLink: '复制链接地址', pip: '画中画', copy: '复制', cut: '剪切', paste: '粘贴', searchIn: '使用 {e} 搜索“{q}”', back: '后退', forward: '前进', reload: '刷新', inspect: '检查元素' },
+  ja: { newTab: '新しいタブ', privateTab: 'プライベートタブ', pin: 'タブを固定', unpin: 'タブの固定を解除', group: 'グループを設定…', duplicate: 'タブを複製', reloadTab: 'タブを再読み込み', mute: 'タブをミュート', unmute: 'ミュート解除', closeOthers: '他のタブを閉じる', closeTab: 'タブを閉じる', openLink: '新しいタブでリンクを開く', copyLink: 'リンクアドレスをコピー', pip: 'ピクチャ・イン・ピクチャ', copy: 'コピー', cut: '切り取り', paste: '貼り付け', searchIn: '{e} で「{q}」を検索', back: '戻る', forward: '進む', reload: '再読み込み', inspect: '要素を検証' }
+};
+const mt = key => (MAIN_I18N[prefs.lang] || MAIN_I18N.ru)[key] || MAIN_I18N.ru[key] || key;
 let prefs = defaultPrefs();
 let profiles = [{ id: 'default', name: 'Мой профиль' }];
 let profile = profiles[0];
@@ -271,15 +279,15 @@ function showTabContextMenu(tabId) {
   const target = tabs.find(t => t.id === tabId);
   if (!target || !win) return;
   const template = [
-    { label: target.pinned ? 'Открепить вкладку' : 'Закрепить вкладку', click: () => { target.pinned = !target.pinned; sendState(); } },
-    { label: 'Назначить группу…', click: () => { if (win && !win.isDestroyed()) win.webContents.send('browser:prompt-group', { id: target.id, group: target.group || '' }); } },
+    { label: target.pinned ? mt('unpin') : mt('pin'), click: () => { target.pinned = !target.pinned; sendState(); } },
+    { label: mt('group'), click: () => { if (win && !win.isDestroyed()) win.webContents.send('browser:prompt-group', { id: target.id, group: target.group || '' }); } },
     { type: 'separator' },
-    { label: 'Дублировать вкладку', click: () => { createTab(target.url || '', target.isPrivate); } },
-    { label: 'Обновить вкладку', enabled: !!target.url, click: () => { target.view.webContents.reload(); } },
-    { label: target.muted ? 'Включить звук' : 'Выключить звук', click: () => { target.muted = !target.muted; target.view.webContents.setAudioMuted(target.muted); sendState(); } },
+    { label: mt('duplicate'), click: () => { createTab(target.url || '', target.isPrivate); } },
+    { label: mt('reloadTab'), enabled: !!target.url, click: () => { target.view.webContents.reload(); } },
+    { label: target.muted ? mt('unmute') : mt('mute'), click: () => { target.muted = !target.muted; target.view.webContents.setAudioMuted(target.muted); sendState(); } },
     { type: 'separator' },
-    { label: 'Закрыть другие вкладки', enabled: tabs.length > 1, click: () => { closeOtherTabs(target.id); } },
-    { label: 'Закрыть вкладку', click: () => { closeTab(target.id); } }
+    { label: mt('closeOthers'), enabled: tabs.length > 1, click: () => { closeOtherTabs(target.id); } },
+    { label: mt('closeTab'), click: () => { closeTab(target.id); } }
   ];
   Menu.buildFromTemplate(template).popup({ window: win });
 }
@@ -316,14 +324,14 @@ function attachEvents(tab) {
     const items = [];
     if (params.linkURL) {
       items.push(
-        { label: 'Открыть ссылку в новой вкладке', click: () => createTab(params.linkURL, tab.isPrivate) },
-        { label: 'Скопировать адрес ссылки', click: () => clipboard.writeText(params.linkURL) },
+        { label: mt('openLink'), click: () => createTab(params.linkURL, tab.isPrivate) },
+        { label: mt('copyLink'), click: () => clipboard.writeText(params.linkURL) },
         { type: 'separator' }
       );
     }
     if (params.mediaType === 'video') {
       items.push(
-        { label: 'Картинка в картинке', click: () => {
+        { label: mt('pip'), click: () => {
           const target = params.frame || wc;
           target.executeJavaScript(`(async()=>{const v=document.querySelector('video');if(!v)return false;await v.requestPictureInPicture();return true})()`, true).then(ok => { if (!ok) win?.webContents.send('browser:pip-result', false); }).catch(() => win?.webContents.send('browser:pip-result', false));
         } },
@@ -332,26 +340,27 @@ function attachEvents(tab) {
     }
     if (params.selectionText) {
       const q = params.selectionText.trim().slice(0, 120);
+      const shortQ = `${q.slice(0, 28)}${q.length > 28 ? '…' : ''}`;
       items.push(
-        { label: 'Копировать', role: 'copy' },
-        { label: `Найти «${q.slice(0, 28)}${q.length > 28 ? '…' : ''}» в ${prefs.engine}`, click: () => createTab((engines[prefs.engine] || engines.DuckDuckGo)(q), tab.isPrivate) },
+        { label: mt('copy'), role: 'copy' },
+        { label: mt('searchIn').replace('{q}', shortQ).replace('{e}', prefs.engine), click: () => createTab((engines[prefs.engine] || engines.DuckDuckGo)(q), tab.isPrivate) },
         { type: 'separator' }
       );
     }
     if (params.isEditable) {
       items.push(
-        { label: 'Вырезать', role: 'cut' },
-        { label: 'Копировать', role: 'copy' },
-        { label: 'Вставить', role: 'paste' },
+        { label: mt('cut'), role: 'cut' },
+        { label: mt('copy'), role: 'copy' },
+        { label: mt('paste'), role: 'paste' },
         { type: 'separator' }
       );
     }
     items.push(
-      { label: 'Назад', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
-      { label: 'Вперёд', enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() },
-      { label: 'Обновить', click: () => wc.reload() },
+      { label: mt('back'), enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
+      { label: mt('forward'), enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() },
+      { label: mt('reload'), click: () => wc.reload() },
       { type: 'separator' },
-      { label: 'Просмотреть код элемента', click: () => wc.inspectElement(params.x, params.y) }
+      { label: mt('inspect'), click: () => wc.inspectElement(params.x, params.y) }
     );
     Menu.buildFromTemplate(items).popup({ window: win });
   });
@@ -362,7 +371,7 @@ function createTab(url = '', isPrivate = false) {
   const ses = session.fromPartition(partition);
   installSession(ses);
   const view = new WebContentsView({ webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true } });
-  const tab = { id: id(), title: isPrivate ? 'Приватная вкладка' : 'Новая вкладка', url: '', favicon: '', view, pinned: false, group: '', isPrivate, loading: false, muted: false, zoom: 100 };
+  const tab = { id: id(), title: isPrivate ? mt('privateTab') : mt('newTab'), url: '', favicon: '', view, pinned: false, group: '', isPrivate, loading: false, muted: false, zoom: 100 };
   tabs.push(tab); win.contentView.addChildView(view); selectTab(tab.id); attachEvents(tab); updateBounds();
   if (url) navigate(url);
   return tab;
