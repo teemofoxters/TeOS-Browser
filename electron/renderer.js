@@ -1,15 +1,71 @@
 const $ = selector => document.querySelector(selector);
-const state = { tabs: [], selectedId: '', address: '', history: [], downloads: [], account:{authenticated:false}, releaseLabel:'TeOS Browser Technical Preview 1 Beta 1', buildCodename:'', platform:'', prefs: { engine: 'DuckDuckGo', theme: 'blend', dark: false, home: 'teos://home', restore: true, accountServer:'', tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], themeBackgrounds: {}, tileAppearance: {}, tileTargets: {}, blockAds: true }, profile:{id:'default',name:'Мой профиль',guest:false}, profiles:[] };
-const engines = ['DuckDuckGo', 'Google', 'Bing', 'Yahoo'];
-const styleData = [
-  { id: 'windows8', name: '8 Classic', note: 'Классический Metro · тёмный экран «Пуск»' },
-  { id: 'windows8-reborn', name: '8 Reborn', note: 'Новая плиточная тема · центрированные значки' },
-  { id: 'classic', name: 'Classic · Windows', note: 'Ретро-окна · серые панели и синие заголовки' },
-  { id: 'ios7', name: 'iOS 7', note: 'Воздушность · лёгкая типографика' },
-  { id: 'ios26', name: 'iOS 26 · Liquid Glass', note: 'Планшетный экран · прозрачные панели навигации' },
-  { id: 'blend', name: 'Light Design', note: 'Светлая редакционная сетка · нефритовый акцент' },
-  { id: 'material', name: 'Material Design 3 Beta', note: 'Заблокировано паролем · тональная палитра' }
+const $$ = selector => [...document.querySelectorAll(selector)];
+
+const state = {
+  tabs: [],
+  selectedId: '',
+  address: '',
+  history: [],
+  downloads: [],
+  account: { authenticated: false },
+  version: '0.8.5 SP1',
+  releaseLabel: 'TeOS Browser 0.8.5 SP1',
+  buildCodename: '',
+  platform: '',
+  zoom: 100,
+  canReopen: false,
+  prefs: {
+    engine: 'DuckDuckGo',
+    theme: 'blend',
+    dark: false,
+    home: 'teos://home',
+    restore: true,
+    accountServer: '',
+    tileOrder: {},
+    tileSizes: {},
+    folders: {},
+    hiddenTiles: {},
+    customTiles: [],
+    themeBackgrounds: {},
+    tileAppearance: {},
+    tileTargets: {},
+    blockAds: true
+  },
+  profile: { id: 'default', name: 'Мой профиль', guest: false },
+  profiles: []
+};
+
+const ALL_THEMES = ['windows8', 'windows8-reborn', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9', 'ios7', 'ios26', 'blend', 'material'];
+const THEME_TAB_LABELS = [
+  ['windows8', '8 Classic'],
+  ['windows8-reborn', '8 Reborn'],
+  ['classic', 'Classic'],
+  ['aero', 'Windows Aero'],
+  ['fluent', 'Windows Fluent'],
+  ['mavericks', 'OS X Mavericks'],
+  ['yosemite', 'OS X Yosemite'],
+  ['macos9', 'Mac OS 9'],
+  ['ios7', 'iOS 7'],
+  ['ios26', 'iOS 26'],
+  ['blend', 'Light Design'],
+  ['material', 'Material Design 3']
 ];
+
+const styleData = [
+  { id: 'windows8', name: '8 Classic', note: 'Классический Metro · тёмный экран «Пуск» и Charms Bar' },
+  { id: 'windows8-reborn', name: '8 Reborn', note: 'Новая плиточная тема · боковой центр действий' },
+  { id: 'classic', name: 'Classic · Windows', note: 'Ретро-окна · серые панели и меню «Пуск»' },
+  { id: 'aero', name: 'Windows Aero', note: 'Стеклянные панели Vista/7 · мягкое сияние и стекло' },
+  { id: 'fluent', name: 'Windows Fluent', note: 'Mica и Acrylic · чистый стиль Windows 11' },
+  { id: 'mavericks', name: 'OS X Mavericks', note: 'Металлик и Aqua · классика OS X 10.9 и Dock' },
+  { id: 'yosemite', name: 'OS X Yosemite', note: 'Матовая полупрозрачность · плоский OS X 10.10' },
+  { id: 'macos9', name: 'Mac OS 9', note: 'Классический Platinum · полосатые заголовки' },
+  { id: 'ios7', name: 'iOS 7', note: 'Bokeh-обои · плоские градиенты, Dock и Пункт управления' },
+  { id: 'ios26', name: 'iOS 26 · Liquid Glass', note: 'Жидкое стекло · прозрачные иконки, блики и Dock' },
+  { id: 'blend', name: 'Light Design', note: 'Светлая редакционная сетка · нефритовый акцент' },
+  { id: 'material', name: 'Material Design 3 Expressive', note: 'Google M3 Expressive · живые формы, розовый акцент и Side Sheet' }
+];
+
 const blendTiles = [
   ['Важное', '✦', '#1d8cff', 'https://duckduckgo.com'],
   ['Работа', '▣', '#7856e8', 'https://duckduckgo.com/?q=работа'],
@@ -17,254 +73,1588 @@ const blendTiles = [
   ['Открыть адрес', '↗', '#e48a24', '']
 ];
 const materialTiles = [
-  ['Поиск','⌕','#6750a4','https://duckduckgo.com'],
-  ['Видео','▷','#c25470','https://www.youtube.com'],
-  ['Музыка','♫','#7759bd','https://music.youtube.com'],
-  ['Чтение','▤','#526b9b','https://read.readwise.io']
+  ['Поиск', '⌕', '#6750a4', 'https://www.google.com'],
+  ['Почта', '✉', '#7d5260', 'https://mail.google.com'],
+  ['Видео', '▷', '#b3261e', 'https://www.youtube.com'],
+  ['Музыка', '♫', '#625b71', 'https://music.youtube.com'],
+  ['Диск', '▣', '#386a20', 'https://drive.google.com'],
+  ['Календарь', '▦', '#0061a4', 'https://calendar.google.com'],
+  ['Заметки', '✎', '#8f4c00', 'https://keep.google.com'],
+  ['Настройки', '⚙', '#6750a4', 'browser-settings']
 ];
 const classicTiles = [
-  ['Мой компьютер','▣','#3478b9','https://duckduckgo.com/?q=мой+компьютер'],
-  ['Документы','▤','#d1a23b','https://drive.google.com'],
-  ['Изображения','▧','#438c55','https://photos.google.com'],
-  ['Интернет','e','#2878bb','https://duckduckgo.com'],
-  ['Медиаплеер','▶','#3479b8','https://www.youtube.com'],
-  ['Настройки','⚙','#687b90','browser-settings']
+  ['Мой компьютер', '▣', '#3478b9', 'https://duckduckgo.com/?q=мой+компьютер'],
+  ['Документы', '▤', '#d1a23b', 'https://drive.google.com'],
+  ['Изображения', '▧', '#438c55', 'https://photos.google.com'],
+  ['Интернет', 'e', '#2878bb', 'https://duckduckgo.com'],
+  ['Медиаплеер', '▶', '#3479b8', 'https://www.youtube.com'],
+  ['Настройки', '⚙', '#687b90', 'browser-settings']
+];
+const aeroTiles = [
+  ['Поиск', '⌕', '#1c86d1', 'https://duckduckgo.com'],
+  ['Почта', '✉', '#2493d6', 'https://mail.google.com'],
+  ['Видео', '▷', '#2c7ac9', 'https://www.youtube.com'],
+  ['Музыка', '♫', '#169873', 'https://open.spotify.com'],
+  ['Фото', '▧', '#479c2e', 'https://photos.google.com'],
+  ['Новости', '▥', '#3375a8', 'https://news.google.com'],
+  ['Карты', '⌖', '#218b9b', 'https://maps.google.com'],
+  ['Настройки', '⚙', '#506f8c', 'browser-settings']
+];
+const fluentTiles = [
+  ['Поиск', '⌕', '#0067c0', 'https://duckduckgo.com'],
+  ['Видео', '▷', '#c42b1c', 'https://www.youtube.com'],
+  ['Почта', '✉', '#0078d4', 'https://outlook.live.com/mail'],
+  ['Документы', '▤', '#185abd', 'https://drive.google.com'],
+  ['Музыка', '♫', '#6b4fbb', 'https://open.spotify.com'],
+  ['Заметки', '✎', '#0f7b0f', 'https://www.notion.so'],
+  ['Карты', '⌖', '#038387', 'https://maps.google.com'],
+  ['Настройки', '⚙', '#5c6b7a', 'browser-settings']
+];
+const mavericksTiles = [
+  ['Safari Поиск', '◉', '#2185d0', 'https://duckduckgo.com'],
+  ['Почта', '✉', '#3897f0', 'https://mail.google.com'],
+  ['Карты', '⌖', '#6cb33e', 'https://maps.apple.com'],
+  ['Календарь', '11', '#d9483b', 'https://calendar.google.com'],
+  ['iTunes', '♫', '#9e47c9', 'https://music.apple.com'],
+  ['Фото', '✿', '#e88b28', 'https://photos.google.com'],
+  ['Видео', '▶', '#2e9bc9', 'https://www.youtube.com'],
+  ['Настройки', '⚙', '#7b8590', 'browser-settings']
+];
+const yosemiteTiles = [
+  ['Поиск', '◉', '#1a8cff', 'https://duckduckgo.com'],
+  ['Почта', '✉', '#3198f5', 'https://mail.google.com'],
+  ['Заметки', '▤', '#f4c430', 'https://keep.google.com'],
+  ['Карты', '⌖', '#54c242', 'https://maps.apple.com'],
+  ['Музыка', '♫', '#f5426c', 'https://music.apple.com'],
+  ['Фото', '✿', '#ff7b3a', 'https://photos.google.com'],
+  ['Видео', '▷', '#3bb4d8', 'https://www.youtube.com'],
+  ['Настройки', '⚙', '#8b929a', 'browser-settings']
+];
+const macos9Tiles = [
+  ['Macintosh HD', '▣', '#666699', 'https://drive.google.com'],
+  ['Интернет', '◉', '#336699', 'https://duckduckgo.com'],
+  ['Почта', '✉', '#4d79a8', 'https://mail.google.com'],
+  ['QuickTime', '▶', '#2a75bb', 'https://www.youtube.com'],
+  ['Блокнот', '▤', '#c8a848', 'https://keep.google.com'],
+  ['Панель управления', '⚙', '#777788', 'browser-settings']
 ];
 const metroTiles = [
-  ['Store','▣','#0078d7','store apps',1], ['Xbox','◉','#7cb900','games',1], ['Фото','▧','#c2184b','photos',2], ['Календарь','▦','#009b3a','calendar',2,'date'],
-  ['Музыка','♫','#5725a8','music',2], ['Карты','⌖','#5537a8','maps',1], ['Интернет','e','#0878d1','internet browser',1], ['Сообщения','▰','#6639bd','messages',2], ['Люди','●','#e34b19','people',2],
-  ['Видео','▷','#e34b19','video',2], ['Почта','✉','#008a32','mail',2], ['Погода','☼','#1689dc','weather',2], ['Камера','◉','#bd1746','camera',1], ['Финансы','↗','#008a3a','finance',2], ['Проводник','▤','#ca4b1d','file manager',1], ['Чтение','▤','#188b7d','reader',1], ['Настройки','⚙','#176aa2','browser-settings',2,'settings']
+  ['Store', '▣', '#0078d7', 'store apps', 1], ['Xbox', '◉', '#7cb900', 'games', 1], ['Фото', '▧', '#c2184b', 'photos', 2], ['Календарь', '▦', '#009b3a', 'calendar', 2, 'date'],
+  ['Музыка', '♫', '#5725a8', 'music', 2], ['Карты', '⌖', '#5537a8', 'maps', 1], ['Интернет', 'e', '#0878d1', 'internet browser', 1], ['Сообщения', '▰', '#6639bd', 'messages', 2], ['Люди', '●', '#e34b19', 'people', 2],
+  ['Видео', '▷', '#e34b19', 'video', 2], ['Почта', '✉', '#008a32', 'mail', 2], ['Погода', '☼', '#1689dc', 'weather', 2], ['Камера', '◉', '#bd1746', 'camera', 1], ['Финансы', '↗', '#008a3a', 'finance', 2], ['Проводник', '▤', '#ca4b1d', 'file manager', 1], ['Чтение', '▤', '#188b7d', 'reader', 1], ['Настройки', '⚙', '#176aa2', 'browser-settings', 2, 'settings']
 ];
 const iosTiles = [
-  ['Сообщения','●','#36cd54','messages'], ['Календарь','11','#fff','calendar'], ['Фото','✿','#f6f6f6','photos'], ['Камера','◉','#737b83','camera'],
-  ['Погода','☀','#43a8eb','weather'], ['Часы','◷','#20252a','clock'], ['Карты','⌖','#8dc64a','maps'], ['Видео','▶','#46c5d9','video'],
-  ['Заметки','▤','#ffd84b','notes'], ['Напоминания','☷','#fff','reminders'], ['Акции','⌁','#15191f','stocks'], ['Game Center','●','#e44da1','games'],
-  ['Киоск','▥','#f1a940','news'], ['iTunes Store','♫','#ad38d3','music'], ['App Store','A','#168de0','app store'], ['Passbook','▰','#51b65b','wallet'],
-  ['Компас','◉','#111820','compass'], ['Настройки','⚙','#8d949b','browser-settings','settings']
+  ['Сообщения', '●', '#36cd54', 'messages'], ['Календарь', '11', '#fff', 'calendar'], ['Фото', '✿', '#f6f6f6', 'photos'], ['Камера', '◉', '#737b83', 'camera'],
+  ['Погода', '☀', '#43a8eb', 'weather'], ['Часы', '◷', '#20252a', 'clock'], ['Карты', '⌖', '#8dc64a', 'maps'], ['Видео', '▶', '#46c5d9', 'video'],
+  ['Заметки', '▤', '#ffd84b', 'notes'], ['Напоминания', '☷', '#fff', 'reminders'], ['Акции', '⌁', '#15191f', 'stocks'], ['Game Center', '●', '#e44da1', 'games'],
+  ['Киоск', '▥', '#f1a940', 'news'], ['iTunes Store', '♫', '#ad38d3', 'music'], ['App Store', 'A', '#168de0', 'app store'], ['Passbook', '▰', '#51b65b', 'wallet'],
+  ['Компас', '◉', '#111820', 'compass'], ['Настройки', '⚙', '#8d949b', 'browser-settings', 'settings']
 ];
-let shortcutTheme='windows8';
-let accountChallenge='',accountSyncTimer=null;
-let materialUnlocked=false,materialDeclined=false,pendingMaterialAction=null;
-const serviceChoices={
-  music:[['Spotify','https://open.spotify.com'],['YouTube Music','https://music.youtube.com'],['Apple Music','https://music.apple.com'],['SoundCloud','https://soundcloud.com'],['Deezer','https://www.deezer.com']],
-  store:[['Microsoft Store','https://apps.microsoft.com'],['Mac App Store','https://apps.apple.com/mac'],['Google Play','https://play.google.com/store'],['Product Hunt','https://www.producthunt.com']],
-  xbox:[['Xbox','https://www.xbox.com'],['Steam','https://store.steampowered.com'],['GOG','https://www.gog.com'],['Epic Games Store','https://store.epicgames.com']],
-  games:[['Steam','https://store.steampowered.com'],['Xbox','https://www.xbox.com'],['GOG','https://www.gog.com'],['Twitch','https://www.twitch.tv']],
-  photos:[['Google Photos','https://photos.google.com'],['iCloud Photos','https://www.icloud.com/photos'],['Flickr','https://www.flickr.com'],['Unsplash','https://unsplash.com']],
-  calendar:[['Google Calendar','https://calendar.google.com'],['Outlook Calendar','https://outlook.live.com/calendar'],['Proton Calendar','https://calendar.proton.me'],['iCloud Calendar','https://www.icloud.com/calendar']],
-  maps:[['Google Maps','https://maps.google.com'],['Apple Maps','https://maps.apple.com'],['OpenStreetMap','https://www.openstreetmap.org'],['MapQuest','https://www.mapquest.com']],
-  internet:[['DuckDuckGo','https://duckduckgo.com'],['Google','https://google.com'],['Bing','https://bing.com'],['Brave Search','https://search.brave.com']],
-  messages:[['WhatsApp','https://web.whatsapp.com'],['Telegram','https://web.telegram.org'],['Messenger','https://www.messenger.com'],['Discord','https://discord.com/app']],
-  people:[['LinkedIn','https://www.linkedin.com'],['Facebook','https://www.facebook.com'],['Reddit','https://www.reddit.com'],['Discord','https://discord.com/app']],
-  video:[['YouTube','https://www.youtube.com'],['Netflix','https://www.netflix.com'],['Vimeo','https://vimeo.com'],['Twitch','https://www.twitch.tv']],
-  mail:[['Gmail','https://mail.google.com'],['Outlook','https://outlook.live.com/mail'],['Proton Mail','https://mail.proton.me'],['Yahoo Mail','https://mail.yahoo.com']],
-  weather:[['Weather.com','https://weather.com'],['AccuWeather','https://www.accuweather.com'],['Yr','https://www.yr.no'],['Windy','https://www.windy.com']],
-  camera:[['Photopea','https://www.photopea.com'],['Canva','https://www.canva.com'],['Unsplash','https://unsplash.com'],['Google Photos','https://photos.google.com']],
-  finance:[['Google Finance','https://www.google.com/finance'],['Yahoo Finance','https://finance.yahoo.com'],['TradingView','https://www.tradingview.com'],['MarketWatch','https://www.marketwatch.com']],
-  'file manager':[ ['Google Drive','https://drive.google.com'],['OneDrive','https://onedrive.live.com'],['Dropbox','https://www.dropbox.com'],['iCloud Drive','https://www.icloud.com/iclouddrive'] ],
-  reader:[['Pocket','https://getpocket.com'],['Medium','https://medium.com'],['Instapaper','https://www.instapaper.com'],['Readwise Reader','https://read.readwise.io']],
-  notes:[['Google Keep','https://keep.google.com'],['OneNote','https://www.onenote.com'],['Notion','https://www.notion.so'],['Simplenote','https://app.simplenote.com']],
-  reminders:[['Microsoft To Do','https://to-do.office.com'],['Todoist','https://todoist.com'],['TickTick','https://ticktick.com'],['Google Tasks','https://tasks.google.com']],
-  stocks:[['Yahoo Finance','https://finance.yahoo.com'],['Google Finance','https://www.google.com/finance'],['TradingView','https://www.tradingview.com'],['MarketWatch','https://www.marketwatch.com']],
-  news:[['Google News','https://news.google.com'],['Apple News','https://www.apple.com/apple-news/'],['BBC News','https://www.bbc.com/news'],['Reuters','https://www.reuters.com']],
-  appstore:[['Mac App Store','https://apps.apple.com/mac'],['Microsoft Store','https://apps.microsoft.com'],['Google Play','https://play.google.com/store'],['Product Hunt','https://www.producthunt.com']],
-  wallet:[['PayPal','https://www.paypal.com'],['Google Wallet','https://wallet.google.com'],['Wise','https://wise.com'],['Apple Wallet','https://www.apple.com/apple-pay/']],
-  compass:[['Google Maps','https://maps.google.com'],['Apple Maps','https://maps.apple.com'],['OpenStreetMap','https://www.openstreetmap.org'],['Komoot','https://www.komoot.com']],
-  clock:[['Time.is','https://time.is'],['Time and Date','https://www.timeanddate.com'],['World Time Buddy','https://www.worldtimebuddy.com'],['Google','https://google.com/search?q=time']],
-  settings:[['Настройки TeOS Browser','browser-settings']]
+
+const DIRECT_URL_THEMES = ['blend', 'material', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9'];
+const DOCK_THEMES = ['ios7', 'ios26', 'mavericks', 'yosemite'];
+
+let shortcutTheme = 'windows8';
+let wallpaperTheme = 'windows8';
+let accountChallenge = '';
+let accountSyncTimer = null;
+let materialUnlocked = true;
+let materialDeclined = false;
+let pendingMaterialAction = null;
+let pendingAppearanceUpload = null;
+let pendingCustomUrlKey = '';
+let pendingGroupTabId = '';
+let editingFolderId = '';
+let viewingFolderId = '';
+let toastTimer = null;
+let findBarOpen = false;
+let lastOverlayActive = false;
+let lastTopInset = 0;
+
+const serviceChoices = {
+  music: [['Spotify', 'https://open.spotify.com'], ['YouTube Music', 'https://music.youtube.com'], ['Apple Music', 'https://music.apple.com'], ['SoundCloud', 'https://soundcloud.com'], ['Deezer', 'https://www.deezer.com']],
+  store: [['Microsoft Store', 'https://apps.microsoft.com'], ['Mac App Store', 'https://apps.apple.com/mac'], ['Google Play', 'https://play.google.com/store'], ['Product Hunt', 'https://www.producthunt.com']],
+  xbox: [['Xbox', 'https://www.xbox.com'], ['Steam', 'https://store.steampowered.com'], ['GOG', 'https://www.gog.com'], ['Epic Games Store', 'https://store.epicgames.com']],
+  games: [['Steam', 'https://store.steampowered.com'], ['Xbox', 'https://www.xbox.com'], ['GOG', 'https://www.gog.com'], ['Twitch', 'https://www.twitch.tv']],
+  photos: [['Google Photos', 'https://photos.google.com'], ['iCloud Photos', 'https://www.icloud.com/photos'], ['Flickr', 'https://www.flickr.com'], ['Unsplash', 'https://unsplash.com']],
+  calendar: [['Google Calendar', 'https://calendar.google.com'], ['Outlook Calendar', 'https://outlook.live.com/calendar'], ['Proton Calendar', 'https://calendar.proton.me'], ['iCloud Calendar', 'https://www.icloud.com/calendar']],
+  maps: [['Google Maps', 'https://maps.google.com'], ['Apple Maps', 'https://maps.apple.com'], ['OpenStreetMap', 'https://www.openstreetmap.org'], ['MapQuest', 'https://www.mapquest.com']],
+  internet: [['DuckDuckGo', 'https://duckduckgo.com'], ['Google', 'https://google.com'], ['Bing', 'https://bing.com'], ['Brave Search', 'https://search.brave.com']],
+  messages: [['WhatsApp', 'https://web.whatsapp.com'], ['Telegram', 'https://web.telegram.org'], ['Messenger', 'https://www.messenger.com'], ['Discord', 'https://discord.com/app']],
+  people: [['LinkedIn', 'https://www.linkedin.com'], ['Facebook', 'https://www.facebook.com'], ['Reddit', 'https://www.reddit.com'], ['Discord', 'https://discord.com/app']],
+  video: [['YouTube', 'https://www.youtube.com'], ['Netflix', 'https://www.netflix.com'], ['Vimeo', 'https://vimeo.com'], ['Twitch', 'https://www.twitch.tv']],
+  mail: [['Gmail', 'https://mail.google.com'], ['Outlook', 'https://outlook.live.com/mail'], ['Proton Mail', 'https://mail.proton.me'], ['Yahoo Mail', 'https://mail.yahoo.com']],
+  weather: [['Weather.com', 'https://weather.com'], ['AccuWeather', 'https://www.accuweather.com'], ['Yr', 'https://www.yr.no'], ['Windy', 'https://www.windy.com']],
+  camera: [['Photopea', 'https://www.photopea.com'], ['Canva', 'https://www.canva.com'], ['Unsplash', 'https://unsplash.com'], ['Google Photos', 'https://photos.google.com']],
+  finance: [['Google Finance', 'https://www.google.com/finance'], ['Yahoo Finance', 'https://finance.yahoo.com'], ['TradingView', 'https://www.tradingview.com'], ['MarketWatch', 'https://www.marketwatch.com']],
+  'file manager': [['Google Drive', 'https://drive.google.com'], ['OneDrive', 'https://onedrive.live.com'], ['Dropbox', 'https://www.dropbox.com'], ['iCloud Drive', 'https://www.icloud.com/iclouddrive']],
+  reader: [['Pocket', 'https://getpocket.com'], ['Medium', 'https://medium.com'], ['Instapaper', 'https://www.instapaper.com'], ['Readwise Reader', 'https://read.readwise.io']],
+  notes: [['Google Keep', 'https://keep.google.com'], ['OneNote', 'https://www.onenote.com'], ['Notion', 'https://www.notion.so'], ['Simplenote', 'https://app.simplenote.com']],
+  reminders: [['Microsoft To Do', 'https://to-do.office.com'], ['Todoist', 'https://todoist.com'], ['TickTick', 'https://ticktick.com'], ['Google Tasks', 'https://tasks.google.com']],
+  stocks: [['Yahoo Finance', 'https://finance.yahoo.com'], ['Google Finance', 'https://www.google.com/finance'], ['TradingView', 'https://www.tradingview.com'], ['MarketWatch', 'https://www.marketwatch.com']],
+  news: [['Google News', 'https://news.google.com'], ['Apple News', 'https://www.apple.com/apple-news/'], ['BBC News', 'https://www.bbc.com/news'], ['Reuters', 'https://www.reuters.com']],
+  appstore: [['Mac App Store', 'https://apps.apple.com/mac'], ['Microsoft Store', 'https://apps.microsoft.com'], ['Google Play', 'https://play.google.com/store'], ['Product Hunt', 'https://www.producthunt.com']],
+  wallet: [['PayPal', 'https://www.paypal.com'], ['Google Wallet', 'https://wallet.google.com'], ['Wise', 'https://wise.com'], ['Apple Wallet', 'https://www.apple.com/apple-pay/']],
+  compass: [['Google Maps', 'https://maps.google.com'], ['Apple Maps', 'https://maps.apple.com'], ['OpenStreetMap', 'https://www.openstreetmap.org'], ['Komoot', 'https://www.komoot.com']],
+  clock: [['Time.is', 'https://time.is'], ['Time and Date', 'https://www.timeanddate.com'], ['World Time Buddy', 'https://www.worldtimebuddy.com'], ['Google', 'https://google.com/search?q=time']],
+  settings: [['Настройки TeOS Browser', 'browser-settings']]
 };
+
 function send(type, value) { window.lin.command(type, value); }
-function esc(value = '') { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function validColor(value,fallback){return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;}
-function validImage(value){return typeof value==='string'&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value)?value:'';}
-function toast(message) { const node=$('#toast'); node.textContent=message;node.classList.add('show');setTimeout(()=>node.classList.remove('show'),2000); }
-function applyTheme() { document.body.dataset.theme=state.prefs.theme;document.body.classList.toggle('dark',!!state.prefs.dark);document.body.classList.remove('windows8','windows8-reborn','classic','ios7','ios26','blend','material');document.body.classList.add(state.prefs.theme);const wallpaper=state.prefs.themeBackgrounds?.[state.prefs.theme]||{},color=validColor(wallpaper.color,''),image=validImage(wallpaper.image);document.body.classList.toggle('has-custom-wallpaper',!!(color||image));document.body.style.backgroundColor=color||'';document.body.style.backgroundImage=image?`url("${image}")`:color?'none':'';document.body.style.backgroundSize=image?'cover':'';document.body.style.backgroundPosition=image?'center':'';document.body.style.backgroundAttachment=image?'fixed':''; }
-function renderTabs() { $('#tabs').innerHTML=state.tabs.map(tab=>`<button class="tab ${tab.id===state.selectedId?'active':''}" data-id="${esc(tab.id)}" role="tab"><span>${tab.pinned?'◆ ':''}${tab.isPrivate?'◉ ':''}</span><span class="title">${esc(tab.title||'Новая вкладка')}</span><span class="close" data-close="${esc(tab.id)}" aria-label="Закрыть">×</span></button>`).join(''); }
-function pageRow(item, kind='') { return `<div class="pageRow" data-url="${esc(item.url)}" ${kind?`data-kind="${kind}"`:''}><span class="rowglyph">◉</span><div class="rowtext"><div class="rowtitle">${esc(item.title||item.name||'Страница')}</div><div class="rowurl">${esc(item.url||item.path||'')}</div></div></div>`; }
-function baseTilesForTheme(theme){return ['windows8','windows8-reborn'].includes(theme)?metroTiles:theme==='classic'?classicTiles:['ios7','ios26'].includes(theme)?iosTiles:theme==='material'?materialTiles:blendTiles;}
-function tilesForTheme(theme,includeHidden=false){const base=baseTilesForTheme(theme).map((item,index)=>({item,key:`${theme}-${index}`,custom:false,index}));const custom=(state.prefs.customTiles||[]).filter(tile=>tile.theme===theme).map(tile=>({item:[tile.label,tile.icon||'✦',tile.color||'#6750a4',tile.url,tile.wide?2:1],key:`custom-${tile.id}`,custom:true,record:tile}));const all=[...base,...custom],order=state.prefs.tileOrder?.[theme]||[],sorted=all.sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?9999:ai)-(bi<0?9999:bi);}),hidden=state.prefs.hiddenTiles?.[theme]||[];return includeHidden?sorted:sorted.filter(entry=>!hidden.includes(entry.key));}
-function tileSizeFor(theme,key,defaultWidth=1){const saved=state.prefs.tileSizes?.[theme]?.[key]||{};return {w:saved.w===2?2:saved.w===1?1:defaultWidth===2?2:1,h:saved.h===2?2:1};}
-function supportsFolders(theme=state.prefs.theme){return theme==='ios7'||theme==='ios26';}
-function foldersFor(theme=state.prefs.theme){return Array.isArray(state.prefs.folders?.[theme])?state.prefs.folders[theme].filter(folder=>folder&&typeof folder.id==='string'&&typeof folder.name==='string'&&Array.isArray(folder.items)).map(folder=>({...folder,items:folder.items.filter(ref=>typeof ref==='string')})):[];}
-function folderedItems(theme=state.prefs.theme,exceptId=''){return new Set(foldersFor(theme).filter(folder=>folder.id!==exceptId).flatMap(folder=>folder.items));}
-function tileTarget(theme,entry){const {item,key,custom,record}=entry,query=item[3];if(query==='browser-settings')return '';const fallback=custom?record.url:['blend','material','classic'].includes(theme)?query:`https://duckduckgo.com/?q=${encodeURIComponent(query)}`;return state.prefs.tileTargets?.[key]||fallback;}
-function resolveFolderItem(theme,ref){if(typeof ref!=='string')return null;if(ref.startsWith('app:')){const entry=tilesForTheme(theme,true).find(tile=>tile.key===ref.slice(4));if(!entry)return null;return {kind:'app',ref,label:entry.item[0],glyph:entry.item[1],url:tileTarget(theme,entry),action:entry.item[3]==='browser-settings'?'browser-settings':''};}if(ref.startsWith('bookmark:')){const url=ref.slice(9),item=readBookmarks().find(bookmark=>bookmark.url===url);return item?{kind:'bookmark',ref,label:item.title||item.url,glyph:'☆',url:item.url,action:''}:null;}return null;}
-function folderTileMarkup(theme,folder){const preview=(folder.items||[]).map(ref=>resolveFolderItem(theme,ref)).filter(Boolean).slice(0,4);return `<button class="tile folder-tile" data-folder-id="${esc(folder.id)}"><span class="glyph folder-preview">${preview.map(item=>`<span>${esc(item.glyph||'•')}</span>`).join('')||'<span>＋</span>'}</span><span class="label">${esc(folder.name)}</span></button>`;}
-function renderHome() {
-  const date=new Date();
-  $('#today').textContent=new Intl.DateTimeFormat('ru',{weekday:'long',day:'numeric',month:'long'}).format(date);
-  const mode=state.prefs.theme;
-  const assigned=folderedItems(mode);
-  const selectedTiles=tilesForTheme(mode).filter(entry=>!supportsFolders(mode)||!assigned.has(`app:${entry.key}`));
-  if(mode==='windows8'){$('#homeTitle').textContent='Пуск';$('#homeSubtitle').textContent='';$('.profile-chip').hidden=false;$('.linmark').hidden=true;}
-  else if(mode==='windows8-reborn'){$('#homeTitle').textContent='8 Reborn';$('#homeSubtitle').textContent='Ваши сайты и приложения — на новых плитках';$('.profile-chip').hidden=false;$('.linmark').hidden=true;}
-  else if(mode==='classic'){$('#homeTitle').textContent='Рабочий стол';$('#homeSubtitle').textContent='Классическая тема Windows';$('.profile-chip').hidden=true;$('.linmark').hidden=false;}
-  else if(mode==='ios7'){$('#homeTitle').textContent=state.productName||'TeOS Browser';$('#homeSubtitle').textContent='Всё нужное — под рукой';$('.profile-chip').hidden=true;$('.linmark').hidden=true;}
-  else if(mode==='ios26'){$('#homeTitle').textContent='TeOS';$('#homeSubtitle').textContent='Планшетное пространство для приложений и закладок';$('.profile-chip').hidden=true;$('.linmark').hidden=true;}
-  else if(mode==='material'){$('#homeTitle').textContent='Material Design Beta';$('#homeSubtitle').textContent='Ваше пространство в Material 3';$('.profile-chip').hidden=true;$('.linmark').hidden=true;}
-  else{$('#homeTitle').innerHTML=`Добро пожаловать<br>в ${esc(state.productName||'TeOS Browser')}`;$('#homeSubtitle').textContent='Ваше пространство для интернета.';$('.profile-chip').hidden=true;$('.linmark').hidden=false;}
-  $('#tiles').className=`tiles ${mode}-tiles`;
-  $('#tiles').innerHTML=selectedTiles.map((entry,index)=>{
-    const {item,key,custom,record}=entry;
-    const [label,glyph,color,query,span,dateTile]=item;
-    const isSettings=query==='browser-settings';
-    const target=tileTarget(mode,entry);
-    const appearance=state.prefs.tileAppearance?.[key]||{};
-    const bgColor=validColor(appearance.color,color),bgImage=validImage(appearance.backgroundImage),iconImage=validImage(appearance.iconImage);
-    const tileSize=tileSizeFor(mode,key,span===2?2:1);
-    const classes=[tileSize.w===2?'wide':'',dateTile==='date'?'live-date':'',bgImage?'has-tile-background':'',iconImage?'has-custom-icon':''].filter(Boolean).join(' ');
-    const shownGlyph=dateTile==='date'?`<span class="date-number">${date.getDate()}</span><span class="date-weekday">${new Intl.DateTimeFormat('ru',{weekday:'long'}).format(date)}</span>`:esc(glyph);
-    const iconContent=iconImage?`<img class="custom-app-icon" src="${iconImage}" alt="">`:shownGlyph;
-    return `<button class="tile ${classes}" draggable="true" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage?`url('${bgImage}')`:'none'};--tile-index:${index};grid-column:span ${tileSize.w};grid-row:span ${tileSize.h}" ${isSettings?'data-action="browser-settings"':''} ${custom?'data-custom-tile="true"':''} data-tile-key="${key}" data-tile-height="${tileSize.h}" data-tile="${esc(isSettings?'':target)}"><span class="glyph">${iconContent}</span><span class="label">${esc(label)}</span></button>`;
-  }).join('')+foldersFor(mode).map(folder=>folderTileMarkup(mode,folder)).join('')+`<button class="tile create-tile" data-action="create-tile" data-tile=""><span class="glyph">＋</span><span class="label">Своя плитка</span></button>`;
-  $('#folderToolbar').hidden=!supportsFolders(mode);
-  const dock=supportsFolders(mode)?tilesForTheme(mode).filter(entry=>!entry.custom&&!assigned.has(`app:${entry.key}`)).slice(0,4):[];
-  $('#iosDock').classList.toggle('visible',mode==='ios7');
-  $('#iosDock').innerHTML=dock.map(entry=>{
-    const {item,key}=entry,[label,glyph,color]=item;
-    const appearance=state.prefs.tileAppearance?.[key]||{},bgColor=validColor(appearance.color,color),bgImage=validImage(appearance.backgroundImage),iconImage=validImage(appearance.iconImage),target=tileTarget(mode,entry);
-    return `<button class="tile dock-tile ${bgImage?'has-tile-background':''} ${iconImage?'has-custom-icon':''}" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage?`url('${bgImage}')`:'none'}" data-tile="${esc(target)}"><span class="glyph">${iconImage?`<img class="custom-app-icon" src="${iconImage}" alt="">`:esc(glyph)}</span><span class="label">${esc(label)}</span></button>`;
+function esc(value = '') { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function validColor(value, fallback) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback; }
+function validImage(value) { return typeof value === 'string' && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : ''; }
+function isHomeUrl(url) { return !url || url === 'about:blank' || url === 'teos://home' || url === 'lin://home'; }
+function modKey() { return state.platform === 'darwin' ? '⌘' : 'Ctrl+'; }
+
+function toast(message) {
+  const node = $('#toast');
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 2200);
+}
+
+/* ===== Overlay & WebContentsView Coordinator ===== */
+function hasActiveOverlay() {
+  const anyDialog = $$('dialog').some(d => d.open);
+  const menuOpen = !$('#themeMenu').classList.contains('hidden');
+  const panelOpen = !$('#panel').classList.contains('hidden');
+  return anyDialog || menuOpen || panelOpen;
+}
+
+function syncOverlayState() {
+  const active = hasActiveOverlay();
+  const topInset = findBarOpen ? 44 : 0;
+  document.body.classList.toggle('overlay-open', active);
+  if (!active) {
+    $('#pageBackdrop').classList.add('hidden');
+    $('#pageBackdrop').style.backgroundImage = '';
+  }
+  if (active !== lastOverlayActive || topInset !== lastTopInset) {
+    lastOverlayActive = active;
+    lastTopInset = topInset;
+    send('overlay-state', { active, topInset });
+  }
+}
+
+function openDialog(dialog) {
+  if (!dialog) return;
+  closeThemeMenu(false);
+  if (!dialog.open) dialog.showModal();
+  syncOverlayState();
+}
+
+function closeDialog(dialog) {
+  if (dialog?.open) dialog.close();
+  syncOverlayState();
+}
+
+window.lin.onPageSnapshot(dataUrl => {
+  const backdrop = $('#pageBackdrop');
+  if (dataUrl && hasActiveOverlay()) {
+    backdrop.style.backgroundImage = `url("${dataUrl}")`;
+    backdrop.classList.remove('hidden');
+  } else {
+    backdrop.classList.add('hidden');
+    backdrop.style.backgroundImage = '';
+  }
+});
+
+/* ===== Theme Application ===== */
+function applyTheme() {
+  const theme = ALL_THEMES.includes(state.prefs.theme) ? state.prefs.theme : 'blend';
+  document.body.dataset.theme = theme;
+  document.body.classList.toggle('dark', !!state.prefs.dark);
+  document.body.classList.remove(...ALL_THEMES);
+  document.body.classList.add(theme);
+  if (state.platform) {
+    document.body.classList.remove('platform-darwin', 'platform-win32', 'platform-linux');
+    document.body.classList.add(`platform-${state.platform}`);
+  }
+  const wallpaper = state.prefs.themeBackgrounds?.[theme] || {};
+  const color = validColor(wallpaper.color, '');
+  const image = validImage(wallpaper.image);
+  document.body.classList.toggle('has-custom-wallpaper', !!(color || image));
+  document.body.style.backgroundColor = color || '';
+  document.body.style.backgroundImage = image ? `url("${image}")` : color ? 'none' : '';
+  document.body.style.backgroundSize = image ? 'cover' : '';
+  document.body.style.backgroundPosition = image ? 'center' : '';
+  document.body.style.backgroundAttachment = image ? 'fixed' : '';
+}
+
+/* ===== Tabs & Toolbar ===== */
+function renderTabs() {
+  $('#tabs').innerHTML = state.tabs.map(tab => {
+    const active = tab.id === state.selectedId;
+    const icon = tab.loading
+      ? '<span class="tab-spinner" aria-hidden="true"></span>'
+      : tab.favicon
+        ? `<img class="tab-favicon" src="${esc(tab.favicon)}" alt="">`
+        : `<span class="tab-glyph">${tab.isPrivate ? '◉' : '◇'}</span>`;
+    const badges = `${tab.pinned ? '<span class="tab-pin" title="Закреплена">◆</span>' : ''}${tab.muted ? '<span class="tab-muted" title="Звук выключен">✕♪</span>' : ''}`;
+    const groupPill = tab.group ? `<span class="tab-group-pill">${esc(tab.group)}</span>` : '';
+    return `<button class="tab ${active ? 'active' : ''} ${tab.pinned ? 'pinned' : ''} ${tab.isPrivate ? 'private' : ''}" data-id="${esc(tab.id)}" role="tab" title="${esc(tab.title || 'Новая вкладка')}">${icon}${badges}${groupPill}<span class="title">${esc(tab.title || 'Новая вкладка')}</span><span class="close" data-close="${esc(tab.id)}" aria-label="Закрыть">×</span></button>`;
   }).join('');
-  $('#frequent').innerHTML=state.history.slice(0,6).map(item=>pageRow(item,'history')).join('')||'<div class="pageRow"><span class="rowurl">Посещённые страницы появятся здесь</span></div>';
-  const bookmarks=readBookmarks();
-  const ungroupedBookmarks=bookmarks.filter(item=>!supportsFolders(mode)||!assigned.has(`bookmark:${item.url}`));
-  $('#saved').innerHTML=ungroupedBookmarks.slice(0,8).map(item=>pageRow(item,'bookmark')).join('')||'<div class="pageRow"><span class="rowurl">Нажмите ☆ у адреса, чтобы сохранить страницу</span></div>';
 }
-let editingFolderId='',viewingFolderId='';
-function folderCandidates(theme,folderId=''){
-  const assigned=folderedItems(theme,folderId),apps=tilesForTheme(theme,true).map(entry=>({ref:`app:${entry.key}`,label:entry.item[0],detail:'Приложение'})),saved=readBookmarks().map(item=>({ref:`bookmark:${item.url}`,label:item.title||item.url,detail:item.url}));
-  return [...apps,...saved].filter(item=>!assigned.has(item.ref));
+
+function pageRow(item, kind = '') {
+  return `<div class="pageRow" data-url="${esc(item.url)}" ${kind ? `data-kind="${kind}"` : ''}><span class="rowglyph">◉</span><div class="rowtext"><div class="rowtitle">${esc(item.title || item.name || 'Страница')}</div><div class="rowurl">${esc(item.url || item.path || '')}</div></div></div>`;
 }
-function editFolder(folderId=''){
-  if(!supportsFolders())return;
-  const theme=state.prefs.theme,folder=foldersFor(theme).find(item=>item.id===folderId),selected=new Set(folder?.items||[]);editingFolderId=folder?.id||'';
-  $('#folderName').value=folder?.name||'';
-  const candidates=folderCandidates(theme,editingFolderId);
-  $('#folderChoices').innerHTML=`<h3>Приложения</h3>${candidates.filter(item=>item.ref.startsWith('app:')).map(item=>`<label class="folder-choice"><input type="checkbox" data-folder-choice="${esc(item.ref)}" ${selected.has(item.ref)?'checked':''}><span>${esc(item.label)}<small>${esc(item.detail)}</small></span></label>`).join('')||'<p class="folder-empty">Нет приложений</p>'}<h3>Закладки</h3>${candidates.filter(item=>item.ref.startsWith('bookmark:')).map(item=>`<label class="folder-choice"><input type="checkbox" data-folder-choice="${esc(item.ref)}" ${selected.has(item.ref)?'checked':''}><span>${esc(item.label)}<small>${esc(item.detail)}</small></span></label>`).join('')||'<p class="folder-empty">Нет закладок</p>'}`;
-  $('#folderEditTitle').textContent=folder?'Настроить папку':'Новая папка';
-  $('#folderEditDialog').showModal();
+
+function baseTilesForTheme(theme) {
+  if (theme === 'windows8' || theme === 'windows8-reborn') return metroTiles;
+  if (theme === 'classic') return classicTiles;
+  if (theme === 'aero') return aeroTiles;
+  if (theme === 'fluent') return fluentTiles;
+  if (theme === 'mavericks') return mavericksTiles;
+  if (theme === 'yosemite') return yosemiteTiles;
+  if (theme === 'macos9') return macos9Tiles;
+  if (theme === 'ios7' || theme === 'ios26') return iosTiles;
+  if (theme === 'material') return materialTiles;
+  return blendTiles;
 }
-function openFolder(folderId){
-  const folder=foldersFor().find(item=>item.id===folderId);if(!folder)return;
-  viewingFolderId=folder.id;$('#folderViewTitle').textContent=folder.name;
-  const items=(folder.items||[]).map(ref=>resolveFolderItem(state.prefs.theme,ref)).filter(item=>item&&(item.url||item.action));
-  $('#folderContents').innerHTML=items.map(item=>`<button class="folder-content-item" ${item.action?`data-folder-action="${esc(item.action)}"`:`data-folder-open="${esc(item.url)}"`}><span class="folder-content-glyph">${esc(item.glyph||'•')}</span><span>${esc(item.label)}</span></button>`).join('')||'<p class="folder-empty">Папка пуста. Добавьте в неё приложения или закладки.</p>';
-  $('#folderViewDialog').showModal();
+
+function tilesForTheme(theme, includeHidden = false) {
+  const base = baseTilesForTheme(theme).map((item, index) => ({ item, key: `${theme}-${index}`, custom: false, index }));
+  const custom = (state.prefs.customTiles || []).filter(tile => tile.theme === theme).map(tile => ({
+    item: [tile.label, tile.icon || '✦', tile.color || '#6750a4', tile.url, tile.wide ? 2 : 1],
+    key: `custom-${tile.id}`,
+    custom: true,
+    record: tile
+  }));
+  const all = [...base, ...custom];
+  const order = state.prefs.tileOrder?.[theme] || [];
+  const sorted = all.sort((a, b) => {
+    const ai = order.indexOf(a.key);
+    const bi = order.indexOf(b.key);
+    return (ai < 0 ? 9999 : ai) - (bi < 0 ? 9999 : bi);
+  });
+  const hidden = state.prefs.hiddenTiles?.[theme] || [];
+  return includeHidden ? sorted : sorted.filter(entry => !hidden.includes(entry.key));
 }
-function saveFolder(){
-  const name=$('#folderName').value.trim().slice(0,32);if(!name){toast('Введите название папки');return;}
-  const theme=state.prefs.theme,items=[...$('#folderChoices').querySelectorAll('[data-folder-choice]:checked')].map(input=>input.dataset.folderChoice),folders={...(state.prefs.folders||{})},list=[...foldersFor(theme)],existing=list.findIndex(item=>item.id===editingFolderId),folder={id:editingFolderId||crypto.randomUUID(),name,items};
-  if(existing>=0)list[existing]=folder;else list.push(folder);folders[theme]=list;persistPrefs({folders});$('#folderEditDialog').close();renderHome();toast(editingFolderId?'Папка обновлена':'Папка создана');editingFolderId='';
+
+function tileSizeFor(theme, key, defaultWidth = 1) {
+  const saved = state.prefs.tileSizes?.[theme]?.[key] || {};
+  return { w: saved.w === 2 ? 2 : saved.w === 1 ? 1 : defaultWidth === 2 ? 2 : 1, h: saved.h === 2 ? 2 : 1 };
 }
-function deleteFolder(folderId){const theme=state.prefs.theme,folders={...(state.prefs.folders||{})};folders[theme]=foldersFor(theme).filter(item=>item.id!==folderId);persistPrefs({folders});renderHome();}
-function renderPanel() {
-  const panel=$('#panel');
-  if (panel.classList.contains('hidden')) return;
-  if (panel.dataset.kind==='history') panel.innerHTML=`<div class="paneltop"><h2>История</h2><button class="textbutton" id="clearHistoryPanel">Очистить историю</button><button class="icon" id="closePanel">×</button></div>${state.history.map(item=>pageRow(item)).join('')||'<p>История пуста</p>'}`;
-  if (panel.dataset.kind==='bookmarks') {const bookmarks=readBookmarks();panel.innerHTML=`<div class="paneltop"><h2>Закладки</h2><button class="textbutton" id="exportPanel">Экспорт</button><button class="icon" id="closePanel">×</button></div>${bookmarks.map(item=>pageRow(item,'bookmark')).join('')||'<p>Закладок пока нет</p>'}`;}
-  if (panel.dataset.kind==='downloads') panel.innerHTML=`<div class="paneltop"><h2>Загрузки</h2><button class="icon" id="closePanel">×</button></div>${state.downloads.map(item=>`<div class="panelrow"><span>↓</span><span>${esc(item.name)} · ${esc(item.state)}</span><button class="textbutton" data-file="${esc(item.path)}">Показать</button></div>`).join('')||'<p>Загрузок пока нет</p>'}`;
+
+function supportsFolders(theme = state.prefs.theme) { return theme === 'ios7' || theme === 'ios26'; }
+
+function foldersFor(theme = state.prefs.theme) {
+  return Array.isArray(state.prefs.folders?.[theme])
+    ? state.prefs.folders[theme].filter(folder => folder && typeof folder.id === 'string' && typeof folder.name === 'string' && Array.isArray(folder.items)).map(folder => ({ ...folder, items: folder.items.filter(ref => typeof ref === 'string') }))
+    : [];
 }
-function update() {
-  applyTheme();renderTabs();
-  $('#settingsBrand').textContent=`Персонализируйте ${state.productName||'TeOS Browser'}`;$('#settingsFooter').textContent=`${state.productName||'TeOS Browser'} · Chromium`;
-  const tab=state.tabs.find(item=>item.id===state.selectedId);
-  const addr=$('#address');if(document.activeElement!==addr)addr.value=state.address||'';
-  $('#privateBadge').hidden=!tab?.isPrivate;
-  $('#security').textContent=(state.address||'').startsWith('https:')?'🔒':'◇';
-  $('#status').textContent=tab?.loading?'Загрузка…':(tab?.group?`Группа: ${tab.group}`:(state.profile?.guest?'Гостевой режим':state.profile?.name||'Ваше пространство для интернета'));
-  $('#profileButton').title=state.profile?.guest?'Гостевой режим':`Профиль: ${state.profile?.name||'Мой профиль'}`;
-  const home=!state.address||state.address==='about:blank'||state.address==='teos://home'||state.address==='lin://home';$('#start').classList.toggle('hidden',!home);$('#panel').classList.add('hidden');
-  $('#back').disabled=!state.canGoBack;$('#forward').disabled=!state.canGoForward;
+
+function folderedItems(theme = state.prefs.theme, exceptId = '') {
+  return new Set(foldersFor(theme).filter(folder => folder.id !== exceptId).flatMap(folder => folder.items));
+}
+
+function tileTarget(theme, entry) {
+  const { item, key, custom, record } = entry;
+  const query = item[3];
+  if (query === 'browser-settings') return '';
+  const fallback = custom ? record.url : DIRECT_URL_THEMES.includes(theme) ? query : `https://duckduckgo.com/?q=${encodeURIComponent(query)}`;
+  return state.prefs.tileTargets?.[key] || fallback;
+}
+
+function resolveFolderItem(theme, ref) {
+  if (typeof ref !== 'string') return null;
+  if (ref.startsWith('app:')) {
+    const entry = tilesForTheme(theme, true).find(tile => tile.key === ref.slice(4));
+    if (!entry) return null;
+    return { kind: 'app', ref, label: entry.item[0], glyph: entry.item[1], url: tileTarget(theme, entry), action: entry.item[3] === 'browser-settings' ? 'browser-settings' : '' };
+  }
+  if (ref.startsWith('bookmark:')) {
+    const url = ref.slice(9);
+    const item = readBookmarks().find(bookmark => bookmark.url === url);
+    return item ? { kind: 'bookmark', ref, label: item.title || item.url, glyph: '☆', url: item.url, action: '' } : null;
+  }
+  return null;
+}
+
+function folderTileMarkup(theme, folder) {
+  const preview = (folder.items || []).map(ref => resolveFolderItem(theme, ref)).filter(Boolean).slice(0, 4);
+  return `<button class="tile folder-tile" data-folder-id="${esc(folder.id)}"><span class="glyph folder-preview">${preview.map(item => `<span>${esc(item.glyph || '•')}</span>`).join('') || '<span>＋</span>'}</span><span class="label">${esc(folder.name)}</span></button>`;
+}
+
+/* ===== Home Page ===== */
+function renderHome() {
+  const date = new Date();
+  $('#today').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+  const mode = state.prefs.theme;
+  const assigned = folderedItems(mode);
+  const selectedTiles = tilesForTheme(mode).filter(entry => !supportsFolders(mode) || !assigned.has(`app:${entry.key}`));
+
+  const heroMeta = {
+    windows8: { title: 'Пуск', sub: '', chip: true, mark: false },
+    'windows8-reborn': { title: '8 Reborn', sub: 'Ваши сайты и приложения — на новых плитках', chip: true, mark: false },
+    classic: { title: 'Рабочий стол', sub: 'Классическая тема Windows', chip: false, mark: true },
+    aero: { title: 'Windows Aero', sub: 'Стеклянное пространство для повседневного интернета', chip: true, mark: false },
+    fluent: { title: 'TeOS Fluent', sub: 'Спокойный современный рабочий стол Windows 11', chip: true, mark: false },
+    mavericks: { title: 'OS X Mavericks', sub: 'Классическая эстетика Aqua и быстрый доступ к сайтам', chip: false, mark: true },
+    yosemite: { title: 'OS X Yosemite', sub: 'Воздушная полупрозрачность и чистая типографика', chip: false, mark: false },
+    macos9: { title: 'Mac OS 9', sub: 'Классический рабочий стол Platinum', chip: false, mark: true },
+    ios7: { title: state.productName || 'TeOS Browser', sub: 'iOS 7 · Всё нужное под рукой', chip: false, mark: false },
+    ios26: { title: 'TeOS · Liquid Glass', sub: 'Прозрачные слои, глубина и быстрый доступ', chip: false, mark: false },
+    material: { title: 'Material 3 Expressive', sub: 'Выразительные формы, цвет и движение Google', chip: true, mark: false }
+  }[mode];
+
+  if (heroMeta) {
+    $('#homeTitle').textContent = heroMeta.title;
+    $('#homeSubtitle').textContent = heroMeta.sub;
+    $('.profile-chip').hidden = !heroMeta.chip;
+    $('.linmark').hidden = !heroMeta.mark;
+  } else {
+    $('#homeTitle').innerHTML = `Добро пожаловать<br>в ${esc(state.productName || 'TeOS Browser')}`;
+    $('#homeSubtitle').textContent = 'Ваше пространство для интернета.';
+    $('.profile-chip').hidden = true;
+    $('.linmark').hidden = false;
+  }
+  const avatarText = (state.account?.nickname || state.profile?.name || 'T').slice(0, 1).toUpperCase();
+  const profileLabel = state.account?.nickname || state.profile?.name || 'Профиль TeOS';
+  $('.profile-chip .profile-avatar').textContent = avatarText;
+  $('.profile-chip span:last-child').textContent = profileLabel;
+
+  $('#tiles').className = `tiles ${mode}-tiles`;
+  $('#tiles').innerHTML = selectedTiles.map((entry, index) => {
+    const { item, key, custom } = entry;
+    const [label, glyph, color, query, span, dateTile] = item;
+    const isSettings = query === 'browser-settings';
+    const target = tileTarget(mode, entry);
+    const appearance = state.prefs.tileAppearance?.[key] || {};
+    const bgColor = validColor(appearance.color, color);
+    const bgImage = validImage(appearance.backgroundImage);
+    const iconImage = validImage(appearance.iconImage);
+    const iconSize = ['small', 'medium', 'large'].includes(appearance.iconSize) ? appearance.iconSize : 'medium';
+    const iconShape = ['auto', 'circle', 'squircle', 'pill', 'leaf', 'cookie', 'arch'].includes(appearance.iconShape) ? appearance.iconShape : 'auto';
+    const tileSize = tileSizeFor(mode, key, span === 2 ? 2 : 1);
+    const classes = [tileSize.w === 2 ? 'wide' : '', dateTile === 'date' ? 'live-date' : '', bgImage ? 'has-tile-background' : '', iconImage ? 'has-custom-icon' : ''].filter(Boolean).join(' ');
+    const shownGlyph = dateTile === 'date'
+      ? `<span class="date-number">${date.getDate()}</span><span class="date-weekday">${new Intl.DateTimeFormat('ru', { weekday: 'long' }).format(date)}</span>`
+      : esc(glyph);
+    const iconContent = iconImage ? `<img class="custom-app-icon" src="${iconImage}" alt="">` : shownGlyph;
+    return `<button class="tile ${classes}" draggable="true" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage ? `url('${bgImage}')` : 'none'};--tile-index:${index};grid-column:span ${tileSize.w};grid-row:span ${tileSize.h}" ${isSettings ? 'data-action="browser-settings"' : ''} ${custom ? 'data-custom-tile="true"' : ''} data-tile-key="${key}" data-tile-height="${tileSize.h}" data-icon-size="${iconSize}" data-icon-shape="${iconShape}" data-tile="${esc(isSettings ? '' : target)}"><span class="glyph">${iconContent}</span><span class="label">${esc(label)}</span></button>`;
+  }).join('') + foldersFor(mode).map(folder => folderTileMarkup(mode, folder)).join('') + `<button class="tile create-tile" data-action="create-tile" data-tile=""><span class="glyph">＋</span><span class="label">Своя плитка</span></button>`;
+
+  $('#folderToolbar').hidden = !supportsFolders(mode);
+
+  const showDock = DOCK_THEMES.includes(mode);
+  const dockCount = mode === 'ios7' ? 4 : 5;
+  const dock = showDock ? tilesForTheme(mode).filter(entry => !entry.custom && !assigned.has(`app:${entry.key}`)).slice(0, dockCount) : [];
+  $('#iosDock').classList.toggle('visible', showDock);
+  $('#iosDock').innerHTML = dock.map(entry => {
+    const { item, key } = entry;
+    const [label, glyph, color, query] = item;
+    const isSettings = query === 'browser-settings';
+    const appearance = state.prefs.tileAppearance?.[key] || {};
+    const bgColor = validColor(appearance.color, color);
+    const bgImage = validImage(appearance.backgroundImage);
+    const iconImage = validImage(appearance.iconImage);
+    const target = tileTarget(mode, entry);
+    return `<button class="tile dock-tile ${bgImage ? 'has-tile-background' : ''} ${iconImage ? 'has-custom-icon' : ''}" style="--tile-accent:${color};--tile-custom-bg:${bgColor};--tile-background-image:${bgImage ? `url('${bgImage}')` : 'none'}" ${isSettings ? 'data-action="browser-settings"' : ''} data-tile="${esc(isSettings ? '' : target)}"><span class="glyph">${iconImage ? `<img class="custom-app-icon" src="${iconImage}" alt="">` : esc(glyph)}</span><span class="label">${esc(label)}</span></button>`;
+  }).join('');
+
+  $('#frequent').innerHTML = state.history.slice(0, 6).map(item => pageRow(item, 'history')).join('') || '<div class="pageRow"><span class="rowurl">Посещённые страницы появятся здесь</span></div>';
+  const list = readBookmarks();
+  const ungroupedBookmarks = list.filter(item => !supportsFolders(mode) || !assigned.has(`bookmark:${item.url}`));
+  $('#saved').innerHTML = ungroupedBookmarks.slice(0, 8).map(item => pageRow(item, 'bookmark')).join('') || '<div class="pageRow"><span class="rowurl">Нажмите ☆ у адреса, чтобы сохранить страницу</span></div>';
+}
+
+/* ===== Theme-Authentic Browser Menu (Side Drawers & Popovers) ===== */
+function renderThemeMenu() {
+  const menu = $('#themeMenu');
+  const theme = state.prefs.theme;
+  const k = modKey();
+  const zoom = state.zoom || 100;
+  const now = new Date();
+  const timeStr = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' }).format(now);
+  const dateStr = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  const profileName = state.account?.nickname || state.profile?.name || 'Мой профиль';
+
+  const zoomControls = `
+    <div class="menu-zoom-row">
+      <span class="menu-zoom-label">Масштаб</span>
+      <div class="menu-zoom-btns">
+        <button type="button" data-menu-action="zoom-out" title="Уменьшить">−</button>
+        <button type="button" data-menu-action="zoom-reset" title="Сбросить масштаб">${zoom}%</button>
+        <button type="button" data-menu-action="zoom-in" title="Увеличить">＋</button>
+      </div>
+    </div>`;
+
+  const mainItems = [
+    { action: 'new-tab', icon: '＋', label: 'Новая вкладка', key: `${k}T` },
+    { action: 'new-private', icon: '◉', label: 'Приватная вкладка', key: `⇧${k}N` },
+    { action: 'reopen-tab', icon: '↺', label: 'Открыть закрытую', key: `⇧${k}T`, disabled: !state.canReopen },
+    { sep: true },
+    { action: 'tab-search', icon: '⌕', label: 'Поиск вкладок', key: '' },
+    { action: 'find', icon: 'Aa', label: 'Найти на странице', key: `${k}F` },
+    { sep: true },
+    { action: 'bookmarks', icon: '▤', label: 'Закладки', key: `${k}B` },
+    { action: 'history', icon: '◷', label: 'История', key: `${k}H` },
+    { action: 'downloads', icon: '↓', label: 'Загрузки', key: `${k}J` },
+    { action: 'pip', icon: '▣', label: 'Картинка в картинке', key: '' },
+    { sep: true },
+    { action: 'profiles', icon: '●', label: `Профиль: ${profileName}`, key: '' },
+    { action: 'settings', icon: '⚙', label: 'Настройки', key: `${k},` },
+    { action: 'about', icon: 'ℹ', label: `О TeOS Browser ${state.version || '0.8.5 SP1'}`, key: '' }
+  ];
+
+  const renderItem = item => item.sep
+    ? '<div class="menu-sep"></div>'
+    : `<button type="button" class="menu-item" data-menu-action="${item.action}" ${item.disabled ? 'disabled' : ''}><span class="menu-icon">${item.icon}</span><span class="menu-label">${esc(item.label)}</span>${item.key ? `<kbd class="menu-key">${esc(item.key)}</kbd>` : ''}</button>`;
+
+  if (theme === 'windows8') {
+    menu.innerHTML = `
+      <div class="charms-clock">
+        <div class="charms-time">${esc(timeStr)}</div>
+        <div class="charms-date">${esc(dateStr)}</div>
+        <div class="charms-ver">TeOS ${esc(state.version || '0.8.5 SP1')}</div>
+      </div>
+      <div class="charms-rail">
+        <div class="menu-header"><span>Чудо-кнопки</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+        <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
+        ${zoomControls}
+      </div>`;
+  } else if (theme === 'classic') {
+    menu.innerHTML = `
+      <div class="classic-start-layout">
+        <div class="classic-start-banner"><span>TeOS Browser <b>0.8.5 SP1</b></span></div>
+        <div class="classic-start-body">
+          <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
+          ${zoomControls}
+        </div>
+      </div>`;
+  } else if (theme === 'aero') {
+    const leftItems = mainItems.slice(0, 7);
+    const rightItems = mainItems.slice(7);
+    menu.innerHTML = `
+      <div class="aero-menu-shell">
+        <div class="aero-menu-left">
+          <div class="menu-list">${leftItems.map(renderItem).join('')}</div>
+          ${zoomControls}
+        </div>
+        <div class="aero-menu-right">
+          <div class="aero-user-badge"><span class="profile-avatar">${esc(profileName.slice(0, 1).toUpperCase())}</span><span>${esc(profileName)}</span></div>
+          <div class="menu-list">${rightItems.map(renderItem).join('')}</div>
+        </div>
+      </div>`;
+  } else if (theme === 'fluent') {
+    menu.innerHTML = `
+      <div class="menu-header"><span>TeOS Browser</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="fluent-quick-grid">
+        <button type="button" data-menu-action="new-tab"><span>＋</span><small>Вкладка</small></button>
+        <button type="button" data-menu-action="new-private"><span>◉</span><small>Приватно</small></button>
+        <button type="button" data-menu-action="bookmarks"><span>▤</span><small>Закладки</small></button>
+        <button type="button" data-menu-action="settings"><span>⚙</span><small>Настройки</small></button>
+      </div>
+      ${zoomControls}
+      <div class="menu-list">${mainItems.slice(2).map(renderItem).join('')}</div>`;
+  } else if (theme === 'material') {
+    menu.innerHTML = `
+      <div class="menu-header"><span>Навигация</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="md3-drawer-cta-wrap">
+        <button type="button" class="md3-expressive-cta" data-menu-action="new-tab"><span>＋</span><span>Новая вкладка</span></button>
+      </div>
+      <div class="menu-list">${mainItems.slice(1).map(renderItem).join('')}</div>
+      ${zoomControls}`;
+  } else if (theme === 'ios7') {
+    menu.innerHTML = `
+      <div class="menu-header"><span>Пункт управления</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="ios7-cc-toggles">
+        <button type="button" class="ios7-cc-circle" data-menu-action="new-tab" title="Новая вкладка">＋</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="new-private" title="Приватная">◉</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="bookmarks" title="Закладки">☆</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="pip" title="Картинка в картинке">▣</button>
+        <button type="button" class="ios7-cc-circle" data-menu-action="settings" title="Настройки">⚙</button>
+      </div>
+      <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
+      ${zoomControls}`;
+  } else {
+    const titleByTheme = {
+      material: 'Навигация',
+      ios7: 'Меню TeOS',
+      ios26: 'Центр управления',
+      'windows8-reborn': 'Центр действий',
+      mavericks: 'TeOS Browser',
+      yosemite: 'TeOS Browser',
+      macos9: 'Меню TeOS',
+      blend: 'TeOS Browser'
+    };
+    menu.innerHTML = `
+      <div class="menu-header"><span>${esc(titleByTheme[theme] || 'Меню')}</span><span class="menu-ver">${esc(state.version || '0.8.5 SP1')}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
+      ${zoomControls}`;
+  }
+}
+
+function openThemeMenu() {
+  closePanel(false);
+  renderThemeMenu();
+  $('#menuBackdrop').classList.remove('hidden');
+  $('#themeMenu').classList.remove('hidden');
+  requestAnimationFrame(() => $('#themeMenu').classList.add('open'));
+  syncOverlayState();
+}
+
+function closeThemeMenu(sync = true) {
+  $('#themeMenu').classList.remove('open');
+  $('#themeMenu').classList.add('hidden');
+  $('#menuBackdrop').classList.add('hidden');
+  if (sync) syncOverlayState();
+}
+
+function toggleThemeMenu() {
+  if ($('#themeMenu').classList.contains('hidden')) openThemeMenu();
+  else closeThemeMenu();
+}
+
+/* ===== Find In Page ===== */
+function openFindBar() {
+  closeThemeMenu();
+  findBarOpen = true;
+  $('#findBar').classList.remove('hidden');
+  $('#findCount').textContent = '0 / 0';
+  syncOverlayState();
+  $('#findInput').focus();
+  $('#findInput').select();
+  if ($('#findInput').value) send('find-in-page', { text: $('#findInput').value, forward: true, findNext: false });
+}
+
+function closeFindBar() {
+  if (!findBarOpen) return;
+  findBarOpen = false;
+  $('#findBar').classList.add('hidden');
+  $('#findCount').textContent = '0 / 0';
+  send('stop-find');
+  syncOverlayState();
+}
+
+window.lin.onFindResult(res => {
+  if (!findBarOpen) return;
+  const total = res?.matches || 0;
+  const current = total ? (res.activeMatchOrdinal || 0) : 0;
+  $('#findCount').textContent = `${current} / ${total}`;
+});
+
+/* ===== Folders ===== */
+function folderCandidates(theme, folderId = '') {
+  const assigned = folderedItems(theme, folderId);
+  const apps = tilesForTheme(theme, true).map(entry => ({ ref: `app:${entry.key}`, label: entry.item[0], detail: 'Приложение' }));
+  const saved = readBookmarks().map(item => ({ ref: `bookmark:${item.url}`, label: item.title || item.url, detail: item.url }));
+  return [...apps, ...saved].filter(item => !assigned.has(item.ref));
+}
+
+function editFolder(folderId = '') {
+  if (!supportsFolders()) return;
+  const theme = state.prefs.theme;
+  const folder = foldersFor(theme).find(item => item.id === folderId);
+  const selected = new Set(folder?.items || []);
+  editingFolderId = folder?.id || '';
+  $('#folderName').value = folder?.name || '';
+  const candidates = folderCandidates(theme, editingFolderId);
+  $('#folderChoices').innerHTML = `<h3>Приложения</h3>${candidates.filter(item => item.ref.startsWith('app:')).map(item => `<label class="folder-choice"><input type="checkbox" data-folder-choice="${esc(item.ref)}" ${selected.has(item.ref) ? 'checked' : ''}><span>${esc(item.label)}<small>${esc(item.detail)}</small></span></label>`).join('') || '<p class="folder-empty">Нет приложений</p>'}<h3>Закладки</h3>${candidates.filter(item => item.ref.startsWith('bookmark:')).map(item => `<label class="folder-choice"><input type="checkbox" data-folder-choice="${esc(item.ref)}" ${selected.has(item.ref) ? 'checked' : ''}><span>${esc(item.label)}<small>${esc(item.detail)}</small></span></label>`).join('') || '<p class="folder-empty">Нет закладок</p>'}`;
+  $('#folderEditTitle').textContent = folder ? 'Настроить папку' : 'Новая папка';
+  openDialog($('#folderEditDialog'));
+}
+
+function openFolder(folderId) {
+  const folder = foldersFor().find(item => item.id === folderId);
+  if (!folder) return;
+  viewingFolderId = folder.id;
+  $('#folderViewTitle').textContent = folder.name;
+  const items = (folder.items || []).map(ref => resolveFolderItem(state.prefs.theme, ref)).filter(item => item && (item.url || item.action));
+  $('#folderContents').innerHTML = items.map(item => `<button class="folder-content-item" ${item.action ? `data-folder-action="${esc(item.action)}"` : `data-folder-open="${esc(item.url)}"`}><span class="folder-content-glyph">${esc(item.glyph || '•')}</span><span>${esc(item.label)}</span></button>`).join('') || '<p class="folder-empty">Папка пуста. Добавьте в неё приложения или закладки.</p>';
+  openDialog($('#folderViewDialog'));
+}
+
+function saveFolder() {
+  const name = $('#folderName').value.trim().slice(0, 32);
+  if (!name) { toast('Введите название папки'); return; }
+  const theme = state.prefs.theme;
+  const items = [...$('#folderChoices').querySelectorAll('[data-folder-choice]:checked')].map(input => input.dataset.folderChoice);
+  const folders = { ...(state.prefs.folders || {}) };
+  const list = [...foldersFor(theme)];
+  const existing = list.findIndex(item => item.id === editingFolderId);
+  const folder = { id: editingFolderId || crypto.randomUUID(), name, items };
+  if (existing >= 0) list[existing] = folder;
+  else list.push(folder);
+  folders[theme] = list;
+  persistPrefs({ folders });
+  closeDialog($('#folderEditDialog'));
+  renderHome();
+  toast(editingFolderId ? 'Папка обновлена' : 'Папка создана');
+  editingFolderId = '';
+}
+
+function deleteFolder(folderId) {
+  const theme = state.prefs.theme;
+  const folders = { ...(state.prefs.folders || {}) };
+  folders[theme] = foldersFor(theme).filter(item => item.id !== folderId);
+  persistPrefs({ folders });
   renderHome();
 }
-function openPanel(kind) { $('#start').classList.add('hidden');$('#panel').classList.remove('hidden');$('#panel').dataset.kind=kind;renderPanel(); }
-function bookmarkStore(){return state.profile?.guest?sessionStorage:localStorage;}
-function bookmarkKey(){return `lin-bookmarks-${state.profile?.id||'default'}`;}
-function readBookmarks(){try{const store=bookmarkStore(),legacy=state.profile?.id==='default'?store.getItem('lin-bookmarks'):null;return JSON.parse(store.getItem(bookmarkKey())||legacy||'[]')}catch{return []}}
-function bookmarks() { return readBookmarks(); }
-function writeBookmarks(list){bookmarkStore().setItem(bookmarkKey(),JSON.stringify(list));}
-function saveBookmark(item) {const list=bookmarks();if(list.some(page=>page.url===item.url)){toast('Страница уже сохранена');return;}list.unshift(item);writeBookmarks(list);renderHome();toast('Закладка сохранена');queueAccountSync();}
-function renderStyles() {$('#styles').innerHTML=styleData.map(item=>`<button class="stylechoice ${state.prefs.theme===item.id?'active':''} ${item.id==='material'&&!materialUnlocked?'locked':''}" data-style="${item.id}"><b>${item.name}</b>${item.note}</button>`).join('');}
-function renderAbout(){const names={darwin:'macOS',win32:'Windows',linux:'Linux'},platform=names[state.platform]||state.platform||'—';$('#aboutRelease').textContent=state.releaseLabel||'TeOS Browser Technical Preview 1 Beta 1';$('#aboutPlatform').textContent=platform;$('#aboutCodename').textContent=state.buildCodename||'—';}
-function showSettingsPage(page){const about=page==='about';$('#settingsGeneral').hidden=about;$('#settingsAbout').hidden=!about;$('#settingsDialog [data-settings-page="general"]').classList.toggle('active',!about);$('#settingsDialog [data-settings-page="about"]').classList.toggle('active',about);if(about)renderAbout();}
-function requestMaterialUnlock(action){materialDeclined=false;pendingMaterialAction=action||null;$('#themeUnlockError').textContent='';$('#themeUnlockPassword').value='';if(!$('#themeUnlockDialog').open)$('#themeUnlockDialog').showModal();$('#themeUnlockPassword').focus();}
-function selectTheme(theme){persistPrefs({theme});renderStyles();shortcutTheme=theme;wallpaperTheme=theme;renderTileControls();renderWallpaperControls();}
-function closeMaterialUnlock(){materialDeclined=true;pendingMaterialAction=null;$('#themeUnlockPassword').value='';$('#themeUnlockDialog').close();}
-function submitMaterialUnlock(){const password=$('#themeUnlockPassword').value;if(!password){$('#themeUnlockError').textContent='Введите пароль темы.';return;}$('#themeUnlockError').textContent='Проверяем пароль…';send('unlock-material',{password});}
-let wallpaperTheme='windows8';
-let pendingAppearanceUpload=null;
-function renderWallpaperControls(){
-  $('#wallpaperThemeTabs').innerHTML=[['windows8','8 Classic'],['windows8-reborn','8 Reborn'],['classic','Classic'],['ios7','iOS 7'],['ios26','iOS 26'],['blend','Light Design'],['material','Material 3 Beta']].filter(([id])=>id!=='material'||materialUnlocked).map(([id,label])=>`<button class="shortcut-theme-tab ${wallpaperTheme===id?'active':''}" data-wallpaper-theme="${id}">${label}</button>`).join('');
-  const settings=state.prefs.themeBackgrounds?.[wallpaperTheme]||{},defaults={windows8:'#00183f','windows8-reborn':'#eaf2fb',classic:'#c0c0c0',ios7:'#c5eff2',ios26:'#cbd7ee',blend:'#f2f0e9',material:'#f4effa'};
-  $('#themeBgColor').value=validColor(settings.color,defaults[wallpaperTheme]);
-  $('#wallpaperImage').textContent=validImage(settings.image)?'Заменить изображение…':'Выбрать изображение…';
+
+/* ===== Side/Full Panels (History, Bookmarks, Downloads) ===== */
+function renderPanel() {
+  const panel = $('#panel');
+  if (panel.classList.contains('hidden')) return;
+  if (panel.dataset.kind === 'history') {
+    panel.innerHTML = `<div class="paneltop"><h2>История</h2><button class="textbutton" id="clearHistoryPanel">Очистить историю</button><button class="icon" id="closePanel">×</button></div>${state.history.map(item => pageRow(item)).join('') || '<p class="panel-empty">История пуста</p>'}`;
+  }
+  if (panel.dataset.kind === 'bookmarks') {
+    const list = readBookmarks();
+    panel.innerHTML = `<div class="paneltop"><h2>Закладки</h2><button class="textbutton" id="importPanel">Импорт</button><button class="textbutton" id="exportPanel">Экспорт</button><button class="icon" id="closePanel">×</button></div>${list.map(item => `<div class="pageRow" data-url="${esc(item.url)}" data-kind="bookmark"><span class="rowglyph">★</span><div class="rowtext"><div class="rowtitle">${esc(item.title || item.url)}</div><div class="rowurl">${esc(item.url)}</div></div><button class="icon small remove-bookmark" data-remove-bookmark="${esc(item.url)}" title="Удалить закладку">×</button></div>`).join('') || '<p class="panel-empty">Закладок пока нет</p>'}`;
+  }
+  if (panel.dataset.kind === 'downloads') {
+    panel.innerHTML = `<div class="paneltop"><h2>Загрузки</h2><button class="icon" id="closePanel">×</button></div>${state.downloads.map(item => `<div class="panelrow"><span>↓</span><div class="rowtext"><div class="rowtitle">${esc(item.name)}</div><div class="rowurl">${esc(item.state)}${item.total ? ` · ${Math.min(100, Math.round((item.received / item.total) * 100))}%` : ''}</div></div><button class="textbutton" data-file="${esc(item.path)}">Показать</button></div>`).join('') || '<p class="panel-empty">Загрузок пока нет</p>'}`;
+  }
 }
-function saveThemeBackground(theme,settings){const themeBackgrounds={...(state.prefs.themeBackgrounds||{})};if(!settings||(!settings.color&&!settings.image))delete themeBackgrounds[theme];else themeBackgrounds[theme]=settings;persistPrefs({themeBackgrounds});renderWallpaperControls();}
-function categoryFor(label){const map={'store':'store','xbox':'xbox','game center':'games','фото':'photos','photos':'photos','календарь':'calendar','calendar':'calendar','музыка':'music','itunes store':'music','карты':'maps','maps':'maps','интернет':'internet','сообщения':'messages','люди':'people','видео':'video','почта':'mail','погода':'weather','камера':'camera','финансы':'finance','проводник':'file manager','чтение':'reader','заметки':'notes','напоминания':'reminders','акции':'stocks','киоск':'news','app store':'appstore','passbook':'wallet','компас':'compass','clock':'clock','часы':'clock','settings':'settings','настройки':'settings'};return map[label.toLowerCase()]||'internet';}
-function shortcutDefault(theme,index,item){if(item[3]==='browser-settings')return 'browser-settings';if(['blend','material','classic'].includes(theme))return item[3];return `https://duckduckgo.com/?q=${encodeURIComponent(item[3])}`;}
-function renderTileControls(){
-  $('#shortcutThemeTabs').innerHTML=[['windows8','8 Classic'],['windows8-reborn','8 Reborn'],['classic','Classic'],['ios7','iOS 7'],['ios26','iOS 26'],['blend','Light Design'],['material','Material 3 Beta']].filter(([id])=>id!=='material'||materialUnlocked).map(([id,label])=>`<button class="shortcut-theme-tab ${shortcutTheme===id?'active':''}" data-shortcut-theme="${id}">${label}</button>`).join('');
-  $('#customTileTheme option[value="material"]').disabled=!materialUnlocked;
-  const entries=tilesForTheme(shortcutTheme,true),hiddenTiles=state.prefs.hiddenTiles?.[shortcutTheme]||[],sizable=['windows8','windows8-reborn'].includes(shortcutTheme);
-  $('#shortcutSettings').innerHTML=entries.map(({item,key,custom,record,index})=>{
-    const label=item[0],defaultUrl=custom?record.url:shortcutDefault(shortcutTheme,index,item),value=state.prefs.tileTargets?.[key]||defaultUrl,isLocked=defaultUrl==='browser-settings',hidden=hiddenTiles.includes(key);
-    const choices=[[`Поиск: ${label}`,defaultUrl],...(serviceChoices[categoryFor(label)]||[])];
-    const selected=choices.findIndex(([,url])=>url===value),isCustom=!isLocked&&selected<0;
-    const paint=state.prefs.tileAppearance?.[key]||{},paintColor=validColor(paint.color,item[2]),hasBackground=!!validImage(paint.backgroundImage),hasIcon=!!validImage(paint.iconImage),tileSize=tileSizeFor(shortcutTheme,key,item[4]===2?2:1),sizeValue=`${tileSize.w}x${tileSize.h}`;
-    return `<div class="shortcut-card ${hidden?'tile-hidden':''}"><div class="shortcut-row"><span class="shortcut-label">${esc(label)}</span><select data-shortcut="${key}" ${isLocked?'disabled':''}>${choices.map(([name,url],i)=>`<option value="${esc(url)}" ${!isCustom&&i===(selected<0?0:selected)?'selected':''}>${esc(name)}</option>`).join('')}<option value="__custom__" ${isCustom?'selected':''}>Свой адрес…</option></select></div><div class="appearance-row">${sizable?`<label class="size-control">Размер <select data-tile-size="${key}"><option value="1x1" ${sizeValue==='1x1'?'selected':''}>1 × 1</option><option value="2x1" ${sizeValue==='2x1'?'selected':''}>2 × 1</option><option value="2x2" ${sizeValue==='2x2'?'selected':''}>2 × 2</option></select></label>`:''}<label class="color-control" title="Цвет фона"><input type="color" value="${paintColor}" data-tile-color="${key}"><span>Цвет</span></label><button class="appearance-button ${hasBackground?'chosen':''}" data-tile-background="${key}">${hasBackground?'Фон ✓':'Фон'}</button><button class="appearance-button ${hasIcon?'chosen':''}" data-app-icon="${key}">${hasIcon?'Иконка ✓':'Иконка'}</button>${custom?`<button class="appearance-button delete-tile" data-delete-tile="${record.id}">Удалить</button>`:`<button class="appearance-button" data-${hidden?'restore':'hide'}-tile="${key}" data-theme="${shortcutTheme}">${hidden?'Вернуть':'Убрать'}</button>`}<button class="appearance-button reset-appearance" data-reset-appearance="${key}">Сбросить</button></div></div>`;
+
+function openPanel(kind) {
+  closeThemeMenu(false);
+  const panel = $('#panel');
+  if (!panel.classList.contains('hidden') && panel.dataset.kind === kind) {
+    closePanel();
+    return;
+  }
+  panel.dataset.kind = kind;
+  panel.classList.remove('hidden');
+  renderPanel();
+  syncOverlayState();
+}
+
+function closePanel(sync = true) {
+  $('#panel').classList.add('hidden');
+  if (sync) syncOverlayState();
+}
+
+/* ===== Tab Search, Tab Group, Custom URL Dialogs (Zero prompt() calls) ===== */
+function renderTabSearchResults(query = '') {
+  const q = query.trim().toLowerCase();
+  const matches = state.tabs.filter(tab => !q || (tab.title || '').toLowerCase().includes(q) || (tab.url || '').toLowerCase().includes(q));
+  $('#tabSearchResults').innerHTML = matches.map(tab => `
+    <button type="button" class="tab-search-item ${tab.id === state.selectedId ? 'active' : ''}" data-pick-tab="${esc(tab.id)}">
+      ${tab.favicon ? `<img class="tab-favicon" src="${esc(tab.favicon)}" alt="">` : '<span class="rowglyph">◇</span>'}
+      <div class="rowtext">
+        <div class="rowtitle">${esc(tab.title || 'Новая вкладка')}${tab.group ? ` · ${esc(tab.group)}` : ''}</div>
+        <div class="rowurl">${esc(tab.url || 'Домашняя страница')}</div>
+      </div>
+      ${tab.id === state.selectedId ? '<span class="profile-current">Открыта</span>' : ''}
+    </button>`).join('') || '<p class="folder-empty">Вкладки не найдены</p>';
+}
+
+function openTabSearch() {
+  $('#tabSearchInput').value = '';
+  renderTabSearchResults('');
+  openDialog($('#tabSearchDialog'));
+  $('#tabSearchInput').focus();
+}
+
+function openTabGroupDialog(tabId, currentGroup = '') {
+  pendingGroupTabId = tabId || state.selectedId;
+  $('#tabGroupInput').value = currentGroup || '';
+  openDialog($('#tabGroupDialog'));
+  $('#tabGroupInput').focus();
+  $('#tabGroupInput').select();
+}
+
+function openCustomUrlDialog(key, currentUrl = '') {
+  pendingCustomUrlKey = key;
+  $('#customUrlInput').value = currentUrl || 'https://';
+  openDialog($('#customUrlDialog'));
+  $('#customUrlInput').focus();
+  $('#customUrlInput').select();
+}
+
+/* ===== Main UI Sync ===== */
+function update() {
+  applyTheme();
+  renderTabs();
+  const ver = state.version || '0.8.5 SP1';
+  $('#settingsBrand').textContent = `Персонализируйте ${state.productName || 'TeOS Browser'}`;
+  $('#settingsFooter').textContent = `${state.productName || 'TeOS Browser'} ${ver} · Chromium`;
+  const tab = state.tabs.find(item => item.id === state.selectedId);
+  const addr = $('#address');
+  if (document.activeElement !== addr) addr.value = state.address || '';
+  $('#privateBadge').hidden = !tab?.isPrivate;
+  $('#security').textContent = (state.address || '').startsWith('https:') ? '🔒' : '◇';
+  const zoomNote = state.zoom && state.zoom !== 100 ? ` · ${state.zoom}%` : '';
+  $('#status').textContent = tab?.loading
+    ? 'Загрузка…'
+    : (tab?.group ? `Группа: ${tab.group}${zoomNote}` : `${state.profile?.guest ? 'Гостевой режим' : (state.profile?.name || 'Ваше пространство для интернета')}${zoomNote}`);
+  $('#profileButton').title = state.profile?.guest ? 'Гостевой режим' : `Профиль: ${state.profile?.name || 'Мой профиль'}`;
+
+  const reloadBtn = $('#reload');
+  reloadBtn.textContent = tab?.loading ? '✕' : '↻';
+  reloadBtn.title = tab?.loading ? 'Остановить загрузку' : 'Обновить';
+
+  const bookmarked = !!(tab?.url && readBookmarks().some(b => b.url === tab.url));
+  $('#bookmark').textContent = bookmarked ? '★' : '☆';
+  $('#bookmark').classList.toggle('bookmarked', bookmarked);
+  $('#bookmark').title = bookmarked ? 'Убрать из закладок' : 'Добавить в закладки';
+
+  const home = isHomeUrl(state.address);
+  $('#start').classList.toggle('hidden', !home);
+  $('#back').disabled = !state.canGoBack;
+  $('#forward').disabled = !state.canGoForward;
+  renderHome();
+  if (!$('#panel').classList.contains('hidden')) renderPanel();
+  if (!$('#themeMenu').classList.contains('hidden')) renderThemeMenu();
+  syncOverlayState();
+}
+
+/* ===== Bookmarks ===== */
+function bookmarkStore() { return state.profile?.guest ? sessionStorage : localStorage; }
+function bookmarkKey() { return `lin-bookmarks-${state.profile?.id || 'default'}`; }
+function readBookmarks() {
+  try {
+    const store = bookmarkStore();
+    const legacy = state.profile?.id === 'default' ? store.getItem('lin-bookmarks') : null;
+    return JSON.parse(store.getItem(bookmarkKey()) || legacy || '[]');
+  } catch { return []; }
+}
+function bookmarks() { return readBookmarks(); }
+function writeBookmarks(list) { bookmarkStore().setItem(bookmarkKey(), JSON.stringify(list)); }
+function saveBookmark(item) {
+  const list = bookmarks();
+  if (list.some(page => page.url === item.url)) { toast('Страница уже сохранена'); return; }
+  list.unshift(item);
+  writeBookmarks(list);
+  update();
+  toast('Закладка сохранена');
+  queueAccountSync();
+}
+function removeBookmark(url) {
+  writeBookmarks(bookmarks().filter(page => page.url !== url));
+  update();
+  toast('Закладка удалена');
+  queueAccountSync();
+}
+
+/* ===== Settings, Themes & Customization ===== */
+function renderStyles() {
+  $('#styles').innerHTML = styleData.map(item => `<button class="stylechoice ${state.prefs.theme === item.id ? 'active' : ''} ${item.id === 'material' && !materialUnlocked ? 'locked' : ''}" data-style="${item.id}"><b>${item.name}</b>${item.note}</button>`).join('');
+}
+
+function renderAbout() {
+  const names = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
+  const platform = names[state.platform] || state.platform || '—';
+  $('#aboutRelease').textContent = state.releaseLabel || 'TeOS Browser 0.8.5 SP1';
+  $('#aboutVersion').textContent = state.version || '0.8.5 SP1';
+  $('#aboutPlatform').textContent = platform;
+  $('#aboutCodename').textContent = state.buildCodename || '—';
+}
+
+function showSettingsPage(page) {
+  const about = page === 'about';
+  $('#settingsGeneral').hidden = about;
+  $('#settingsAbout').hidden = !about;
+  $('#settingsDialog [data-settings-page="general"]').classList.toggle('active', !about);
+  $('#settingsDialog [data-settings-page="about"]').classList.toggle('active', about);
+  if (about) renderAbout();
+}
+
+function requestMaterialUnlock(action) {
+  materialDeclined = false;
+  pendingMaterialAction = action || null;
+  $('#themeUnlockError').textContent = '';
+  $('#themeUnlockPassword').value = '';
+  openDialog($('#themeUnlockDialog'));
+  $('#themeUnlockPassword').focus();
+}
+
+function selectTheme(theme) {
+  persistPrefs({ theme });
+  renderStyles();
+  shortcutTheme = theme;
+  wallpaperTheme = theme;
+  renderTileControls();
+  renderWallpaperControls();
+}
+
+function closeMaterialUnlock() {
+  materialDeclined = true;
+  pendingMaterialAction = null;
+  $('#themeUnlockPassword').value = '';
+  closeDialog($('#themeUnlockDialog'));
+}
+
+function submitMaterialUnlock() {
+  const password = $('#themeUnlockPassword').value;
+  if (!password) { $('#themeUnlockError').textContent = 'Введите пароль темы.'; return; }
+  $('#themeUnlockError').textContent = 'Проверяем пароль…';
+  send('unlock-material', { password });
+}
+
+function renderWallpaperControls() {
+  $('#wallpaperThemeTabs').innerHTML = THEME_TAB_LABELS
+    .filter(([id]) => id !== 'material' || materialUnlocked)
+    .map(([id, label]) => `<button class="shortcut-theme-tab ${wallpaperTheme === id ? 'active' : ''}" data-wallpaper-theme="${id}">${label}</button>`)
+    .join('');
+  const settings = state.prefs.themeBackgrounds?.[wallpaperTheme] || {};
+  const defaults = {
+    windows8: '#00183f',
+    'windows8-reborn': '#eaf2fb',
+    classic: '#3b6ea5',
+    aero: '#1b6ca8',
+    fluent: '#eef4fb',
+    mavericks: '#1c5a75',
+    yosemite: '#4b5b8c',
+    macos9: '#666699',
+    ios7: '#c5eff2',
+    ios26: '#cbd7ee',
+    blend: '#f2f0e9',
+    material: '#f4effa'
+  };
+  $('#themeBgColor').value = validColor(settings.color, defaults[wallpaperTheme] || '#f2f0e9');
+  $('#wallpaperImage').textContent = validImage(settings.image) ? 'Заменить изображение…' : 'Выбрать изображение…';
+}
+
+function saveThemeBackground(theme, settings) {
+  const themeBackgrounds = { ...(state.prefs.themeBackgrounds || {}) };
+  if (!settings || (!settings.color && !settings.image)) delete themeBackgrounds[theme];
+  else themeBackgrounds[theme] = settings;
+  persistPrefs({ themeBackgrounds });
+  renderWallpaperControls();
+}
+
+function categoryFor(label) {
+  const map = {
+    'store': 'store', 'xbox': 'xbox', 'game center': 'games', 'фото': 'photos', 'photos': 'photos',
+    'календарь': 'calendar', 'calendar': 'calendar', 'музыка': 'music', 'itunes store': 'music', 'itunes': 'music',
+    'карты': 'maps', 'maps': 'maps', 'интернет': 'internet', 'safari поиск': 'internet', 'поиск': 'internet',
+    'сообщения': 'messages', 'люди': 'people', 'видео': 'video', 'quicktime': 'video', 'медиаплеер': 'video',
+    'почта': 'mail', 'погода': 'weather', 'камера': 'camera', 'финансы': 'finance', 'проводник': 'file manager',
+    'документы': 'file manager', 'macintosh hd': 'file manager', 'мой компьютер': 'file manager',
+    'чтение': 'reader', 'заметки': 'notes', 'блокнот': 'notes', 'напоминания': 'reminders', 'акции': 'stocks',
+    'киоск': 'news', 'новости': 'news', 'app store': 'appstore', 'passbook': 'wallet', 'компас': 'compass',
+    'clock': 'clock', 'часы': 'clock', 'settings': 'settings', 'настройки': 'settings', 'панель управления': 'settings'
+  };
+  return map[label.toLowerCase()] || 'internet';
+}
+
+function shortcutDefault(theme, index, item) {
+  if (item[3] === 'browser-settings') return 'browser-settings';
+  if (DIRECT_URL_THEMES.includes(theme)) return item[3];
+  return `https://duckduckgo.com/?q=${encodeURIComponent(item[3])}`;
+}
+
+function renderTileControls() {
+  $('#shortcutThemeTabs').innerHTML = THEME_TAB_LABELS
+    .filter(([id]) => id !== 'material' || materialUnlocked)
+    .map(([id, label]) => `<button class="shortcut-theme-tab ${shortcutTheme === id ? 'active' : ''}" data-shortcut-theme="${id}">${label}</button>`)
+    .join('');
+  $('#customTileTheme option[value="material"]').disabled = !materialUnlocked;
+  const entries = tilesForTheme(shortcutTheme, true);
+  const hiddenTiles = state.prefs.hiddenTiles?.[shortcutTheme] || [];
+  const sizable = ['windows8', 'windows8-reborn'].includes(shortcutTheme);
+  const md3Customizable = shortcutTheme === 'material';
+  $('#shortcutSettings').innerHTML = entries.map(({ item, key, custom, record, index }) => {
+    const label = item[0];
+    const defaultUrl = custom ? record.url : shortcutDefault(shortcutTheme, index, item);
+    const value = state.prefs.tileTargets?.[key] || defaultUrl;
+    const isLocked = defaultUrl === 'browser-settings';
+    const hidden = hiddenTiles.includes(key);
+    const choices = [[`Поиск: ${label}`, defaultUrl], ...(serviceChoices[categoryFor(label)] || [])];
+    const selected = choices.findIndex(([, url]) => url === value);
+    const isCustom = !isLocked && selected < 0;
+    const paint = state.prefs.tileAppearance?.[key] || {};
+    const paintColor = validColor(paint.color, item[2]);
+    const hasBackground = !!validImage(paint.backgroundImage);
+    const hasIcon = !!validImage(paint.iconImage);
+    const iconSize = ['small', 'medium', 'large'].includes(paint.iconSize) ? paint.iconSize : 'medium';
+    const iconShape = ['auto', 'circle', 'squircle', 'pill', 'leaf', 'cookie', 'arch'].includes(paint.iconShape) ? paint.iconShape : 'auto';
+    const tileSize = tileSizeFor(shortcutTheme, key, item[4] === 2 ? 2 : 1);
+    const sizeValue = `${tileSize.w}x${tileSize.h}`;
+    return `<div class="shortcut-card ${hidden ? 'tile-hidden' : ''}"><div class="shortcut-row"><span class="shortcut-label">${esc(label)}</span><select data-shortcut="${key}" ${isLocked ? 'disabled' : ''}>${choices.map(([name, url], i) => `<option value="${esc(url)}" ${!isCustom && i === (selected < 0 ? 0 : selected) ? 'selected' : ''}>${esc(name)}</option>`).join('')}<option value="__custom__" ${isCustom ? 'selected' : ''}>Свой адрес…</option></select></div><div class="appearance-row">${sizable ? `<label class="size-control">Размер <select data-tile-size="${key}"><option value="1x1" ${sizeValue === '1x1' ? 'selected' : ''}>1 × 1</option><option value="2x1" ${sizeValue === '2x1' ? 'selected' : ''}>2 × 1</option><option value="2x2" ${sizeValue === '2x2' ? 'selected' : ''}>2 × 2</option></select></label>` : ''}${md3Customizable ? `<label class="size-control">Иконка <select data-tile-icon-size="${key}"><option value="small" ${iconSize === 'small' ? 'selected' : ''}>Маленькая</option><option value="medium" ${iconSize === 'medium' ? 'selected' : ''}>Средняя</option><option value="large" ${iconSize === 'large' ? 'selected' : ''}>Большая</option></select></label><label class="size-control">Форма <select data-tile-icon-shape="${key}"><option value="auto" ${iconShape === 'auto' ? 'selected' : ''}>Авто</option><option value="circle" ${iconShape === 'circle' ? 'selected' : ''}>Круг</option><option value="squircle" ${iconShape === 'squircle' ? 'selected' : ''}>Сквиркл</option><option value="pill" ${iconShape === 'pill' ? 'selected' : ''}>Капсула</option><option value="leaf" ${iconShape === 'leaf' ? 'selected' : ''}>Лист</option><option value="cookie" ${iconShape === 'cookie' ? 'selected' : ''}>Печенье M3</option><option value="arch" ${iconShape === 'arch' ? 'selected' : ''}>Арка</option></select></label>` : ''}<label class="color-control" title="Цвет фона"><input type="color" value="${paintColor}" data-tile-color="${key}"><span>Цвет</span></label><button class="appearance-button ${hasBackground ? 'chosen' : ''}" data-tile-background="${key}">${hasBackground ? 'Фон ✓' : 'Фон'}</button><button class="appearance-button ${hasIcon ? 'chosen' : ''}" data-app-icon="${key}">${hasIcon ? 'Иконка ✓' : 'Иконка'}</button>${custom ? `<button class="appearance-button delete-tile" data-delete-tile="${record.id}">Удалить</button>` : `<button class="appearance-button" data-${hidden ? 'restore' : 'hide'}-tile="${key}" data-theme="${shortcutTheme}">${hidden ? 'Вернуть' : 'Убрать'}</button>`}<button class="appearance-button reset-appearance" data-reset-appearance="${key}">Сбросить</button></div></div>`;
   }).join('');
 }
-function saveTileTarget(key,url){const tileTargets={...(state.prefs.tileTargets||{}),[key]:url};persistPrefs({tileTargets});renderTileControls();}
-function saveTileAppearance(key,patch){const tileAppearance={...(state.prefs.tileAppearance||{}),[key]:{...(state.prefs.tileAppearance?.[key]||{}),...patch}};persistPrefs({tileAppearance});renderTileControls();}
-function openCreateTile(){ $('#customTileTheme').value=state.prefs.theme;$('#customTileLabel').value='';$('#customTileUrl').value='';$('#customTileIcon').value='✦';$('#customTileColor').value=state.prefs.theme==='windows8'?'#0078d7':'#6750a4';$('#createTileDialog').showModal();$('#customTileLabel').focus(); }
-function saveCustomTile(){const label=$('#customTileLabel').value.trim(),raw=$('#customTileUrl').value.trim();let url;try{url=new URL(raw)}catch{}if(!label||!url||!['http:','https:'].includes(url.protocol)){toast('Укажите название и корректный адрес сайта');return;}const theme=$('#customTileTheme').value,id=crypto.randomUUID(),tile={id,theme,label,icon:$('#customTileIcon').value.trim()||'✦',color:$('#customTileColor').value,url:url.href};const customTiles=[...(state.prefs.customTiles||[]),tile];const tileOrder={...(state.prefs.tileOrder||{}),[theme]:[...(state.prefs.tileOrder?.[theme]||[]),`custom-${id}`]};persistPrefs({customTiles,tileOrder});$('#createTileDialog').close();toast('Плитка создана');}
-function showProfiles(){const dialog=$('#profileDialog');$('#profileList').innerHTML=(state.profiles||[]).map(item=>`<button class="profile-option ${item.id===state.profile?.id?'active':''}" data-profile-id="${esc(item.id)}"><span class="profile-avatar">${esc(item.name.slice(0,1).toUpperCase())}</span><span>${esc(item.name)}</span>${item.id===state.profile?.id?'<span class="profile-current">Текущий</span>':''}</button>`).join('');dialog.showModal();}
-function reorderTile(from,to,theme){if(!from||!to||from===to)return;const keys=tilesForTheme(theme).map(item=>item.key),fromIndex=keys.indexOf(from),toIndex=keys.indexOf(to);if(fromIndex<0||toIndex<0)return;keys.splice(toIndex,0,keys.splice(fromIndex,1)[0]);persistPrefs({tileOrder:{...(state.prefs.tileOrder||{}),[theme]:keys}});}
-function syncablePreferences(){const keys=['engine','theme','dark','home','restore','tileTargets','tileAppearance','themeBackgrounds','tileOrder','tileSizes','folders','hiddenTiles','customTiles','blockAds'];return Object.fromEntries(keys.filter(key=>key in state.prefs).map(key=>[key,state.prefs[key]]));}
-function queueAccountSync(){if(!state.account?.authenticated)return;clearTimeout(accountSyncTimer);accountSyncTimer=setTimeout(()=>send('account-sync-put',{data:{preferences:syncablePreferences(),bookmarks:bookmarks()}}),1200);}
-function openAccountDialog(){ $('#accountServer').value=state.prefs.accountServer||'';$('#accountNickname').value=state.account?.nickname||'';$('#accountEmail').value=state.account?.email||'';updateAccountUI();$('#accountDialog').showModal();}
-function updateAccountUI(){const signedIn=!!state.account?.authenticated,local=!!state.account?.local;$('#openAccount').textContent=signedIn?`Аккаунт: ${state.account.nickname}`:'Войти в аккаунт TeOS Browser';$('#accountSync').hidden=!signedIn||local;$('#accountLogout').hidden=!signedIn;$('#accountRegister').disabled=signedIn;$('#accountLogin').disabled=signedIn;$('#accountStatus').textContent=signedIn?(local?`Локальный аккаунт: ${state.account.nickname}. Синхронизация станет доступна с сервером.`:`Вход выполнен: ${state.account.nickname}${state.account.email2fa?' · email-код включён':''}`):'Укажите сервер для сетевого аккаунта или оставьте поле пустым для локального входа.';}
-function beginAccountAction(action){const server=$('#accountServer').value.trim(),nickname=$('#accountNickname').value.trim(),password=$('#accountPassword').value,email=$('#accountEmail').value.trim(),email2fa=$('#accountEmail2fa').checked;if(!nickname||!password){$('#accountStatus').textContent='Заполните ник и пароль.';return;}if(!server){if(email2fa){$('#accountStatus').textContent='Email-код включится после подключения сервера. Снимите этот флажок для локального аккаунта.';return;}$('#accountStatus').textContent='Создаём локальный аккаунт…';send(action==='account-register'?'account-local-register':'account-local-login',{nickname,password,email});return;}if(action==='account-register'&&[...password].length<12){$('#accountStatus').textContent='Для нового аккаунта задайте пароль длиной не менее 12 символов.';return;}persistPrefs({accountServer:server});$('#accountStatus').textContent='Связываемся с сервером…';send(action,{server,nickname,password,email,email2fa});}
-function openSettings(){ $('#settingsDialog').showModal();showSettingsPage('general');renderStyles();shortcutTheme=state.prefs.theme;wallpaperTheme=state.prefs.theme;renderTileControls();renderWallpaperControls();renderAbout(); }
-function persistPrefs(patch) { state.prefs={...state.prefs,...patch};send('prefs',patch);update();queueAccountSync(); }
-window.lin.onState(next=>{const requestedMaterial=next.prefs?.theme==='material';if(requestedMaterial&&!materialUnlocked){const safeTheme=state.prefs.theme==='material'?'blend':state.prefs.theme;Object.assign(state,next,{prefs:{...next.prefs,theme:safeTheme}});if(!materialDeclined&&!$('#themeUnlockDialog').open)requestMaterialUnlock(()=>selectTheme('material'));}else Object.assign(state,next);update();updateAccountUI();renderAbout();if(!$('#settingsDialog').open){$('#engine').value=state.prefs.engine;$('#homePage').value=state.prefs.home;$('#restore').checked=state.prefs.restore;$('#darkMode').checked=state.prefs.dark;$('#blockAds').checked=state.prefs.blockAds!==false;}});
-window.lin.onMaterialUnlockResult(result=>{if(!result?.ok){$('#themeUnlockError').textContent=result?.error||'Не удалось открыть тему.';$('#themeUnlockPassword').value='';$('#themeUnlockPassword').focus();return;}materialUnlocked=true;materialDeclined=false;const action=pendingMaterialAction;pendingMaterialAction=null;$('#themeUnlockPassword').value='';$('#themeUnlockDialog').close();renderStyles();renderTileControls();renderWallpaperControls();if(action)action();else if(state.prefs.theme==='material')selectTheme('material');});
-window.lin.onBookmarkRequest(item=>saveBookmark(item));
-window.lin.onBookmarkSave(item=>saveBookmark(item));
-$('#newTab').onclick=()=>send('new-tab');$('#back').onclick=()=>send('back');$('#forward').onclick=()=>send('forward');$('#reload').onclick=()=>send('reload');$('#home').onclick=()=>send('home');
-$('#address').addEventListener('keydown',event=>{if(event.key==='Enter'){send('navigate',$('#address').value);$('#address').blur();}});
-$('#bookmark').onclick=()=>{const tab=state.tabs.find(item=>item.id===state.selectedId);if(tab?.url)saveBookmark({title:tab.title,url:tab.url});};
-$('#historyButton').onclick=()=>openPanel('history');$('#bookmarksButton').onclick=()=>openPanel('bookmarks');$('#settingsButton').onclick=openSettings;
-$('#pipButton').onclick=()=>send('picture-in-picture');$('#profileButton').onclick=showProfiles;$('#closeProfiles').onclick=()=>$('#profileDialog').close();$('#createProfile').onclick=()=>{const name=$('#profileName').value.trim();if(!name){toast('Введите имя профиля');return;}$('#profileDialog').close();send('create-profile',{name});};$('#guestProfile').onclick=()=>{ $('#profileDialog').close();send('guest-profile');};$('#profileList').addEventListener('click',event=>{const button=event.target.closest('[data-profile-id]');if(button){$('#profileDialog').close();send('switch-profile',{id:button.dataset.profileId});}});$('#closeCreateTile').onclick=()=>$('#createTileDialog').close();$('#saveCustomTile').onclick=saveCustomTile;$('#openAccount').onclick=()=>{$('#profileDialog').close();openAccountDialog();};$('#closeAccount').onclick=()=>$('#accountDialog').close();$('#accountRegister').onclick=()=>beginAccountAction('account-register');$('#accountLogin').onclick=()=>beginAccountAction('account-login');$('#accountVerify').onclick=()=>{const code=$('#accountCode').value.trim();if(!accountChallenge||!/^\d{6}$/.test(code)){toast('Введите код из письма');return;}send('account-verify',{server:$('#accountServer').value.trim(),challengeId:accountChallenge,code});};$('#accountSync').onclick=()=>{send('account-sync-get',{});$('#accountStatus').textContent='Получаем данные аккаунта…';};$('#accountLogout').onclick=()=>send('account-logout',{});$('#customTileUrl').addEventListener('keydown',event=>{if(event.key==='Enter')saveCustomTile();});
-window.lin.onPipResult(ok=>toast(ok?'Видео открыто в отдельном окне':'На этой странице не найдено готовое к воспроизведению видео'));
-window.lin.onAccountResult(result=>{if(!result.ok){$('#accountStatus').textContent=result.error;toast(result.error);return;}const data=result.data||{};if(['register','login'].includes(result.action)&&data.challengeId){accountChallenge=data.challengeId;$('#accountCodeSection').hidden=false;$('#accountStatus').textContent=data.message||'Код отправлен на email.';return;}if(['local-register','local-login'].includes(result.action)){accountChallenge='';$('#accountCodeSection').hidden=true;$('#accountPassword').value='';$('#accountEmail2fa').checked=false;updateAccountUI();$('#accountStatus').textContent=data.sessionStored===false?'Аккаунт создан, но защищённую сессию не удалось сохранить.':'Локальный аккаунт готов. Его запись находится в одном файле на этом устройстве; пароль хранится только в виде хеша. Серверную синхронизацию добавим отдельно.';return;}if(['register','login','verify'].includes(result.action)){accountChallenge='';$('#accountCodeSection').hidden=true;$('#accountPassword').value='';$('#accountEmail2fa').checked=!!data.user?.email2fa;updateAccountUI();$('#accountStatus').textContent=data.sessionStored===false?'Вход выполнен, но системное хранилище ключей недоступно: сессия не сохранится после закрытия браузера.':'Вход выполнен. Получаем синхронизированные данные…';send('account-sync-get',{});return;}if(result.action==='sync-get')$('#accountStatus').textContent='Получены синхронизированные данные.';if(result.action==='sync-put')$('#accountStatus').textContent='Синхронизация завершена.';if(result.action==='logout'){accountChallenge='';$('#accountCodeSection').hidden=true;$('#accountStatus').textContent='Вы вышли из аккаунта.';updateAccountUI();}});
-window.lin.onAccountSyncData(data=>{const remotePrefs=data?.preferences||{};if(Object.keys(remotePrefs).length)persistPrefs({...remotePrefs,accountServer:state.prefs.accountServer});const merged=[...(Array.isArray(data?.bookmarks)?data.bookmarks:[]),...bookmarks()].filter((item,index,list)=>item?.url&&list.findIndex(other=>other.url===item.url)===index);writeBookmarks(merged);renderHome();queueAccountSync();});
-$('#closeSettings').onclick=()=>$('#settingsDialog').close();$('#settingsDialog .settings-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-settings-page]');if(button)showSettingsPage(button.dataset.settingsPage);});$('#closeThemeUnlock').onclick=closeMaterialUnlock;$('#cancelThemeUnlock').onclick=closeMaterialUnlock;$('#submitThemeUnlock').onclick=submitMaterialUnlock;$('#themeUnlockPassword').addEventListener('keydown',event=>{if(event.key==='Enter')submitMaterialUnlock();});$('#themeUnlockDialog').addEventListener('cancel',()=>{materialDeclined=true;pendingMaterialAction=null;});$('#newTab').title='Новая вкладка';
-$('#menuButton').onclick=()=>{const action=prompt('Команда: private, downloads, settings, clear');if(action==='private')send('new-private');else if(action==='downloads')openPanel('downloads');else if(action==='settings')openSettings();else if(action==='clear')send('clear-history');};
-$('#tabSearch').onclick=()=>{const query=prompt('Найти открытую вкладку');if(query===null)return;const match=state.tabs.find(tab=>tab.title.toLowerCase().includes(query.toLowerCase())||(tab.url||'').toLowerCase().includes(query.toLowerCase()));if(match)send('select-tab',{id:match.id});else toast('Вкладка не найдена');};
-$('#tabs').addEventListener('click',event=>{const close=event.target.closest('[data-close]');if(close){event.stopPropagation();send('close-tab',{id:close.dataset.close});return;}const tab=event.target.closest('[data-id]');if(tab)send('select-tab',{id:tab.dataset.id});});
-$('#tabs').addEventListener('contextmenu',event=>{const button=event.target.closest('[data-id]');if(!button)return;event.preventDefault();const current=state.tabs.find(tab=>tab.id===button.dataset.id);if(!current)return;const menu=prompt('Для этой вкладки: pin — закрепить, group — назначить группу, close — закрыть');if(menu==='pin'){send('select-tab',{id:current.id});send('toggle-pin');}else if(menu==='group'){const name=prompt('Название группы');send('select-tab',{id:current.id});send('set-group',name||'');}else if(menu==='close')send('close-tab',{id:current.id});});
-$('#panel').addEventListener('click',event=>{if(event.target.closest('#closePanel')){$('#panel').classList.add('hidden');update();return;}if(event.target.closest('#clearHistoryPanel')){send('clear-history');return;}if(event.target.closest('#exportPanel')){exportBookmarks();return;}const file=event.target.closest('[data-file]');if(file){send('open-file',{path:file.dataset.file});return;}const row=event.target.closest('[data-url]');if(row)send('navigate',row.dataset.url);});
-$('#start').addEventListener('click',event=>{const folder=event.target.closest('[data-folder-id]');if(folder){openFolder(folder.dataset.folderId);return;}const tile=event.target.closest('[data-tile]');if(tile){if(tile.dataset.action==='create-tile'){openCreateTile();return;}if(tile.dataset.action==='browser-settings'){openSettings();return;}if(tile.dataset.tile)send('navigate',tile.dataset.tile);else $('#address').focus();return;}const row=event.target.closest('[data-url]');if(row)send('navigate',row.dataset.url);});
-$('#createFolderButton').onclick=()=>editFolder();$('#closeFolderView').onclick=()=>$('#folderViewDialog').close();$('#closeFolderEdit').onclick=()=>$('#folderEditDialog').close();$('#saveFolder').onclick=saveFolder;$('#editFolderButton').onclick=()=>{const id=viewingFolderId;$('#folderViewDialog').close();editFolder(id);};$('#deleteFolderButton').onclick=()=>{deleteFolder(viewingFolderId);$('#folderViewDialog').close();toast('Папка удалена');};$('#folderContents').addEventListener('click',event=>{const item=event.target.closest('[data-folder-open],[data-folder-action]');if(!item)return;if(item.dataset.folderAction==='browser-settings')openSettings();else if(item.dataset.folderOpen)send('navigate',item.dataset.folderOpen);$('#folderViewDialog').close();});
-$('#tiles').addEventListener('dragstart',event=>{const tile=event.target.closest('[data-tile-key]');if(!tile)return;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',tile.dataset.tileKey);tile.classList.add('dragging');});
-$('#tiles').addEventListener('dragend',event=>event.target.closest('[data-tile-key]')?.classList.remove('dragging'));
-$('#tiles').addEventListener('dragover',event=>{if(event.target.closest('[data-tile-key]')){event.preventDefault();event.dataTransfer.dropEffect='move';}});
-$('#tiles').addEventListener('drop',event=>{const target=event.target.closest('[data-tile-key]'),create=event.target.closest('.create-tile');if(!target&&!create)return;event.preventDefault();const from=event.dataTransfer.getData('text/plain'),to=target?.dataset.tileKey||tilesForTheme(state.prefs.theme).at(-1)?.key;reorderTile(from,to,state.prefs.theme);});
-$('#styles').addEventListener('click',event=>{const choice=event.target.closest('[data-style]');if(!choice)return;const theme=choice.dataset.style;if(theme==='material'&&!materialUnlocked){requestMaterialUnlock(()=>selectTheme('material'));return;}selectTheme(theme);});
-$('#shortcutThemeTabs').addEventListener('click',event=>{const tab=event.target.closest('[data-shortcut-theme]');if(tab){shortcutTheme=tab.dataset.shortcutTheme;renderTileControls();}});
-$('#wallpaperThemeTabs').addEventListener('click',event=>{const tab=event.target.closest('[data-wallpaper-theme]');if(tab){wallpaperTheme=tab.dataset.wallpaperTheme;renderWallpaperControls();}});
-$('#themeBgColor').addEventListener('change',event=>{const current=state.prefs.themeBackgrounds?.[wallpaperTheme]||{};saveThemeBackground(wallpaperTheme,{...current,color:event.target.value,image:''});});
-$('#wallpaperImage').addEventListener('click',()=>{pendingAppearanceUpload={key:wallpaperTheme,kind:'themeBackgroundImage'};$('#appearanceFile').click();});
-$('#resetWallpaper').addEventListener('click',()=>saveThemeBackground(wallpaperTheme,null));
-$('#shortcutSettings').addEventListener('change',event=>{const size=event.target.closest('[data-tile-size]');if(size){const [w,h]=size.value.split('x').map(Number),tileSizes={...(state.prefs.tileSizes||{})},themeSizes={...(tileSizes[shortcutTheme]||{})};themeSizes[size.dataset.tileSize]={w,h};tileSizes[shortcutTheme]=themeSizes;persistPrefs({tileSizes});renderTileControls();return;}const select=event.target.closest('[data-shortcut]');if(!select)return;const key=select.dataset.shortcut;if(select.value==='__custom__'){const current=state.prefs.tileTargets?.[key]||'';const answer=prompt('Введите адрес сервиса (начинается с https://)',current||'https://');if(answer===null){renderTileControls();return;}let url;try{url=new URL(answer.trim());}catch{}if(!url||!['http:','https:'].includes(url.protocol)){toast('Укажите корректный адрес сайта');renderTileControls();return;}saveTileTarget(key,url.href);return;}saveTileTarget(key,select.value);});
-$('#shortcutSettings').addEventListener('click',event=>{const background=event.target.closest('[data-tile-background]'),icon=event.target.closest('[data-app-icon]'),reset=event.target.closest('[data-reset-appearance]'),del=event.target.closest('[data-delete-tile]'),hide=event.target.closest('[data-hide-tile]'),restore=event.target.closest('[data-restore-tile]');if(hide||restore){const button=hide||restore,theme=button.dataset.theme,key=button.dataset[hide?'hideTile':'restoreTile'],hiddenTiles={...(state.prefs.hiddenTiles||{})},set=new Set(hiddenTiles[theme]||[]);if(hide)set.add(key);else set.delete(key);hiddenTiles[theme]=[...set];persistPrefs({hiddenTiles});renderTileControls();return;}if(del){const id=del.dataset.deleteTile,customTiles=(state.prefs.customTiles||[]).filter(tile=>tile.id!==id),tileAppearance={...(state.prefs.tileAppearance||{})},tileTargets={...(state.prefs.tileTargets||{})};delete tileAppearance[`custom-${id}`];delete tileTargets[`custom-${id}`];persistPrefs({customTiles,tileAppearance,tileTargets});renderTileControls();return;}if(background||icon){pendingAppearanceUpload={key:(background||icon).dataset.tileBackground||(background||icon).dataset.appIcon,kind:background?'backgroundImage':'iconImage'};$('#appearanceFile').click();return;}if(reset){const tileAppearance={...(state.prefs.tileAppearance||{})};delete tileAppearance[reset.dataset.resetAppearance];persistPrefs({tileAppearance});renderTileControls();}});
-$('#shortcutSettings').addEventListener('change',event=>{const color=event.target.closest('[data-tile-color]');if(color)saveTileAppearance(color.dataset.tileColor,{color:color.value});});
-$('#appearanceFile').addEventListener('change',async event=>{const file=event.target.files?.[0],pending=pendingAppearanceUpload;event.target.value='';pendingAppearanceUpload=null;if(!file||!pending)return;if(file.size>12*1024*1024){toast('Выберите изображение размером до 12 МБ');return;}try{const image=await createImageBitmap(file),limit=pending.kind==='iconImage'?512:pending.kind==='themeBackgroundImage'?1920:1200,scale=Math.min(1,limit/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();const data=canvas.toDataURL('image/webp',.86);if(pending.kind==='themeBackgroundImage'){const current=state.prefs.themeBackgrounds?.[pending.key]||{};saveThemeBackground(pending.key,{...current,image:data});toast('Обои обновлены');}else{saveTileAppearance(pending.key,{[pending.kind]:data});toast(pending.kind==='iconImage'?'Иконка обновлена':'Фон плитки обновлён');}}catch{toast('Не удалось обработать это изображение');}});
-$('#darkMode').onchange=event=>persistPrefs({dark:event.target.checked});$('#engine').onchange=event=>persistPrefs({engine:event.target.value});$('#homePage').onchange=event=>persistPrefs({home:event.target.value.trim()||'teos://home'});$('#restore').onchange=event=>persistPrefs({restore:event.target.checked});$('#blockAds').onchange=event=>persistPrefs({blockAds:event.target.checked});
-$('#clearHistory').onclick=()=>{send('clear-history');toast('История очищена');};$('#clearData').onclick=()=>{send('clear-history');toast('История очищена');};
-function exportBookmarks(){const blob=new Blob([JSON.stringify(bookmarks(),null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='TeOS-Browser-bookmarks.json';link.click();URL.revokeObjectURL(link.href);}
-$('#exportBookmarks').onclick=exportBookmarks;$('#importBookmarks').onclick=()=>$('#bookmarkFile').click();
-const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.id='bookmarkFile';input.hidden=true;document.body.append(input);input.onchange=async()=>{try{const pages=JSON.parse(await input.files[0].text());if(!Array.isArray(pages))throw new Error('bad');const merged=[...bookmarks(),...pages.filter(p=>p&&/^https?:/.test(p.url)&&!bookmarks().some(b=>b.url===p.url))];writeBookmarks(merged);renderHome();toast('Закладки импортированы');queueAccountSync();}catch{toast('Не удалось прочитать этот JSON-файл');}input.value='';};
-$('#today').textContent=new Intl.DateTimeFormat('ru',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
-document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='t'){event.preventDefault();send('new-tab');}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='w'){event.preventDefault();send('close-tab',{id:state.selectedId});}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='l'){event.preventDefault();$('#address').focus();$('#address').select();}});
+
+function saveTileTarget(key, url) {
+  const tileTargets = { ...(state.prefs.tileTargets || {}), [key]: url };
+  persistPrefs({ tileTargets });
+  renderTileControls();
+}
+
+function saveTileAppearance(key, patch) {
+  const tileAppearance = { ...(state.prefs.tileAppearance || {}), [key]: { ...(state.prefs.tileAppearance?.[key] || {}), ...patch } };
+  persistPrefs({ tileAppearance });
+  renderTileControls();
+}
+
+function openCreateTile() {
+  $('#customTileTheme').value = state.prefs.theme;
+  $('#customTileLabel').value = '';
+  $('#customTileUrl').value = '';
+  $('#customTileIcon').value = '✦';
+  $('#customTileColor').value = state.prefs.theme === 'windows8' ? '#0078d7' : '#6750a4';
+  openDialog($('#createTileDialog'));
+  $('#customTileLabel').focus();
+}
+
+function saveCustomTile() {
+  const label = $('#customTileLabel').value.trim();
+  const raw = $('#customTileUrl').value.trim();
+  let url;
+  try { url = new URL(raw); } catch {}
+  if (!label || !url || !['http:', 'https:'].includes(url.protocol)) {
+    toast('Укажите название и корректный адрес сайта');
+    return;
+  }
+  const theme = $('#customTileTheme').value;
+  const tileId = crypto.randomUUID();
+  const tile = { id: tileId, theme, label, icon: $('#customTileIcon').value.trim() || '✦', color: $('#customTileColor').value, url: url.href };
+  const customTiles = [...(state.prefs.customTiles || []), tile];
+  const tileOrder = { ...(state.prefs.tileOrder || {}), [theme]: [...(state.prefs.tileOrder?.[theme] || []), `custom-${tileId}`] };
+  persistPrefs({ customTiles, tileOrder });
+  closeDialog($('#createTileDialog'));
+  toast('Плитка создана');
+}
+
+function showProfiles() {
+  $('#profileList').innerHTML = (state.profiles || []).map(item => `<button class="profile-option ${item.id === state.profile?.id ? 'active' : ''}" data-profile-id="${esc(item.id)}"><span class="profile-avatar">${esc(item.name.slice(0, 1).toUpperCase())}</span><span>${esc(item.name)}</span>${item.id === state.profile?.id ? '<span class="profile-current">Текущий</span>' : ''}</button>`).join('');
+  openDialog($('#profileDialog'));
+}
+
+function reorderTile(from, to, theme) {
+  if (!from || !to || from === to) return;
+  const keys = tilesForTheme(theme).map(item => item.key);
+  const fromIndex = keys.indexOf(from);
+  const toIndex = keys.indexOf(to);
+  if (fromIndex < 0 || toIndex < 0) return;
+  keys.splice(toIndex, 0, keys.splice(fromIndex, 1)[0]);
+  persistPrefs({ tileOrder: { ...(state.prefs.tileOrder || {}), [theme]: keys } });
+}
+
+function syncablePreferences() {
+  const keys = ['engine', 'theme', 'dark', 'home', 'restore', 'tileTargets', 'tileAppearance', 'themeBackgrounds', 'tileOrder', 'tileSizes', 'folders', 'hiddenTiles', 'customTiles', 'blockAds'];
+  return Object.fromEntries(keys.filter(key => key in state.prefs).map(key => [key, state.prefs[key]]));
+}
+
+function queueAccountSync() {
+  if (!state.account?.authenticated) return;
+  clearTimeout(accountSyncTimer);
+  accountSyncTimer = setTimeout(() => send('account-sync-put', { data: { preferences: syncablePreferences(), bookmarks: bookmarks() } }), 1200);
+}
+
+function openAccountDialog() {
+  $('#accountServer').value = state.prefs.accountServer || '';
+  $('#accountNickname').value = state.account?.nickname || '';
+  $('#accountEmail').value = state.account?.email || '';
+  updateAccountUI();
+  openDialog($('#accountDialog'));
+}
+
+function updateAccountUI() {
+  const signedIn = !!state.account?.authenticated;
+  const local = !!state.account?.local;
+  $('#openAccount').textContent = signedIn ? `Аккаунт: ${state.account.nickname}` : 'Войти в аккаунт TeOS Browser';
+  $('#accountSync').hidden = !signedIn || local;
+  $('#accountLogout').hidden = !signedIn;
+  $('#accountRegister').disabled = signedIn;
+  $('#accountLogin').disabled = signedIn;
+  $('#accountStatus').textContent = signedIn
+    ? (local ? `Локальный аккаунт: ${state.account.nickname}. Синхронизация станет доступна с сервером.` : `Вход выполнен: ${state.account.nickname}${state.account.email2fa ? ' · email-код включён' : ''}`)
+    : 'Укажите сервер для сетевого аккаунта или оставьте поле пустым для локального входа.';
+}
+
+function beginAccountAction(action) {
+  const server = $('#accountServer').value.trim();
+  const nickname = $('#accountNickname').value.trim();
+  const password = $('#accountPassword').value;
+  const email = $('#accountEmail').value.trim();
+  const email2fa = $('#accountEmail2fa').checked;
+  if (!nickname || !password) { $('#accountStatus').textContent = 'Заполните ник и пароль.'; return; }
+  if (!server) {
+    if (email2fa) { $('#accountStatus').textContent = 'Email-код включится после подключения сервера. Снимите этот флажок для локального аккаунта.'; return; }
+    $('#accountStatus').textContent = action === 'account-register' ? 'Создаём локальный аккаунт…' : 'Выполняем локальный вход…';
+    send(action === 'account-register' ? 'account-local-register' : 'account-local-login', { nickname, password, email });
+    return;
+  }
+  if (action === 'account-register' && [...password].length < 12) {
+    $('#accountStatus').textContent = 'Для нового аккаунта задайте пароль длиной не менее 12 символов.';
+    return;
+  }
+  persistPrefs({ accountServer: server });
+  $('#accountStatus').textContent = 'Связываемся с сервером…';
+  send(action, { server, nickname, password, email, email2fa });
+}
+
+function openSettings(page = 'general') {
+  openDialog($('#settingsDialog'));
+  showSettingsPage(page);
+  renderStyles();
+  shortcutTheme = state.prefs.theme;
+  wallpaperTheme = state.prefs.theme;
+  renderTileControls();
+  renderWallpaperControls();
+  renderAbout();
+}
+
+function persistPrefs(patch) {
+  state.prefs = { ...state.prefs, ...patch };
+  send('prefs', patch);
+  update();
+  queueAccountSync();
+}
+
+/* ===== IPC Listeners ===== */
+window.lin.onState(next => {
+  Object.assign(state, next);
+  update();
+  updateAccountUI();
+  renderAbout();
+  if (!$('#settingsDialog').open) {
+    $('#engine').value = state.prefs.engine;
+    $('#homePage').value = state.prefs.home;
+    $('#restore').checked = state.prefs.restore;
+    $('#darkMode').checked = state.prefs.dark;
+    $('#blockAds').checked = state.prefs.blockAds !== false;
+  }
+});
+
+window.lin.onMaterialUnlockResult(result => {
+  if (!result?.ok) {
+    $('#themeUnlockError').textContent = result?.error || 'Не удалось открыть тему.';
+    $('#themeUnlockPassword').value = '';
+    $('#themeUnlockPassword').focus();
+    return;
+  }
+  materialUnlocked = true;
+  materialDeclined = false;
+  const action = pendingMaterialAction;
+  pendingMaterialAction = null;
+  $('#themeUnlockPassword').value = '';
+  closeDialog($('#themeUnlockDialog'));
+  renderStyles();
+  renderTileControls();
+  renderWallpaperControls();
+  if (action) action();
+  else if (state.prefs.theme === 'material') selectTheme('material');
+});
+
+window.lin.onBookmarkRequest(item => saveBookmark(item));
+window.lin.onBookmarkSave(item => saveBookmark(item));
+window.lin.onPipResult(ok => toast(ok ? 'Видео открыто в отдельном окне' : 'На этой странице не найдено готовое к воспроизведению видео'));
+window.lin.onPromptGroup(({ id, group }) => openTabGroupDialog(id, group));
+
+window.lin.onAccountResult(result => {
+  if (!result.ok) { $('#accountStatus').textContent = result.error; toast(result.error); return; }
+  const data = result.data || {};
+  if (['register', 'login'].includes(result.action) && data.challengeId) {
+    accountChallenge = data.challengeId;
+    $('#accountCodeSection').hidden = false;
+    $('#accountStatus').textContent = data.message || 'Код отправлен на email.';
+    return;
+  }
+  if (['local-register', 'local-login'].includes(result.action)) {
+    accountChallenge = '';
+    $('#accountCodeSection').hidden = true;
+    $('#accountPassword').value = '';
+    $('#accountEmail2fa').checked = false;
+    updateAccountUI();
+    $('#accountStatus').textContent = data.sessionStored === false
+      ? 'Аккаунт создан, но защищённую сессию не удалось сохранить.'
+      : 'Локальный аккаунт готов. Его запись находится в одном файле на этом устройстве; пароль хранится только в виде хеша.';
+    return;
+  }
+  if (['register', 'login', 'verify'].includes(result.action)) {
+    accountChallenge = '';
+    $('#accountCodeSection').hidden = true;
+    $('#accountPassword').value = '';
+    $('#accountEmail2fa').checked = !!data.user?.email2fa;
+    updateAccountUI();
+    $('#accountStatus').textContent = data.sessionStored === false
+      ? 'Вход выполнен, но системное хранилище ключей недоступно: сессия не сохранится после закрытия браузера.'
+      : 'Вход выполнен. Получаем синхронизированные данные…';
+    send('account-sync-get', {});
+    return;
+  }
+  if (result.action === 'sync-get') $('#accountStatus').textContent = 'Получены синхронизированные данные.';
+  if (result.action === 'sync-put') $('#accountStatus').textContent = 'Синхронизация завершена.';
+  if (result.action === 'logout') {
+    accountChallenge = '';
+    $('#accountCodeSection').hidden = true;
+    $('#accountStatus').textContent = 'Вы вышли из аккаунта.';
+    updateAccountUI();
+  }
+});
+
+window.lin.onAccountSyncData(data => {
+  const remotePrefs = data?.preferences || {};
+  if (Object.keys(remotePrefs).length) persistPrefs({ ...remotePrefs, accountServer: state.prefs.accountServer });
+  const merged = [...(Array.isArray(data?.bookmarks) ? data.bookmarks : []), ...bookmarks()].filter((item, index, list) => item?.url && list.findIndex(other => other.url === item.url) === index);
+  writeBookmarks(merged);
+  renderHome();
+  queueAccountSync();
+});
+
+/* ===== Dialog Lifecycle Sync ===== */
+$$('dialog').forEach(dialog => {
+  dialog.addEventListener('close', () => syncOverlayState());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) closeDialog(dialog);
+  });
+});
+
+/* ===== Toolbar & Navigation Events ===== */
+$('#newTab').onclick = () => send('new-tab');
+$('#back').onclick = () => send('back');
+$('#forward').onclick = () => send('forward');
+$('#reload').onclick = () => {
+  const tab = state.tabs.find(item => item.id === state.selectedId);
+  send(tab?.loading ? 'stop' : 'reload');
+};
+$('#home').onclick = () => { closePanel(); closeThemeMenu(); send('home'); };
+$('#address').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    closePanel();
+    closeThemeMenu();
+    send('navigate', $('#address').value);
+    $('#address').blur();
+  }
+});
+$('#address').addEventListener('focus', () => $('#address').select());
+
+$('#bookmark').onclick = () => {
+  const tab = state.tabs.find(item => item.id === state.selectedId);
+  if (!tab?.url) { toast('Откройте сайт, чтобы добавить его в закладки'); return; }
+  if (readBookmarks().some(b => b.url === tab.url)) removeBookmark(tab.url);
+  else saveBookmark({ title: tab.title, url: tab.url });
+};
+
+$('#historyButton').onclick = () => openPanel('history');
+$('#bookmarksButton').onclick = () => openPanel('bookmarks');
+$('#downloadsButton').onclick = () => openPanel('downloads');
+$('#settingsButton').onclick = () => openSettings('general');
+$('#pipButton').onclick = () => send('picture-in-picture');
+$('#profileButton').onclick = showProfiles;
+$('#menuButton').onclick = toggleThemeMenu;
+$('#tabSearch').onclick = openTabSearch;
+$('#menuBackdrop').onclick = () => closeThemeMenu();
+
+/* ===== Theme Menu Actions ===== */
+$('#themeMenu').addEventListener('click', event => {
+  const btn = event.target.closest('[data-menu-action]');
+  if (!btn || btn.disabled) return;
+  const action = btn.dataset.menuAction;
+  if (action === 'zoom-in' || action === 'zoom-out' || action === 'zoom-reset') {
+    send(action);
+    return;
+  }
+  closeThemeMenu();
+  switch (action) {
+    case 'new-tab': send('new-tab'); break;
+    case 'new-private': send('new-private'); break;
+    case 'reopen-tab': send('reopen-tab'); break;
+    case 'tab-search': openTabSearch(); break;
+    case 'find': openFindBar(); break;
+    case 'bookmarks': openPanel('bookmarks'); break;
+    case 'history': openPanel('history'); break;
+    case 'downloads': openPanel('downloads'); break;
+    case 'pip': send('picture-in-picture'); break;
+    case 'profiles': showProfiles(); break;
+    case 'settings': openSettings('general'); break;
+    case 'about': openSettings('about'); break;
+  }
+});
+
+/* ===== Find Bar Events ===== */
+$('#findInput').addEventListener('input', () => {
+  const text = $('#findInput').value;
+  if (!text) { send('stop-find'); $('#findCount').textContent = '0 / 0'; return; }
+  send('find-in-page', { text, forward: true, findNext: false });
+});
+$('#findInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    send('find-in-page', { text: $('#findInput').value, forward: !event.shiftKey, findNext: true });
+  } else if (event.key === 'Escape') {
+    closeFindBar();
+  }
+});
+$('#findNext').onclick = () => send('find-in-page', { text: $('#findInput').value, forward: true, findNext: true });
+$('#findPrev').onclick = () => send('find-in-page', { text: $('#findInput').value, forward: false, findNext: true });
+$('#findClose').onclick = closeFindBar;
+
+/* ===== Tab Strip Events ===== */
+$('#tabs').addEventListener('click', event => {
+  const close = event.target.closest('[data-close]');
+  if (close) { event.stopPropagation(); send('close-tab', { id: close.dataset.close }); return; }
+  const tab = event.target.closest('[data-id]');
+  if (tab) { closePanel(); closeThemeMenu(); send('select-tab', { id: tab.dataset.id }); }
+});
+$('#tabs').addEventListener('auxclick', event => {
+  if (event.button !== 1) return;
+  const tab = event.target.closest('[data-id]');
+  if (tab) { event.preventDefault(); send('close-tab', { id: tab.dataset.id }); }
+});
+$('#tabs').addEventListener('dblclick', event => {
+  if (!event.target.closest('[data-id]')) send('new-tab');
+});
+$('#tabs').addEventListener('contextmenu', event => {
+  const button = event.target.closest('[data-id]');
+  if (!button) return;
+  event.preventDefault();
+  send('tab-context-menu', { id: button.dataset.id });
+});
+
+/* ===== Dialog Buttons ===== */
+$('#closeProfiles').onclick = () => closeDialog($('#profileDialog'));
+$('#createProfile').onclick = () => {
+  const name = $('#profileName').value.trim();
+  if (!name) { toast('Введите имя профиля'); return; }
+  $('#profileName').value = '';
+  closeDialog($('#profileDialog'));
+  send('create-profile', { name });
+};
+$('#guestProfile').onclick = () => { closeDialog($('#profileDialog')); send('guest-profile'); };
+$('#profileList').addEventListener('click', event => {
+  const button = event.target.closest('[data-profile-id]');
+  if (button) { closeDialog($('#profileDialog')); send('switch-profile', { id: button.dataset.profileId }); }
+});
+
+$('#closeCreateTile').onclick = () => closeDialog($('#createTileDialog'));
+$('#saveCustomTile').onclick = saveCustomTile;
+$('#customTileUrl').addEventListener('keydown', event => { if (event.key === 'Enter') saveCustomTile(); });
+
+$('#openAccount').onclick = () => { closeDialog($('#profileDialog')); openAccountDialog(); };
+$('#closeAccount').onclick = () => closeDialog($('#accountDialog'));
+$('#accountRegister').onclick = () => beginAccountAction('account-register');
+$('#accountLogin').onclick = () => beginAccountAction('account-login');
+$('#accountVerify').onclick = () => {
+  const code = $('#accountCode').value.trim();
+  if (!accountChallenge || !/^\d{6}$/.test(code)) { toast('Введите код из письма'); return; }
+  send('account-verify', { server: $('#accountServer').value.trim(), challengeId: accountChallenge, code });
+};
+$('#accountSync').onclick = () => { send('account-sync-get', {}); $('#accountStatus').textContent = 'Получаем данные аккаунта…'; };
+$('#accountLogout').onclick = () => send('account-logout', {});
+
+$('#closeSettings').onclick = () => closeDialog($('#settingsDialog'));
+$('#settingsDialog .settings-tabs').addEventListener('click', event => {
+  const button = event.target.closest('[data-settings-page]');
+  if (button) showSettingsPage(button.dataset.settingsPage);
+});
+
+$('#closeThemeUnlock').onclick = closeMaterialUnlock;
+$('#cancelThemeUnlock').onclick = closeMaterialUnlock;
+$('#submitThemeUnlock').onclick = submitMaterialUnlock;
+$('#themeUnlockPassword').addEventListener('keydown', event => { if (event.key === 'Enter') submitMaterialUnlock(); });
+$('#themeUnlockDialog').addEventListener('cancel', () => { materialDeclined = true; pendingMaterialAction = null; });
+
+$('#closeTabSearch').onclick = () => closeDialog($('#tabSearchDialog'));
+$('#tabSearchInput').addEventListener('input', () => renderTabSearchResults($('#tabSearchInput').value));
+$('#tabSearchInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    const first = $('#tabSearchResults [data-pick-tab]');
+    if (first) { closeDialog($('#tabSearchDialog')); send('select-tab', { id: first.dataset.pickTab }); }
+  }
+});
+$('#tabSearchResults').addEventListener('click', event => {
+  const btn = event.target.closest('[data-pick-tab]');
+  if (btn) { closeDialog($('#tabSearchDialog')); send('select-tab', { id: btn.dataset.pickTab }); }
+});
+
+$('#closeTabGroup').onclick = () => closeDialog($('#tabGroupDialog'));
+$('#cancelTabGroup').onclick = () => closeDialog($('#tabGroupDialog'));
+$('#saveTabGroup').onclick = () => {
+  send('set-group', { id: pendingGroupTabId, value: $('#tabGroupInput').value.trim() });
+  closeDialog($('#tabGroupDialog'));
+  toast('Группа вкладки обновлена');
+};
+$('#tabGroupInput').addEventListener('keydown', event => { if (event.key === 'Enter') $('#saveTabGroup').click(); });
+$('#tabGroupDialog').addEventListener('click', event => {
+  const preset = event.target.closest('[data-group-preset]');
+  if (preset) $('#tabGroupInput').value = preset.dataset.groupPreset;
+});
+
+$('#closeCustomUrl').onclick = () => { closeDialog($('#customUrlDialog')); renderTileControls(); };
+$('#cancelCustomUrl').onclick = () => { closeDialog($('#customUrlDialog')); renderTileControls(); };
+$('#saveCustomUrl').onclick = () => {
+  let url;
+  try { url = new URL($('#customUrlInput').value.trim()); } catch {}
+  if (!url || !['http:', 'https:'].includes(url.protocol)) { toast('Укажите корректный адрес сайта (https://…)'); return; }
+  saveTileTarget(pendingCustomUrlKey, url.href);
+  closeDialog($('#customUrlDialog'));
+  toast('Адрес плитки сохранён');
+};
+$('#customUrlInput').addEventListener('keydown', event => { if (event.key === 'Enter') $('#saveCustomUrl').click(); });
+
+/* ===== Panel & Home Events ===== */
+$('#panel').addEventListener('click', event => {
+  if (event.target.closest('#closePanel')) { closePanel(); return; }
+  if (event.target.closest('#clearHistoryPanel')) { send('clear-history'); toast('История очищена'); return; }
+  if (event.target.closest('#exportPanel')) { exportBookmarks(); return; }
+  if (event.target.closest('#importPanel')) { $('#bookmarkFile').click(); return; }
+  const removeBtn = event.target.closest('[data-remove-bookmark]');
+  if (removeBtn) { event.stopPropagation(); removeBookmark(removeBtn.dataset.removeBookmark); return; }
+  const file = event.target.closest('[data-file]');
+  if (file) { send('open-file', { path: file.dataset.file }); return; }
+  const row = event.target.closest('[data-url]');
+  if (row) { closePanel(); send('navigate', row.dataset.url); }
+});
+
+$('#start').addEventListener('click', event => {
+  const folder = event.target.closest('[data-folder-id]');
+  if (folder) { openFolder(folder.dataset.folderId); return; }
+  const tile = event.target.closest('[data-tile]');
+  if (tile) {
+    if (tile.dataset.action === 'create-tile') { openCreateTile(); return; }
+    if (tile.dataset.action === 'browser-settings') { openSettings(); return; }
+    if (tile.dataset.tile) send('navigate', tile.dataset.tile);
+    else $('#address').focus();
+    return;
+  }
+  const row = event.target.closest('[data-url]');
+  if (row) send('navigate', row.dataset.url);
+});
+
+$('#createFolderButton').onclick = () => editFolder();
+$('#closeFolderView').onclick = () => closeDialog($('#folderViewDialog'));
+$('#closeFolderEdit').onclick = () => closeDialog($('#folderEditDialog'));
+$('#saveFolder').onclick = saveFolder;
+$('#editFolderButton').onclick = () => { const folderId = viewingFolderId; closeDialog($('#folderViewDialog')); editFolder(folderId); };
+$('#deleteFolderButton').onclick = () => { deleteFolder(viewingFolderId); closeDialog($('#folderViewDialog')); toast('Папка удалена'); };
+$('#folderContents').addEventListener('click', event => {
+  const item = event.target.closest('[data-folder-open],[data-folder-action]');
+  if (!item) return;
+  closeDialog($('#folderViewDialog'));
+  if (item.dataset.folderAction === 'browser-settings') openSettings();
+  else if (item.dataset.folderOpen) send('navigate', item.dataset.folderOpen);
+});
+
+$('#tiles').addEventListener('dragstart', event => {
+  const tile = event.target.closest('[data-tile-key]');
+  if (!tile) return;
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', tile.dataset.tileKey);
+  tile.classList.add('dragging');
+});
+$('#tiles').addEventListener('dragend', event => event.target.closest('[data-tile-key]')?.classList.remove('dragging'));
+$('#tiles').addEventListener('dragover', event => { if (event.target.closest('[data-tile-key]')) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } });
+$('#tiles').addEventListener('drop', event => {
+  const target = event.target.closest('[data-tile-key]');
+  const create = event.target.closest('.create-tile');
+  if (!target && !create) return;
+  event.preventDefault();
+  const from = event.dataTransfer.getData('text/plain');
+  const to = target?.dataset.tileKey || tilesForTheme(state.prefs.theme).at(-1)?.key;
+  reorderTile(from, to, state.prefs.theme);
+});
+
+$('#styles').addEventListener('click', event => {
+  const choice = event.target.closest('[data-style]');
+  if (!choice) return;
+  selectTheme(choice.dataset.style);
+});
+$('#shortcutThemeTabs').addEventListener('click', event => {
+  const tab = event.target.closest('[data-shortcut-theme]');
+  if (tab) { shortcutTheme = tab.dataset.shortcutTheme; renderTileControls(); }
+});
+$('#wallpaperThemeTabs').addEventListener('click', event => {
+  const tab = event.target.closest('[data-wallpaper-theme]');
+  if (tab) { wallpaperTheme = tab.dataset.wallpaperTheme; renderWallpaperControls(); }
+});
+$('#themeBgColor').addEventListener('change', event => {
+  const current = state.prefs.themeBackgrounds?.[wallpaperTheme] || {};
+  saveThemeBackground(wallpaperTheme, { ...current, color: event.target.value, image: '' });
+});
+$('#wallpaperImage').addEventListener('click', () => { pendingAppearanceUpload = { key: wallpaperTheme, kind: 'themeBackgroundImage' }; $('#appearanceFile').click(); });
+$('#resetWallpaper').addEventListener('click', () => saveThemeBackground(wallpaperTheme, null));
+
+$('#shortcutSettings').addEventListener('change', event => {
+  const size = event.target.closest('[data-tile-size]');
+  if (size) {
+    const [w, h] = size.value.split('x').map(Number);
+    const tileSizes = { ...(state.prefs.tileSizes || {}) };
+    const themeSizes = { ...(tileSizes[shortcutTheme] || {}) };
+    themeSizes[size.dataset.tileSize] = { w, h };
+    tileSizes[shortcutTheme] = themeSizes;
+    persistPrefs({ tileSizes });
+    renderTileControls();
+    return;
+  }
+  const color = event.target.closest('[data-tile-color]');
+  if (color) { saveTileAppearance(color.dataset.tileColor, { color: color.value }); return; }
+  const iconSize = event.target.closest('[data-tile-icon-size]');
+  if (iconSize) { saveTileAppearance(iconSize.dataset.tileIconSize, { iconSize: iconSize.value }); return; }
+  const iconShape = event.target.closest('[data-tile-icon-shape]');
+  if (iconShape) { saveTileAppearance(iconShape.dataset.tileIconShape, { iconShape: iconShape.value }); return; }
+  const select = event.target.closest('[data-shortcut]');
+  if (!select) return;
+  const key = select.dataset.shortcut;
+  if (select.value === '__custom__') {
+    openCustomUrlDialog(key, state.prefs.tileTargets?.[key] || '');
+    return;
+  }
+  saveTileTarget(key, select.value);
+});
+
+$('#shortcutSettings').addEventListener('click', event => {
+  const background = event.target.closest('[data-tile-background]');
+  const icon = event.target.closest('[data-app-icon]');
+  const reset = event.target.closest('[data-reset-appearance]');
+  const del = event.target.closest('[data-delete-tile]');
+  const hide = event.target.closest('[data-hide-tile]');
+  const restore = event.target.closest('[data-restore-tile]');
+  if (hide || restore) {
+    const button = hide || restore;
+    const theme = button.dataset.theme;
+    const key = button.dataset[hide ? 'hideTile' : 'restoreTile'];
+    const hiddenTiles = { ...(state.prefs.hiddenTiles || {}) };
+    const set = new Set(hiddenTiles[theme] || []);
+    if (hide) set.add(key); else set.delete(key);
+    hiddenTiles[theme] = [...set];
+    persistPrefs({ hiddenTiles });
+    renderTileControls();
+    return;
+  }
+  if (del) {
+    const tileId = del.dataset.deleteTile;
+    const customTiles = (state.prefs.customTiles || []).filter(tile => tile.id !== tileId);
+    const tileAppearance = { ...(state.prefs.tileAppearance || {}) };
+    const tileTargets = { ...(state.prefs.tileTargets || {}) };
+    delete tileAppearance[`custom-${tileId}`];
+    delete tileTargets[`custom-${tileId}`];
+    persistPrefs({ customTiles, tileAppearance, tileTargets });
+    renderTileControls();
+    return;
+  }
+  if (background || icon) {
+    pendingAppearanceUpload = { key: (background || icon).dataset.tileBackground || (background || icon).dataset.appIcon, kind: background ? 'backgroundImage' : 'iconImage' };
+    $('#appearanceFile').click();
+    return;
+  }
+  if (reset) {
+    const tileAppearance = { ...(state.prefs.tileAppearance || {}) };
+    delete tileAppearance[reset.dataset.resetAppearance];
+    persistPrefs({ tileAppearance });
+    renderTileControls();
+  }
+});
+
+$('#appearanceFile').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  const pending = pendingAppearanceUpload;
+  event.target.value = '';
+  pendingAppearanceUpload = null;
+  if (!file || !pending) return;
+  if (file.size > 12 * 1024 * 1024) { toast('Выберите изображение размером до 12 МБ'); return; }
+  try {
+    const image = await createImageBitmap(file);
+    const limit = pending.kind === 'iconImage' ? 512 : pending.kind === 'themeBackgroundImage' ? 1920 : 1200;
+    const scale = Math.min(1, limit / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const data = canvas.toDataURL('image/webp', 0.86);
+    if (pending.kind === 'themeBackgroundImage') {
+      const current = state.prefs.themeBackgrounds?.[pending.key] || {};
+      saveThemeBackground(pending.key, { ...current, image: data });
+      toast('Обои обновлены');
+    } else {
+      saveTileAppearance(pending.key, { [pending.kind]: data });
+      toast(pending.kind === 'iconImage' ? 'Иконка обновлена' : 'Фон плитки обновлён');
+    }
+  } catch { toast('Не удалось обработать это изображение'); }
+});
+
+$('#darkMode').onchange = event => persistPrefs({ dark: event.target.checked });
+$('#engine').onchange = event => persistPrefs({ engine: event.target.value });
+$('#homePage').onchange = event => persistPrefs({ home: event.target.value.trim() || 'teos://home' });
+$('#restore').onchange = event => persistPrefs({ restore: event.target.checked });
+$('#blockAds').onchange = event => persistPrefs({ blockAds: event.target.checked });
+$('#clearHistory').onclick = () => { send('clear-history'); toast('История очищена'); };
+$('#clearData').onclick = () => { send('clear-history'); toast('История очищена'); };
+
+function exportBookmarks() {
+  const blob = new Blob([JSON.stringify(bookmarks(), null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'TeOS-Browser-bookmarks.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+$('#exportBookmarks').onclick = exportBookmarks;
+$('#importBookmarks').onclick = () => $('#bookmarkFile').click();
+
+const bookmarkFileInput = document.createElement('input');
+bookmarkFileInput.type = 'file';
+bookmarkFileInput.accept = '.json,application/json';
+bookmarkFileInput.id = 'bookmarkFile';
+bookmarkFileInput.hidden = true;
+document.body.append(bookmarkFileInput);
+bookmarkFileInput.onchange = async () => {
+  try {
+    const pages = JSON.parse(await bookmarkFileInput.files[0].text());
+    if (!Array.isArray(pages)) throw new Error('bad');
+    const merged = [...bookmarks(), ...pages.filter(p => p && /^https?:/.test(p.url) && !bookmarks().some(b => b.url === p.url))];
+    writeBookmarks(merged);
+    renderHome();
+    toast('Закладки импортированы');
+    queueAccountSync();
+  } catch { toast('Не удалось прочитать этот JSON-файл'); }
+  bookmarkFileInput.value = '';
+};
+
+$('#today').textContent = new Intl.DateTimeFormat('ru', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
+/* Reactive specular highlight tracking for iOS 26 Liquid Glass tiles */
+document.addEventListener('pointermove', event => {
+  if (state.prefs.theme !== 'ios26') return;
+  const tile = event.target.closest('.tile, .homecolumns > section, .hero');
+  if (!tile) return;
+  const rect = tile.getBoundingClientRect();
+  tile.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`);
+  tile.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
+}, { passive: true });
+
+/* ===== Standard Desktop Browser Keyboard Shortcuts ===== */
+document.addEventListener('keydown', event => {
+  const mod = event.metaKey || event.ctrlKey;
+  const key = event.key.toLowerCase();
+
+  if (event.key === 'Escape') {
+    if (!$('#themeMenu').classList.contains('hidden')) { closeThemeMenu(); return; }
+    if (!$('#panel').classList.contains('hidden')) { closePanel(); return; }
+    if (findBarOpen) { closeFindBar(); return; }
+  }
+  if (event.key === 'F5') { event.preventDefault(); send('reload'); return; }
+  if (event.altKey && event.key === 'ArrowLeft') { event.preventDefault(); send('back'); return; }
+  if (event.altKey && event.key === 'ArrowRight') { event.preventDefault(); send('forward'); return; }
+
+  if (!mod) return;
+  if (key === 't' && event.shiftKey) { event.preventDefault(); send('reopen-tab'); return; }
+  if (key === 't') { event.preventDefault(); send('new-tab'); return; }
+  if (key === 'n' && event.shiftKey) { event.preventDefault(); send('new-private'); return; }
+  if (key === 'w') { event.preventDefault(); send('close-tab', { id: state.selectedId }); return; }
+  if (key === 'l') { event.preventDefault(); $('#address').focus(); $('#address').select(); return; }
+  if (key === 'r') { event.preventDefault(); send('reload'); return; }
+  if (key === 'f') { event.preventDefault(); openFindBar(); return; }
+  if (key === 'h') { event.preventDefault(); openPanel('history'); return; }
+  if (key === 'j') { event.preventDefault(); openPanel('downloads'); return; }
+  if (key === 'b') { event.preventDefault(); openPanel('bookmarks'); return; }
+  if (key === 'd') { event.preventDefault(); $('#bookmark').click(); return; }
+  if (key === ',') { event.preventDefault(); openSettings('general'); return; }
+  if (key === '[' && event.metaKey) { event.preventDefault(); send('back'); return; }
+  if (key === ']' && event.metaKey) { event.preventDefault(); send('forward'); return; }
+  if (event.key === '=' || event.key === '+') { event.preventDefault(); send('zoom-in'); return; }
+  if (event.key === '-') { event.preventDefault(); send('zoom-out'); return; }
+  if (event.key === '0') { event.preventDefault(); send('zoom-reset'); return; }
+  if (event.key === 'Tab' && state.tabs.length > 1) {
+    event.preventDefault();
+    const idx = state.tabs.findIndex(t => t.id === state.selectedId);
+    const nextIdx = (idx + (event.shiftKey ? -1 : 1) + state.tabs.length) % state.tabs.length;
+    send('select-tab', { id: state.tabs[nextIdx].id });
+    return;
+  }
+  if (/^[1-9]$/.test(key) && state.tabs.length) {
+    event.preventDefault();
+    const target = key === '9' ? state.tabs.at(-1) : state.tabs[Number(key) - 1];
+    if (target) send('select-tab', { id: target.id });
+  }
+});

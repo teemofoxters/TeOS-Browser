@@ -1,13 +1,258 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"><title>TeOS Browser</title><link rel="stylesheet" href="styles.css"></head>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https: http:">
+  <title>TeOS Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
 <body data-theme="blend">
   <header id="chrome">
-    <div class="tabsline"><div id="tabs" role="tablist"></div><button class="icon newtab" id="newTab" title="Новая вкладка">＋</button><button class="icon" id="tabSearch" title="Найти вкладку">⌕</button><button class="icon menu" id="menuButton" title="Меню">•••</button></div>
-    <div class="navline"><button class="icon" id="back" title="Назад">‹</button><button class="icon" id="forward" title="Вперёд">›</button><button class="icon" id="reload" title="Обновить">↻</button><button class="icon" id="home" title="Домой">⌂</button><div class="addressbox"><span class="security" id="security">◇</span><input id="address" aria-label="Адрес или поиск" placeholder="Введите адрес или поисковый запрос"><button id="bookmark" class="icon small" title="Закладка">☆</button></div><button class="icon" id="bookmarksButton" title="Закладки">▤</button><button class="icon" id="historyButton" title="История">◷</button><button class="icon" id="pipButton" title="Картинка в картинке">▣</button><button class="icon" id="profileButton" title="Профили">●</button><button class="icon" id="settingsButton" title="Настройки">⚙</button></div>
-    <div id="subline"><span id="status">Ваше пространство для интернета</span><span id="privateBadge" hidden>ПРИВАТНО</span></div>
+    <div class="tabsline">
+      <div id="tabs" role="tablist"></div>
+      <button class="icon newtab" id="newTab" title="Новая вкладка">＋</button>
+      <button class="icon" id="tabSearch" title="Найти вкладку">⌕</button>
+      <button class="icon menu" id="menuButton" title="Меню браузера">☰</button>
+    </div>
+    <div class="navline">
+      <button class="icon" id="back" title="Назад">‹</button>
+      <button class="icon" id="forward" title="Вперёд">›</button>
+      <button class="icon" id="reload" title="Обновить">↻</button>
+      <button class="icon" id="home" title="Домой">⌂</button>
+      <div class="addressbox">
+        <span class="security" id="security">◇</span>
+        <input id="address" aria-label="Адрес или поиск" placeholder="Введите адрес или поисковый запрос">
+        <button id="bookmark" class="icon small" title="Добавить в закладки">☆</button>
+      </div>
+      <button class="icon" id="bookmarksButton" title="Закладки">▤</button>
+      <button class="icon" id="historyButton" title="История">◷</button>
+      <button class="icon" id="downloadsButton" title="Загрузки">↓</button>
+      <button class="icon" id="pipButton" title="Картинка в картинке">▣</button>
+      <button class="icon" id="profileButton" title="Профили">●</button>
+      <button class="icon" id="settingsButton" title="Настройки">⚙</button>
+    </div>
+    <div id="subline">
+      <span id="status">Ваше пространство для интернета</span>
+      <span id="privateBadge" hidden>ПРИВАТНО</span>
+    </div>
   </header>
-  <main id="start" class="page hidden"><section class="hero"><div><div class="eyebrow" id="today"></div><h1 id="homeTitle">Добро пожаловать<br>в TeOS Browser</h1><p id="homeSubtitle">Ваше пространство для интернета.</p></div><div class="linmark">TeOS<span>.</span></div><div class="profile-chip"><span class="profile-avatar">T</span><span>Профиль TeOS</span></div></section><div id="folderToolbar" class="folder-toolbar" hidden><button id="createFolderButton" class="folder-create">＋ Создать папку</button><span>Соберите приложения и закладки в папки</span></div><section id="tiles" class="tiles"></section><nav id="iosDock" class="iosDock" aria-label="Избранные приложения"></nav><div class="homecolumns"><section><div class="sectionheading">Часто посещаемые <button id="clearHistory" class="textbutton">Очистить</button></div><div id="frequent"></div></section><section><div class="sectionheading">Закладки <button id="importBookmarks" class="textbutton">Импортировать</button><button id="exportBookmarks" class="textbutton">Экспорт</button></div><div id="saved"></div></section></div></main>
+
+  <div id="findBar" class="find-bar hidden" role="search">
+    <input id="findInput" type="search" placeholder="Найти на странице…" aria-label="Найти на странице">
+    <span id="findCount" class="find-count">0 / 0</span>
+    <button class="icon small" id="findPrev" title="Предыдущее совпадение">↑</button>
+    <button class="icon small" id="findNext" title="Следующее совпадение">↓</button>
+    <button class="icon small" id="findClose" title="Закрыть поиск">×</button>
+  </div>
+
+  <div id="pageBackdrop" class="page-backdrop hidden" aria-hidden="true"></div>
+
+  <main id="start" class="page hidden">
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="today"></div>
+        <h1 id="homeTitle">Добро пожаловать<br>в TeOS Browser</h1>
+        <p id="homeSubtitle">Ваше пространство для интернета.</p>
+      </div>
+      <div class="linmark">TeOS<span>.</span></div>
+      <div class="profile-chip"><span class="profile-avatar">T</span><span>Профиль TeOS</span></div>
+    </section>
+    <div id="folderToolbar" class="folder-toolbar" hidden>
+      <button id="createFolderButton" class="folder-create">＋ Создать папку</button>
+      <span>Соберите приложения и закладки в папки</span>
+    </div>
+    <section id="tiles" class="tiles"></section>
+    <nav id="iosDock" class="iosDock" aria-label="Избранные приложения"></nav>
+    <div class="homecolumns">
+      <section>
+        <div class="sectionheading">Часто посещаемые <button id="clearHistory" class="textbutton">Очистить</button></div>
+        <div id="frequent"></div>
+      </section>
+      <section>
+        <div class="sectionheading">Закладки <button id="importBookmarks" class="textbutton">Импортировать</button><button id="exportBookmarks" class="textbutton">Экспорт</button></div>
+        <div id="saved"></div>
+      </section>
+    </div>
+  </main>
+
   <section id="panel" class="panel hidden"></section>
-  <dialog id="settingsDialog"><div class="dialoghead"><div><h2>Настройки</h2><p id="settingsBrand">Персонализируйте TeOS Browser</p></div><button class="icon" id="closeSettings">×</button></div><nav class="settings-tabs"><button class="active" data-settings-page="general">Общие</button><button data-settings-page="about">О браузере</button></nav><section id="settingsGeneral" class="settings-view"><label class="fieldlabel">Стиль интерфейса</label><div id="styles" class="stylechoices"></div><section class="wallpaper-section"><div class="customize-heading"><h3>Обои стиля</h3><p>Настройте фон отдельно для каждой темы.</p></div><div id="wallpaperThemeTabs" class="shortcut-theme-tabs"></div><div class="wallpaper-tools"><label class="color-control"><input id="themeBgColor" type="color" value="#00183f"><span>Цвет фона</span></label><button id="wallpaperImage" class="appearance-button">Выбрать изображение…</button><button id="resetWallpaper" class="appearance-button reset-appearance">Сбросить</button></div></section><section class="customize-section"><div class="customize-heading"><div><h3>Плитки и приложения</h3><p>Выберите сервис, цвет, фон и размер плиток. Меняйте приложения, порядок и оформление.</p></div></div><div id="shortcutThemeTabs" class="shortcut-theme-tabs"></div><div id="shortcutSettings" class="shortcut-settings"></div><input id="appearanceFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></section><label class="switchrow">Блокировать известную рекламу и трекеры <input id="blockAds" type="checkbox"><span class="switch"></span></label><label class="switchrow">Тёмная тема <input id="darkMode" type="checkbox"><span class="switch"></span></label><label class="fieldlabel" for="engine">Поисковая система</label><select id="engine"><option>DuckDuckGo</option><option>Google</option><option>Bing</option><option>Yahoo</option></select><label class="fieldlabel" for="homePage">Домашняя страница</label><input id="homePage" value="teos://home"><label class="switchrow">Восстанавливать вкладки при запуске <input id="restore" type="checkbox"><span class="switch"></span></label><div class="privacyNote">История и закладки остаются на этом устройстве. Приватные вкладки не записываются в историю.</div><button id="clearData" class="danger">Очистить историю посещений</button><footer id="settingsFooter">TeOS Browser · Chromium</footer></section><section id="settingsAbout" class="settings-view about-page" hidden><div class="about-mark">TeOS<span>.</span></div><h3 id="aboutRelease">TeOS Browser Technical Preview 1 Beta 1</h3><p class="about-lead">Самостоятельный браузер экосистемы TeOS для работы в интернете.</p><dl class="about-facts"><div><dt>Релиз</dt><dd>Technical Preview 1 · Beta 1</dd></div><div><dt>Платформа</dt><dd id="aboutPlatform">—</dd></div><div><dt>Кодовое имя этой сборки</dt><dd id="aboutCodename">—</dd></div><div><dt>Движок</dt><dd>Chromium · Blink</dd></div></dl><div class="about-copy"><h4>Что это</h4><p>TeOS Browser объединяет браузерный движок Chromium с собственным интерфейсом, стартовой страницей и темами TeOS.</p><h4>Зачем</h4><p>Чтобы дать единое место для сайтов, закладок и приложений, сохраняя привычный доступ к современным веб-страницам.</p><h4>Как работает</h4><p>Страницы открываются в отдельных вкладках Chromium. Профили и настройки хранятся на устройстве; синхронизация включается только при подключённом сервере аккаунтов.</p><h4>Где работает</h4><p>Этот выпуск подготовлен для macOS, Windows и Linux. Кодовое имя зависит от платформы сборки.</p></div></section></dialog>
-  <dialog id="profileDialog"><div class="dialoghead"><div><h2>Профили</h2><p>Отдельные настройки, история и сеансы сайтов</p></div><button class="icon" id="closeProfiles">×</button></div><div id="profileList"></div><button id="openAccount" class="appearance-button">Войти в аккаунт TeOS Browser</button><label class="fieldlabel" for="profileName">Новый профиль</label><div class="profile-create"><input id="profileName" maxlength="32" placeholder="Например, Работа"><button id="createProfile" class="primary">Создать</button></div><button id="guestProfile" class="appearance-button">Продолжить как гость</button></dialog><dialog id="createTileDialog"><div class="dialoghead"><div><h2>Своя плитка</h2><p>Добавьте быстрый переход к любимому сервису</p></div><button class="icon" id="closeCreateTile">×</button></div><label class="fieldlabel" for="customTileLabel">Название</label><input id="customTileLabel" maxlength="24" placeholder="Например, Почта"><label class="fieldlabel" for="customTileUrl">Адрес сайта</label><input id="customTileUrl" placeholder="https://example.com"><label class="fieldlabel" for="customTileIcon">Символ</label><input id="customTileIcon" maxlength="4" value="✦"><label class="fieldlabel" for="customTileColor">Цвет</label><input id="customTileColor" type="color" value="#6750a4"><label class="fieldlabel" for="customTileTheme">Тема плитки</label><select id="customTileTheme"><option value="windows8">8 Classic</option><option value="windows8-reborn">8 Reborn</option><option value="classic">Classic · Windows</option><option value="ios7">iOS 7</option><option value="ios26">iOS 26 · Liquid Glass</option><option value="blend">Light Design</option><option value="material" disabled>Material Design 3 Beta 🔒</option></select><button id="saveCustomTile" class="primary">Создать плитку</button></dialog><dialog id="accountDialog"><div class="dialoghead"><div><h2>Аккаунт TeOS Browser</h2><p>Локальный вход сейчас; синхронизация появится с сервером</p></div><button class="icon" id="closeAccount">×</button></div><label class="fieldlabel" for="accountServer">Сервер аккаунтов (необязательно)</label><input id="accountServer" placeholder="Без адреса аккаунт будет локальным"><label class="fieldlabel" for="accountNickname">Ник</label><input id="accountNickname" maxlength="24" autocomplete="username" placeholder="Ваш ник"><label class="fieldlabel" for="accountEmail">Email для двухэтапной проверки</label><input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com"><label class="fieldlabel" for="accountPassword">Пароль</label><input id="accountPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="От 12 до 128 символов"><p class="password-note">Используйте длинный уникальный пароль. Он не сохраняется открытым текстом.</p><label class="switchrow">Код по email при каждом входе <input id="accountEmail2fa" type="checkbox"><span class="switch"></span></label><div class="account-actions"><button id="accountRegister" class="primary">Создать аккаунт</button><button id="accountLogin" class="appearance-button">Войти</button></div><section id="accountCodeSection" hidden><label class="fieldlabel" for="accountCode">Код из письма</label><input id="accountCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"><button id="accountVerify" class="primary">Подтвердить код</button></section><div id="accountStatus" class="privacyNote" role="status"></div><button id="accountSync" class="appearance-button" hidden>Синхронизировать сейчас</button><button id="accountLogout" class="danger" hidden>Выйти из аккаунта</button><p class="privacyNote">Локальный аккаунт хранится на этом устройстве. Для кода по email и синхронизации укажите сервер; локальные пароли сохраняются только в виде защищённых хешей.</p></dialog><dialog id="folderViewDialog" class="folder-dialog"><div class="dialoghead"><div><h2 id="folderViewTitle">Папка</h2><p>Приложения и закладки</p></div><button class="icon" id="closeFolderView">×</button></div><div id="folderContents" class="folder-contents"></div><div class="folder-actions"><button id="editFolderButton" class="appearance-button">Изменить содержимое</button><button id="deleteFolderButton" class="appearance-button delete-tile">Удалить папку</button></div></dialog><dialog id="folderEditDialog" class="folder-dialog"><div class="dialoghead"><div><h2 id="folderEditTitle">Новая папка</h2><p>Выберите приложения и закладки</p></div><button class="icon" id="closeFolderEdit">×</button></div><label class="fieldlabel" for="folderName">Название папки</label><input id="folderName" maxlength="32" placeholder="Например, Работа"><div id="folderChoices" class="folder-choices"></div><button id="saveFolder" class="primary">Сохранить папку</button></dialog><dialog id="themeUnlockDialog" class="theme-unlock-dialog"><div class="dialoghead"><div><h2>Тема защищена паролем</h2><p>Введите пароль, чтобы открыть Material Design 3 Beta.</p></div><button class="icon" id="closeThemeUnlock">×</button></div><label class="fieldlabel" for="themeUnlockPassword">Пароль темы</label><input id="themeUnlockPassword" type="password" autocomplete="off" maxlength="128" placeholder="Введите пароль"><div id="themeUnlockError" class="theme-unlock-error" role="status"></div><div class="account-actions"><button id="cancelThemeUnlock" class="appearance-button">Отмена</button><button id="submitThemeUnlock" class="primary">Открыть тему</button></div></dialog><div id="toast" role="status"></div><script src="renderer.js"></script>
-</body></html>
+
+  <div id="menuBackdrop" class="menu-backdrop hidden"></div>
+  <aside id="themeMenu" class="theme-menu hidden" aria-label="Меню браузера"></aside>
+
+  <dialog id="settingsDialog">
+    <div class="dialoghead">
+      <div><h2>Настройки</h2><p id="settingsBrand">Персонализируйте TeOS Browser</p></div>
+      <button class="icon" id="closeSettings">×</button>
+    </div>
+    <nav class="settings-tabs">
+      <button class="active" data-settings-page="general">Общие</button>
+      <button data-settings-page="about">О браузере</button>
+    </nav>
+    <section id="settingsGeneral" class="settings-view">
+      <label class="fieldlabel">Стиль интерфейса</label>
+      <div id="styles" class="stylechoices"></div>
+      <section class="wallpaper-section">
+        <div class="customize-heading"><h3>Обои стиля</h3><p>Настройте фон отдельно для каждой темы.</p></div>
+        <div id="wallpaperThemeTabs" class="shortcut-theme-tabs"></div>
+        <div class="wallpaper-tools">
+          <label class="color-control"><input id="themeBgColor" type="color" value="#00183f"><span>Цвет фона</span></label>
+          <button id="wallpaperImage" class="appearance-button">Выбрать изображение…</button>
+          <button id="resetWallpaper" class="appearance-button reset-appearance">Сбросить</button>
+        </div>
+      </section>
+      <section class="customize-section">
+        <div class="customize-heading"><div><h3>Плитки и приложения</h3><p>Выберите сервис, цвет, фон и размер плиток. Меняйте приложения, порядок и оформление.</p></div></div>
+        <div id="shortcutThemeTabs" class="shortcut-theme-tabs"></div>
+        <div id="shortcutSettings" class="shortcut-settings"></div>
+        <input id="appearanceFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </section>
+      <label class="switchrow">Блокировать известную рекламу и трекеры <input id="blockAds" type="checkbox"><span class="switch"></span></label>
+      <label class="switchrow">Тёмная тема <input id="darkMode" type="checkbox"><span class="switch"></span></label>
+      <label class="fieldlabel" for="engine">Поисковая система</label>
+      <select id="engine"><option>DuckDuckGo</option><option>Google</option><option>Bing</option><option>Yahoo</option></select>
+      <label class="fieldlabel" for="homePage">Домашняя страница</label>
+      <input id="homePage" value="teos://home">
+      <label class="switchrow">Восстанавливать вкладки при запуске <input id="restore" type="checkbox"><span class="switch"></span></label>
+      <div class="privacyNote">История и закладки остаются на этом устройстве. Приватные вкладки не записываются в историю.</div>
+      <button id="clearData" class="danger">Очистить историю посещений</button>
+      <footer id="settingsFooter">TeOS Browser 0.8.5 SP1 · Chromium</footer>
+    </section>
+    <section id="settingsAbout" class="settings-view about-page" hidden>
+      <div class="about-mark">TeOS<span>.</span></div>
+      <h3 id="aboutRelease">TeOS Browser 0.8.5 SP1</h3>
+      <p class="about-lead">Самостоятельный браузер экосистемы TeOS для повседневной работы в интернете.</p>
+      <dl class="about-facts">
+        <div><dt>Версия</dt><dd id="aboutVersion">0.8.5 SP1</dd></div>
+        <div><dt>Релиз</dt><dd>Service Pack 1</dd></div>
+        <div><dt>Платформа</dt><dd id="aboutPlatform">—</dd></div>
+        <div><dt>Кодовое имя этой сборки</dt><dd id="aboutCodename">—</dd></div>
+        <div><dt>Движок</dt><dd>Chromium · Blink</dd></div>
+      </dl>
+      <div class="about-copy">
+        <h4>Что это</h4>
+        <p>TeOS Browser объединяет браузерный движок Chromium с собственным интерфейсом, стартовой страницей и коллекцией из 12 тем оформления.</p>
+        <h4>Новое в 0.8.5 SP1</h4>
+        <p>Полноценная навигация с фавиконками, поиском по странице, масштабированием и контекстными меню; всплывающие окна и тематические боковые/выпадающие меню теперь работают поверх любых сайтов; добавлены темы Windows Aero, Windows Fluent, OS X Mavericks, OS X Yosemite и Mac OS 9.</p>
+        <h4>Как работает</h4>
+        <p>Страницы открываются в отдельных вкладках Chromium. Профили и настройки хранятся на устройстве; синхронизация включается только при подключённом сервере аккаунтов.</p>
+        <h4>Где работает</h4>
+        <p>Этот выпуск подготовлен для macOS, Windows и Linux. Кодовое имя зависит от платформы сборки.</p>
+      </div>
+    </section>
+  </dialog>
+
+  <dialog id="profileDialog">
+    <div class="dialoghead"><div><h2>Профили</h2><p>Отдельные настройки, история и сеансы сайтов</p></div><button class="icon" id="closeProfiles">×</button></div>
+    <div id="profileList"></div>
+    <button id="openAccount" class="appearance-button">Войти в аккаунт TeOS Browser</button>
+    <label class="fieldlabel" for="profileName">Новый профиль</label>
+    <div class="profile-create"><input id="profileName" maxlength="32" placeholder="Например, Работа"><button id="createProfile" class="primary">Создать</button></div>
+    <button id="guestProfile" class="appearance-button">Продолжить как гость</button>
+  </dialog>
+
+  <dialog id="createTileDialog">
+    <div class="dialoghead"><div><h2>Своя плитка</h2><p>Добавьте быстрый переход к любимому сервису</p></div><button class="icon" id="closeCreateTile">×</button></div>
+    <label class="fieldlabel" for="customTileLabel">Название</label>
+    <input id="customTileLabel" maxlength="24" placeholder="Например, Почта">
+    <label class="fieldlabel" for="customTileUrl">Адрес сайта</label>
+    <input id="customTileUrl" placeholder="https://example.com">
+    <label class="fieldlabel" for="customTileIcon">Символ</label>
+    <input id="customTileIcon" maxlength="4" value="✦">
+    <label class="fieldlabel" for="customTileColor">Цвет</label>
+    <input id="customTileColor" type="color" value="#6750a4">
+    <label class="fieldlabel" for="customTileTheme">Тема плитки</label>
+    <select id="customTileTheme">
+      <option value="windows8">8 Classic</option>
+      <option value="windows8-reborn">8 Reborn</option>
+      <option value="classic">Classic · Windows</option>
+      <option value="aero">Windows Aero</option>
+      <option value="fluent">Windows Fluent</option>
+      <option value="mavericks">OS X Mavericks</option>
+      <option value="yosemite">OS X Yosemite</option>
+      <option value="macos9">Mac OS 9</option>
+      <option value="ios7">iOS 7</option>
+      <option value="ios26">iOS 26 · Liquid Glass</option>
+      <option value="blend">Light Design</option>
+      <option value="material">Material Design 3</option>
+    </select>
+    <button id="saveCustomTile" class="primary">Создать плитку</button>
+  </dialog>
+
+  <dialog id="accountDialog">
+    <div class="dialoghead"><div><h2>Аккаунт TeOS Browser</h2><p>Локальный вход сейчас; синхронизация появится с сервером</p></div><button class="icon" id="closeAccount">×</button></div>
+    <label class="fieldlabel" for="accountServer">Сервер аккаунтов (необязательно)</label>
+    <input id="accountServer" placeholder="Без адреса аккаунт будет локальным">
+    <label class="fieldlabel" for="accountNickname">Ник</label>
+    <input id="accountNickname" maxlength="24" autocomplete="username" placeholder="Ваш ник">
+    <label class="fieldlabel" for="accountEmail">Email для двухэтапной проверки</label>
+    <input id="accountEmail" type="email" autocomplete="email" placeholder="name@example.com">
+    <label class="fieldlabel" for="accountPassword">Пароль</label>
+    <input id="accountPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="От 12 до 128 символов">
+    <p class="password-note">Используйте длинный уникальный пароль. Он не сохраняется открытым текстом.</p>
+    <label class="switchrow">Код по email при каждом входе <input id="accountEmail2fa" type="checkbox"><span class="switch"></span></label>
+    <div class="account-actions"><button id="accountRegister" class="primary">Создать аккаунт</button><button id="accountLogin" class="appearance-button">Войти</button></div>
+    <section id="accountCodeSection" hidden>
+      <label class="fieldlabel" for="accountCode">Код из письма</label>
+      <input id="accountCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр">
+      <button id="accountVerify" class="primary">Подтвердить код</button>
+    </section>
+    <div id="accountStatus" class="privacyNote" role="status"></div>
+    <button id="accountSync" class="appearance-button" hidden>Синхронизировать сейчас</button>
+    <button id="accountLogout" class="danger" hidden>Выйти из аккаунта</button>
+    <p class="privacyNote">Локальный аккаунт хранится на этом устройстве. Для кода по email и синхронизации укажите сервер; локальные пароли сохраняются только в виде защищённых хешей.</p>
+  </dialog>
+
+  <dialog id="folderViewDialog" class="folder-dialog">
+    <div class="dialoghead"><div><h2 id="folderViewTitle">Папка</h2><p>Приложения и закладки</p></div><button class="icon" id="closeFolderView">×</button></div>
+    <div id="folderContents" class="folder-contents"></div>
+    <div class="folder-actions"><button id="editFolderButton" class="appearance-button">Изменить содержимое</button><button id="deleteFolderButton" class="appearance-button delete-tile">Удалить папку</button></div>
+  </dialog>
+
+  <dialog id="folderEditDialog" class="folder-dialog">
+    <div class="dialoghead"><div><h2 id="folderEditTitle">Новая папка</h2><p>Выберите приложения и закладки</p></div><button class="icon" id="closeFolderEdit">×</button></div>
+    <label class="fieldlabel" for="folderName">Название папки</label>
+    <input id="folderName" maxlength="32" placeholder="Например, Работа">
+    <div id="folderChoices" class="folder-choices"></div>
+    <button id="saveFolder" class="primary">Сохранить папку</button>
+  </dialog>
+
+  <dialog id="themeUnlockDialog" class="theme-unlock-dialog">
+    <div class="dialoghead"><div><h2>Тема защищена паролем</h2><p>Введите пароль, чтобы открыть Material Design 3 Beta.</p></div><button class="icon" id="closeThemeUnlock">×</button></div>
+    <label class="fieldlabel" for="themeUnlockPassword">Пароль темы</label>
+    <input id="themeUnlockPassword" type="password" autocomplete="off" maxlength="128" placeholder="Введите пароль">
+    <div id="themeUnlockError" class="theme-unlock-error" role="status"></div>
+    <div class="account-actions"><button id="cancelThemeUnlock" class="appearance-button">Отмена</button><button id="submitThemeUnlock" class="primary">Открыть тему</button></div>
+  </dialog>
+
+  <dialog id="tabSearchDialog" class="compact-dialog">
+    <div class="dialoghead"><div><h2>Поиск вкладок</h2><p>Быстрый переход между открытыми страницами</p></div><button class="icon" id="closeTabSearch">×</button></div>
+    <input id="tabSearchInput" type="search" placeholder="Введите название или адрес вкладки…" autocomplete="off">
+    <div id="tabSearchResults" class="tab-search-results"></div>
+  </dialog>
+
+  <dialog id="tabGroupDialog" class="compact-dialog">
+    <div class="dialoghead"><div><h2>Группа вкладки</h2><p>Организуйте открытые вкладки по темам</p></div><button class="icon" id="closeTabGroup">×</button></div>
+    <label class="fieldlabel" for="tabGroupInput">Название группы</label>
+    <input id="tabGroupInput" maxlength="28" placeholder="Например, Работа, Учёба, Покупки">
+    <div class="group-presets">
+      <button type="button" class="appearance-button" data-group-preset="Работа">Работа</button>
+      <button type="button" class="appearance-button" data-group-preset="Учёба">Учёба</button>
+      <button type="button" class="appearance-button" data-group-preset="Медиа">Медиа</button>
+      <button type="button" class="appearance-button" data-group-preset="">Без группы</button>
+    </div>
+    <div class="account-actions"><button id="cancelTabGroup" class="appearance-button">Отмена</button><button id="saveTabGroup" class="primary">Сохранить</button></div>
+  </dialog>
+
+  <dialog id="customUrlDialog" class="compact-dialog">
+    <div class="dialoghead"><div><h2>Свой адрес сервиса</h2><p>Укажите ссылку, которую будет открывать плитка</p></div><button class="icon" id="closeCustomUrl">×</button></div>
+    <label class="fieldlabel" for="customUrlInput">Адрес сайта</label>
+    <input id="customUrlInput" placeholder="https://example.com">
+    <div class="account-actions"><button id="cancelCustomUrl" class="appearance-button">Отмена</button><button id="saveCustomUrl" class="primary">Сохранить</button></div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>

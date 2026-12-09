@@ -1,6 +1,6 @@
-# TeOS Browser
+# TeOS Browser 0.8.5 SP1
 
-TeOS Browser is an independent desktop browser built with Electron and bundled Chromium. It includes Windows 8 Classic, Windows 8 Reborn, Windows Classic, iOS 7, iOS 26 Liquid Glass, Light Design, and password-locked Material Design 3 Beta themes. iOS 7 and Liquid Glass support folders for app shortcuts and bookmarks.
+TeOS Browser is an independent desktop browser built with Electron and bundled Chromium. It includes 12 themes: Windows 8 Classic, Windows 8 Reborn, Windows Classic, Windows Aero, Windows Fluent, OS X Mavericks, OS X Yosemite, Mac OS 9, iOS 7, iOS 26 Liquid Glass, Light Design, and password-locked Material Design 3 Beta — each with its own start screen, customization options, and theme-matched browser menu.
 
 Websites see the product token `TeOSBrowser/<version>` alongside Chromium identifiers. Existing linOS Browser profile data is copied forward on first launch.
 

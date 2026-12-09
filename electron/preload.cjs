@@ -8,5 +8,8 @@ contextBridge.exposeInMainWorld('lin', {
   onPipResult: callback => ipcRenderer.on('browser:pip-result', (_event, ok) => callback(ok)),
   onAccountResult: callback => ipcRenderer.on('browser:account-result', (_event, result) => callback(result)),
   onAccountSyncData: callback => ipcRenderer.on('browser:account-sync-data', (_event, data) => callback(data)),
-  onMaterialUnlockResult: callback => ipcRenderer.on('browser:material-unlock-result', (_event, result) => callback(result))
+  onMaterialUnlockResult: callback => ipcRenderer.on('browser:material-unlock-result', (_event, result) => callback(result)),
+  onPageSnapshot: callback => ipcRenderer.on('browser:page-snapshot', (_event, dataUrl) => callback(dataUrl)),
+  onFindResult: callback => ipcRenderer.on('browser:find-result', (_event, result) => callback(result)),
+  onPromptGroup: callback => ipcRenderer.on('browser:prompt-group', (_event, payload) => callback(payload))
 });
