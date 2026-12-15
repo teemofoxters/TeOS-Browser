@@ -11,5 +11,8 @@ contextBridge.exposeInMainWorld('lin', {
   onMaterialUnlockResult: callback => ipcRenderer.on('browser:material-unlock-result', (_event, result) => callback(result)),
   onPageSnapshot: callback => ipcRenderer.on('browser:page-snapshot', (_event, dataUrl) => callback(dataUrl)),
   onFindResult: callback => ipcRenderer.on('browser:find-result', (_event, result) => callback(result)),
-  onPromptGroup: callback => ipcRenderer.on('browser:prompt-group', (_event, payload) => callback(payload))
+  onPromptGroup: callback => ipcRenderer.on('browser:prompt-group', (_event, payload) => callback(payload)),
+  onEasterEgg: callback => ipcRenderer.on('browser:easter-egg', (_event, name) => callback(name)),
+  onAdminUnlock: callback => ipcRenderer.on('browser:admin-unlock', (_event, result) => callback(result)),
+  onSystemStats: callback => ipcRenderer.on('browser:system-stats', (_event, stats) => callback(stats))
 });

@@ -8,8 +8,8 @@ const state = {
   history: [],
   downloads: [],
   account: { authenticated: false },
-  version: '0.8.5 SP1 Beta 2',
-  releaseLabel: 'TeOS Browser 0.8.5 SP1 Beta 2',
+  version: '0.9 Release',
+  releaseLabel: 'TeOS Browser 0.9 Release',
   buildCodename: '',
   platform: '',
   zoom: 100,
@@ -19,6 +19,8 @@ const state = {
     engine: 'DuckDuckGo',
     theme: 'blend',
     dark: false,
+    legacyMode: false,
+    classicBanner: 'Windows 2000 Pro',
     home: 'teos://home',
     restore: true,
     accountServer: '',
@@ -36,7 +38,7 @@ const state = {
   profiles: []
 };
 
-const ALL_THEMES = ['windows8', 'windows8-reborn', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9', 'ios7', 'ios26', 'blend', 'material'];
+const ALL_THEMES = ['windows8', 'windows8-reborn', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9', 'serenity', 'ios7', 'ios26', 'blend', 'material'];
 const THEME_TAB_LABELS = [
   ['windows8', '8 Classic'],
   ['windows8-reborn', '8 Reborn'],
@@ -46,6 +48,7 @@ const THEME_TAB_LABELS = [
   ['mavericks', 'OS X Mavericks'],
   ['yosemite', 'OS X Yosemite'],
   ['macos9', 'Mac OS 9'],
+  ['serenity', 'SerenityOS'],
   ['ios7', 'iOS 7'],
   ['ios26', 'iOS 26'],
   ['blend', 'Light Design'],
@@ -55,12 +58,13 @@ const THEME_TAB_LABELS = [
 const styleData = [
   { id: 'windows8', name: '8 Classic', note: 'Классический Metro · тёмный экран «Пуск» и Charms Bar' },
   { id: 'windows8-reborn', name: '8 Reborn', note: 'Новая плиточная тема · боковой центр действий' },
-  { id: 'classic', name: 'Classic · Windows', note: 'Ретро-окна · серые панели и меню «Пуск»' },
+  { id: 'classic', name: 'Classic · Windows', note: 'Ретро-окна · выезжающее меню и настройки' },
   { id: 'aero', name: 'Windows Aero', note: 'Стеклянные панели Vista/7 · мягкое сияние и стекло' },
   { id: 'fluent', name: 'Windows Fluent', note: 'Mica и Acrylic · чистый стиль Windows 11' },
   { id: 'mavericks', name: 'OS X Mavericks', note: 'Металлик и Aqua · классика OS X 10.9 и Dock' },
   { id: 'yosemite', name: 'OS X Yosemite', note: 'Матовая полупрозрачность · плоский OS X 10.10' },
   { id: 'macos9', name: 'Mac OS 9', note: 'Классический Platinum · полосатые заголовки' },
+  { id: 'serenity', name: 'SerenityOS', note: 'Ретро-Unix 90-х · терракотовые заголовки и чёткие фаски' },
   { id: 'ios7', name: 'iOS 7', note: 'Bokeh-обои · плоские градиенты, Dock и Пункт управления' },
   { id: 'ios26', name: 'iOS 26 · Liquid Glass', note: 'Жидкое стекло · прозрачные иконки, блики и Dock' },
   { id: 'blend', name: 'Light Design', note: 'Светлая редакционная сетка · нефритовый акцент' },
@@ -139,6 +143,14 @@ const macos9Tiles = [
   ['Блокнот', '▤', '#c8a848', 'https://keep.google.com'],
   ['Панель управления', '⚙', '#777788', 'browser-settings']
 ];
+const serenityTiles = [
+  ['Browser', '🌐', '#3b7ea1', 'https://duckduckgo.com'],
+  ['Help', '📕', '#b0482a', 'https://serenityos.org'],
+  ['Home', '📁', '#c78c3a', 'https://drive.google.com'],
+  ['Text Editor', '📝', '#d4b44a', 'https://keep.google.com'],
+  ['System Monitor', '📊', '#2b8a8a', 'https://github.com'],
+  ['Settings', '⚙', '#786c64', 'browser-settings']
+];
 const metroTiles = [
   ['Store', '▣', '#0078d7', 'store apps', 1], ['Xbox', '◉', '#7cb900', 'games', 1], ['Фото', '▧', '#c2184b', 'photos', 2], ['Календарь', '▦', '#009b3a', 'calendar', 2, 'date'],
   ['Музыка', '♫', '#5725a8', 'music', 2], ['Карты', '⌖', '#5537a8', 'maps', 1], ['Интернет', 'e', '#0878d1', 'internet browser', 1], ['Сообщения', '▰', '#6639bd', 'messages', 2], ['Люди', '●', '#e34b19', 'people', 2],
@@ -152,7 +164,7 @@ const iosTiles = [
   ['Компас', '◉', '#111820', 'compass'], ['Настройки', '⚙', '#8d949b', 'browser-settings', 'settings']
 ];
 
-const DIRECT_URL_THEMES = ['blend', 'material', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9'];
+const DIRECT_URL_THEMES = ['blend', 'material', 'classic', 'aero', 'fluent', 'mavericks', 'yosemite', 'macos9', 'serenity'];
 const DOCK_THEMES = ['ios7', 'ios26', 'mavericks', 'yosemite'];
 
 let shortcutTheme = 'windows8';
@@ -202,6 +214,102 @@ const serviceChoices = {
 };
 
 function send(type, value) { window.lin.command(type, value); }
+function isLegacy() { return !!state.prefs.legacyMode; }
+function brandName() { return isLegacy() ? 'linOS Browser' : (state.productName || 'TeOS Browser'); }
+function brandShort() { return isLegacy() ? 'linOS' : 'TeOS'; }
+function brandVersion() { return isLegacy() ? '1.0-Release' : (state.version || '0.9 Release'); }
+function brandSlogan() { return isLegacy() ? 'One System. Every Era' : tr('welcomeSubtitle'); }
+function visibleThemeTabs() {
+  return THEME_TAB_LABELS
+    .filter(([id]) => !isLegacy() || id !== 'windows8-reborn')
+    .map(([id, label]) => {
+      if (!isLegacy()) return [id, label];
+      if (id === 'windows8') return [id, 'Metro'];
+      if (id === 'blend') return [id, 'Mix Design'];
+      return [id, label];
+    });
+}
+const LEGACY_CARD_BEFORE = {
+  name: 'TeOS Legacy',
+  note: 'Невероятная тема · That\'s really an Evolution'
+};
+const LEGACY_CARD_AFTER = {
+  name: 'linOS Classic',
+  note: 'Почувствуйте, если бы TeOS никогда не вышла в свет'
+};
+
+const originalTextMap = new WeakMap();
+const originalAttrMap = new WeakMap();
+
+function applyGlobalTeosReplacement(active) {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest('[data-no-legacy-replace="true"]') || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
+    const val = node.nodeValue || '';
+    if (active) {
+      if (val.includes('TeOS')) {
+        if (!originalTextMap.has(node)) originalTextMap.set(node, val);
+        node.nodeValue = val.replaceAll('TeOS', 'linOS');
+      }
+    } else if (originalTextMap.has(node)) {
+      const orig = originalTextMap.get(node);
+      if (node.nodeValue === orig.replaceAll('TeOS', 'linOS')) node.nodeValue = orig;
+      originalTextMap.delete(node);
+    }
+  }
+  $$('[title],[placeholder]').forEach(el => {
+    if (el.closest('[data-no-legacy-replace="true"]')) return;
+    for (const attr of ['title', 'placeholder']) {
+      const val = el.getAttribute(attr);
+      if (!val) continue;
+      let saved = originalAttrMap.get(el);
+      if (active) {
+        if (val.includes('TeOS')) {
+          if (!saved) { saved = {}; originalAttrMap.set(el, saved); }
+          if (!(attr in saved)) saved[attr] = val;
+          el.setAttribute(attr, val.replaceAll('TeOS', 'linOS'));
+        }
+      } else if (saved && attr in saved) {
+        if (val === saved[attr].replaceAll('TeOS', 'linOS')) el.setAttribute(attr, saved[attr]);
+        delete saved[attr];
+      }
+    }
+  });
+}
+
+function applyLegacyBranding() {
+  const legacy = isLegacy();
+  document.body.classList.toggle('legacy-era', legacy);
+  document.title = brandName();
+  const mark = $('.linmark');
+  if (mark) mark.innerHTML = `${brandShort()}<span>.</span>`;
+  const aboutMark = $('#aboutMark');
+  if (aboutMark) aboutMark.innerHTML = `${brandShort()}<span>.</span>`;
+  if ($('#legacyBanner')) $('#legacyBanner').hidden = !legacy;
+  if ($('#accountDialogTitle')) $('#accountDialogTitle').textContent = legacy ? 'Аккаунт linOS Browser' : tr('accountTitle');
+  const rebornOpt = $('#customTileTheme option[value="windows8-reborn"]');
+  if (rebornOpt) rebornOpt.hidden = legacy;
+  const w8Opt = $('#customTileTheme option[value="windows8"]');
+  if (w8Opt) w8Opt.textContent = legacy ? 'Metro' : '8 Classic';
+  const blendOpt = $('#customTileTheme option[value="blend"]');
+  if (blendOpt) blendOpt.textContent = legacy ? 'Mix Design' : 'Light Design';
+  applyGlobalTeosReplacement(legacy);
+}
+function toggleLegacyMode(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !isLegacy();
+  const patch = { legacyMode: next };
+  if (next && state.prefs.theme === 'windows8-reborn') patch.theme = 'blend';
+  if (next && shortcutTheme === 'windows8-reborn') shortcutTheme = 'blend';
+  if (next && wallpaperTheme === 'windows8-reborn') wallpaperTheme = 'blend';
+  persistPrefs(patch);
+  renderStyles();
+  renderTileControls();
+  renderWallpaperControls();
+  renderAbout();
+  toast(next ? 'linOS 1.0 · One System. Every Era' : 'TeOS Browser · That\'s Evolution');
+}
 function tr(key, vars = {}) { return window.TEOS_I18N ? window.TEOS_I18N.t(state.prefs.lang || 'ru', key, vars) : key; }
 function currentLocale() { return tr('locale') || 'ru'; }
 function applyI18n() {
@@ -211,6 +319,10 @@ function applyI18n() {
   $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
   $$('[data-i18n-title]').forEach(el => { el.title = tr(el.dataset.i18nTitle); });
   if ($('#language')) $('#language').value = lang;
+  if ($('#deleteSystemBtn')) {
+    const key = state.platform === 'win32' ? 'deleteSystemWin' : state.platform === 'linux' ? 'deleteSystemLinux' : 'deleteSystemMac';
+    $('#deleteSystemBtn').textContent = tr(key);
+  }
 }
 function esc(value = '') { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function validColor(value, fallback) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback; }
@@ -220,7 +332,7 @@ function modKey() { return state.platform === 'darwin' ? '⌘' : 'Ctrl+'; }
 
 function toast(message) {
   const node = $('#toast');
-  node.textContent = message;
+  node.textContent = isLegacy() ? String(message || '').replaceAll('TeOS', 'linOS') : message;
   node.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => node.classList.remove('show'), 2200);
@@ -231,13 +343,21 @@ function hasActiveOverlay() {
   const anyDialog = $$('dialog').some(d => d.open);
   const menuOpen = !$('#themeMenu').classList.contains('hidden');
   const panelOpen = !$('#panel').classList.contains('hidden');
-  return anyDialog || menuOpen || panelOpen;
+  const crashOpen = !$('#crashOverlay').classList.contains('hidden');
+  const dlOpen = !$('#downloadsPopover').classList.contains('hidden');
+  return anyDialog || menuOpen || panelOpen || crashOpen || dlOpen;
 }
 
 function syncOverlayState() {
   const active = hasActiveOverlay();
+  const dlOnly = !$('#downloadsPopover').classList.contains('hidden')
+    && !$$('dialog').some(d => d.open)
+    && $('#themeMenu').classList.contains('hidden')
+    && $('#panel').classList.contains('hidden')
+    && $('#crashOverlay').classList.contains('hidden');
   const topInset = findBarOpen ? 44 : 0;
   document.body.classList.toggle('overlay-open', active);
+  document.body.classList.toggle('downloads-popover-only', dlOnly);
   if (!active) {
     $('#pageBackdrop').classList.add('hidden');
     $('#pageBackdrop').style.backgroundImage = '';
@@ -321,6 +441,7 @@ function baseTilesForTheme(theme) {
   if (theme === 'mavericks') return mavericksTiles;
   if (theme === 'yosemite') return yosemiteTiles;
   if (theme === 'macos9') return macos9Tiles;
+  if (theme === 'serenity') return serenityTiles;
   if (theme === 'ios7' || theme === 'ios26') return iosTiles;
   if (theme === 'material') return materialTiles;
   return blendTiles;
@@ -399,17 +520,18 @@ function renderHome() {
   const selectedTiles = tilesForTheme(mode).filter(entry => !supportsFolders(mode) || !assigned.has(`app:${entry.key}`));
 
   const heroMeta = {
-    windows8: { title: state.prefs.lang === 'ru' ? 'Пуск' : state.prefs.lang === 'uk' ? 'Пуск' : state.prefs.lang === 'zh' ? '开始' : state.prefs.lang === 'ja' ? 'スタート' : 'Start', sub: '', chip: true, mark: false },
-    'windows8-reborn': { title: '8 Reborn', sub: tr('welcomeSubtitle'), chip: true, mark: false },
-    classic: { title: 'Windows Classic', sub: tr('welcomeSubtitle'), chip: false, mark: true },
-    aero: { title: 'Windows Aero', sub: tr('welcomeSubtitle'), chip: true, mark: false },
-    fluent: { title: 'TeOS Fluent', sub: tr('welcomeSubtitle'), chip: true, mark: false },
-    mavericks: { title: 'OS X Mavericks', sub: tr('welcomeSubtitle'), chip: false, mark: true },
-    yosemite: { title: 'OS X Yosemite', sub: tr('welcomeSubtitle'), chip: false, mark: false },
-    macos9: { title: 'Mac OS 9', sub: tr('welcomeSubtitle'), chip: false, mark: true },
-    ios7: { title: state.productName || 'TeOS Browser', sub: tr('welcomeSubtitle'), chip: false, mark: false },
-    ios26: { title: 'TeOS · Liquid Glass', sub: tr('welcomeSubtitle'), chip: false, mark: false },
-    material: { title: 'Material 3 Expressive', sub: tr('welcomeSubtitle'), chip: true, mark: false }
+    windows8: { title: state.prefs.lang === 'ru' ? 'Пуск' : state.prefs.lang === 'uk' ? 'Пуск' : state.prefs.lang === 'zh' ? '开始' : state.prefs.lang === 'ja' ? 'スタート' : 'Start', sub: isLegacy() ? 'One System. Every Era' : '', chip: true, mark: false },
+    'windows8-reborn': { title: '8 Reborn', sub: brandSlogan(), chip: true, mark: false },
+    classic: { title: 'Windows Classic', sub: brandSlogan(), chip: false, mark: true },
+    aero: { title: 'Windows Aero', sub: brandSlogan(), chip: true, mark: false },
+    fluent: { title: `${brandShort()} Fluent`, sub: brandSlogan(), chip: true, mark: false },
+    mavericks: { title: 'OS X Mavericks', sub: brandSlogan(), chip: false, mark: true },
+    yosemite: { title: 'OS X Yosemite', sub: brandSlogan(), chip: false, mark: false },
+    macos9: { title: 'Mac OS 9', sub: brandSlogan(), chip: false, mark: true },
+    serenity: { title: 'SerenityOS', sub: 'anon@courage:~ · Classic Unix Desktop', chip: false, mark: true },
+    ios7: { title: brandName(), sub: brandSlogan(), chip: false, mark: false },
+    ios26: { title: `${brandShort()} · Liquid Glass`, sub: brandSlogan(), chip: false, mark: false },
+    material: { title: 'Material 3 Expressive', sub: brandSlogan(), chip: true, mark: false }
   }[mode];
 
   if (heroMeta) {
@@ -418,8 +540,8 @@ function renderHome() {
     $('.profile-chip').hidden = !heroMeta.chip;
     $('.linmark').hidden = !heroMeta.mark;
   } else {
-    $('#homeTitle').innerHTML = esc(tr('welcomeTitle', { product: state.productName || 'TeOS Browser' })).replaceAll('\n', '<br>');
-    $('#homeSubtitle').textContent = tr('welcomeSubtitle');
+    $('#homeTitle').innerHTML = esc(tr('welcomeTitle', { product: brandName() })).replaceAll('\n', '<br>');
+    $('#homeSubtitle').textContent = brandSlogan();
     $('.profile-chip').hidden = true;
     $('.linmark').hidden = false;
   }
@@ -483,7 +605,9 @@ function renderThemeMenu() {
   const timeStr = new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit' }).format(now);
   const dateStr = new Intl.DateTimeFormat(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   const profileName = state.account?.nickname || state.profile?.name || tr('myProfile');
-  const ver = state.version || '0.8.5 SP1 Beta 2';
+  const ver = brandVersion();
+  const bName = brandName();
+  const bShort = brandShort();
 
   const zoomControls = `
     <div class="menu-zoom-row">
@@ -509,8 +633,9 @@ function renderThemeMenu() {
     { action: 'pip', icon: '▣', label: tr('pip'), key: '' },
     { sep: true },
     { action: 'profiles', icon: '●', label: `${tr('profilePrefix')}: ${profileName}`, key: '' },
+    { action: 'admin-panel', icon: '🔐', label: tr('adminPanelBtn').replace(/^🔐\s*/, ''), key: '' },
     { action: 'settings', icon: '⚙', label: tr('settings'), key: `${k},` },
-    { action: 'about', icon: 'ℹ', label: tr('menuAbout', { version: ver }), key: '' }
+    { action: 'about', icon: 'ℹ', label: isLegacy() ? `О ${bName} ${ver}` : tr('menuAbout', { version: ver }), key: '' }
   ];
 
   const renderItem = item => item.sep
@@ -522,7 +647,7 @@ function renderThemeMenu() {
       <div class="charms-clock">
         <div class="charms-time">${esc(timeStr)}</div>
         <div class="charms-date">${esc(dateStr)}</div>
-        <div class="charms-ver">TeOS ${esc(ver)}</div>
+        <div class="charms-ver">${esc(bShort)} ${esc(ver)}</div>
       </div>
       <div class="charms-rail">
         <div class="menu-header"><span>${esc(tr('charmsTitle'))}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
@@ -530,9 +655,13 @@ function renderThemeMenu() {
         ${zoomControls}
       </div>`;
   } else if (theme === 'classic') {
+    const rawBanner = state.prefs.classicBanner || 'Windows 2000 Pro';
+    const bannerHtml = rawBanner === '__browser__'
+      ? `${esc(bName)} <b>${esc(ver)}</b>`
+      : esc(rawBanner);
     menu.innerHTML = `
       <div class="classic-start-layout">
-        <div class="classic-start-banner"><span>TeOS Browser <b>${esc(ver)}</b></span></div>
+        <div class="classic-start-banner"><span>${bannerHtml}</span></div>
         <div class="classic-start-body">
           <div class="menu-list">${mainItems.map(renderItem).join('')}</div>
           ${zoomControls}
@@ -554,7 +683,7 @@ function renderThemeMenu() {
       </div>`;
   } else if (theme === 'fluent') {
     menu.innerHTML = `
-      <div class="menu-header"><span>TeOS Browser</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
+      <div class="menu-header"><span>${esc(bName)}</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
       <div class="fluent-quick-grid">
         <button type="button" data-menu-action="new-tab"><span>＋</span><small>${esc(tr('newTab'))}</small></button>
         <button type="button" data-menu-action="new-private"><span>◉</span><small>${esc(tr('privateBadge'))}</small></button>
@@ -587,10 +716,10 @@ function renderThemeMenu() {
     const titleByTheme = {
       ios26: tr('ccTitle'),
       'windows8-reborn': tr('actionCenterTitle'),
-      mavericks: 'TeOS Browser',
-      yosemite: 'TeOS Browser',
-      macos9: 'TeOS',
-      blend: 'TeOS Browser'
+      mavericks: bName,
+      yosemite: bName,
+      macos9: bShort,
+      blend: bName
     };
     menu.innerHTML = `
       <div class="menu-header"><span>${esc(titleByTheme[theme] || tr('menuTitle'))}</span><span class="menu-ver">${esc(ver)}</span><button type="button" class="icon small" data-menu-action="close">×</button></div>
@@ -740,6 +869,54 @@ function closePanel(sync = true) {
   if (sync) syncOverlayState();
 }
 
+/* ===== Floating Downloads Popover (near toolbar icon) ===== */
+function renderDownloadsPopover() {
+  const pop = $('#downloadsPopover');
+  if (pop.classList.contains('hidden')) return;
+  pop.innerHTML = `
+    <div class="downloads-pop-head">
+      <span>${esc(tr('downloads'))}</span>
+      <button type="button" class="icon small" id="closeDownloadsPop">×</button>
+    </div>
+    <div class="downloads-pop-list">
+      ${state.downloads.map(item => {
+        const pct = item.total ? Math.min(100, Math.round((item.received / item.total) * 100)) : (item.state === 'Готово' ? 100 : 0);
+        return `<div class="dl-item">
+          <div class="dl-main">
+            <div class="dl-name" title="${esc(item.name)}">${esc(item.name)}</div>
+            <div class="dl-meta">${esc(item.state)}${item.total ? ` · ${pct}%` : ''}</div>
+            ${item.state === 'Загружается' ? `<div class="dl-bar"><div style="width:${pct}%"></div></div>` : ''}
+          </div>
+          <button type="button" class="textbutton" data-file="${esc(item.path)}">${esc(tr('showInFolder'))}</button>
+        </div>`;
+      }).join('') || `<p class="panel-empty">${esc(tr('panelDownloadsEmpty'))}</p>`}
+    </div>`;
+}
+
+function openDownloadsPopover() {
+  closeThemeMenu(false);
+  closePanel(false);
+  const pop = $('#downloadsPopover');
+  const btn = $('#downloadsButton');
+  if (btn) {
+    const rect = btn.getBoundingClientRect();
+    pop.style.right = `${Math.max(10, Math.round(window.innerWidth - rect.right - 8))}px`;
+  }
+  pop.classList.remove('hidden');
+  renderDownloadsPopover();
+  syncOverlayState();
+}
+
+function closeDownloadsPopover(sync = true) {
+  $('#downloadsPopover').classList.add('hidden');
+  if (sync) syncOverlayState();
+}
+
+function toggleDownloadsPopover() {
+  if ($('#downloadsPopover').classList.contains('hidden')) openDownloadsPopover();
+  else closeDownloadsPopover();
+}
+
 /* ===== Tab Search, Tab Group, Custom URL Dialogs (Zero prompt() calls) ===== */
 function renderTabSearchResults(query = '') {
   const q = query.trim().toLowerCase();
@@ -782,19 +959,21 @@ function openCustomUrlDialog(key, currentUrl = '') {
 function update() {
   applyTheme();
   applyI18n();
+  applyLegacyBranding();
   renderTabs();
-  const ver = state.version || '0.8.5 SP1 Beta 2';
-  $('#settingsBrand').textContent = tr('settingsBrand', { product: state.productName || 'TeOS Browser' });
-  $('#settingsFooter').textContent = `${state.productName || 'TeOS Browser'} ${ver} · Chromium`;
+  const ver = brandVersion();
+  $('#settingsBrand').textContent = isLegacy() ? 'linOS Browser · One System. Every Era' : tr('settingsBrand', { product: brandName() });
+  $('#settingsFooter').textContent = `${brandName()} ${ver} · Chromium`;
   const tab = state.tabs.find(item => item.id === state.selectedId);
   const addr = $('#address');
   if (document.activeElement !== addr) addr.value = state.address || '';
   $('#privateBadge').hidden = !tab?.isPrivate;
   $('#security').textContent = (state.address || '').startsWith('https:') ? '🔒' : '◇';
   const zoomNote = state.zoom && state.zoom !== 100 ? ` · ${state.zoom}%` : '';
+  const defaultIdle = isLegacy() ? 'One System. Every Era' : (state.profile?.name || tr('defaultStatus'));
   $('#status').textContent = tab?.loading
     ? tr('loading')
-    : (tab?.group ? `${tr('groupPrefix')}: ${tab.group}${zoomNote}` : `${state.profile?.guest ? tr('guestMode') : (state.profile?.name || tr('defaultStatus'))}${zoomNote}`);
+    : (tab?.group ? `${tr('groupPrefix')}: ${tab.group}${zoomNote}` : `${state.profile?.guest ? tr('guestMode') : defaultIdle}${zoomNote}`);
   $('#profileButton').title = state.profile?.guest ? tr('guestMode') : `${tr('profilePrefix')}: ${state.profile?.name || tr('myProfile')}`;
 
   const reloadBtn = $('#reload');
@@ -812,8 +991,14 @@ function update() {
   $('#forward').disabled = !state.canGoForward;
   renderHome();
   if (!$('#panel').classList.contains('hidden')) renderPanel();
+  if (!$('#downloadsPopover').classList.contains('hidden')) renderDownloadsPopover();
   if (!$('#themeMenu').classList.contains('hidden')) renderThemeMenu();
-  if ($('#settingsDialog').open) { renderTileControls(); renderWallpaperControls(); }
+  if ($('#settingsDialog').open) { renderTileControls(); renderWallpaperControls(); renderProfileList(); }
+  if ($('#classicBannerRow')) {
+    $('#classicBannerRow').hidden = state.prefs.theme !== 'classic';
+    $('#classicBannerSelect').value = state.prefs.classicBanner || 'Windows 2000 Pro';
+  }
+  applyGlobalTeosReplacement(isLegacy());
   syncOverlayState();
 }
 
@@ -847,25 +1032,90 @@ function removeBookmark(url) {
 
 /* ===== Settings, Themes & Customization ===== */
 function renderStyles() {
-  $('#styles').innerHTML = styleData.map(item => `<button class="stylechoice ${state.prefs.theme === item.id ? 'active' : ''} ${item.id === 'material' && !materialUnlocked ? 'locked' : ''}" data-style="${item.id}"><b>${item.name}</b>${item.note}</button>`).join('');
+  const legacy = isLegacy();
+  const list = styleData
+    .filter(item => !legacy || item.id !== 'windows8-reborn')
+    .map(item => {
+      if (!legacy) return item;
+      if (item.id === 'windows8') return { ...item, name: 'Metro', note: 'Классический Metro · эпоха linOS 1.0' };
+      if (item.id === 'blend') return { ...item, name: 'Mix Design', note: 'Гибрид Windows 8 Metro и iOS 7 · linOS 1.0' };
+      return item;
+    });
+  const cardMeta = legacy ? LEGACY_CARD_AFTER : LEGACY_CARD_BEFORE;
+  const legacyCard = `<button class="stylechoice stylechoice-legacy ${legacy ? 'active' : ''}" data-style="legacy"><b>${esc(cardMeta.name)}</b>${esc(cardMeta.note)}</button>`;
+  $('#styles').innerHTML = list.map(item => `<button class="stylechoice ${state.prefs.theme === item.id ? 'active' : ''}" data-style="${item.id}"><b>${esc(item.name)}</b>${esc(item.note)}</button>`).join('') + legacyCard;
+  applyGlobalTeosReplacement(legacy);
+}
+
+function renderThemeInspector() {
+  const legacyItemHtml = `
+    <div class="inspector-item inspector-legacy">
+      <div class="inspector-head">
+        <b>TeOS Legacy → linOS Classic</b>
+        <code>id: legacy</code>
+        <button type="button" class="appearance-button" data-inspector-apply="legacy">${isLegacy() ? 'Выключить' : 'Включить'}</button>
+      </div>
+      <div class="inspector-row"><span>До применения:</span> <b>${esc(LEGACY_CARD_BEFORE.name)}</b> — ${esc(LEGACY_CARD_BEFORE.note)}</div>
+      <div class="inspector-row"><span>После применения (оригинал без замен):</span> <b>${esc(LEGACY_CARD_AFTER.name)}</b> — ${esc(LEGACY_CARD_AFTER.note)}</div>
+      <div class="inspector-row"><span>В UI с автозаменой TeOS → linOS:</span> <b>${esc(LEGACY_CARD_AFTER.name)}</b> — ${esc(LEGACY_CARD_AFTER.note.replaceAll('TeOS', 'linOS'))}</div>
+    </div>`;
+  const itemsHtml = styleData.map(item => `
+    <div class="inspector-item">
+      <div class="inspector-head">
+        <b>${esc(item.name)}</b>
+        <code>id: ${esc(item.id)}</code>
+        <button type="button" class="appearance-button" data-inspector-apply="${esc(item.id)}">Применить</button>
+      </div>
+      <div class="inspector-row"><span>Оригинальное описание:</span> ${esc(item.note)}</div>
+    </div>`).join('');
+  $('#themeInspectorList').innerHTML = legacyItemHtml + itemsHtml;
+}
+
+function openThemeInspector() {
+  renderThemeInspector();
+  openDialog($('#themeInspectorDialog'));
 }
 
 function renderAbout() {
   const names = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
   const platform = names[state.platform] || state.platform || '—';
-  $('#aboutRelease').textContent = state.releaseLabel || 'TeOS Browser 0.8.5 SP1';
-  $('#aboutVersion').textContent = state.version || '0.8.5 SP1';
   $('#aboutPlatform').textContent = platform;
+  if (isLegacy()) {
+    $('#aboutRelease').textContent = 'linOS-Browser 1.0-Release';
+    $('#aboutLead').textContent = 'One System. Every Era — классический браузер эпохи linOS 1.0.';
+    $('#aboutVersion').textContent = '1.0-Release';
+    $('#aboutReleaseRow').textContent = 'linOS 1.0 · First Release';
+    $('#aboutCodename').textContent = 'linBrowser_1.0_legacy';
+    $('#aboutWhatBody').textContent = 'linOS Browser объединяет браузерный движок Chromium с собственным интерфейсом, стартовой страницей и темами Metro, Mix Design, Classic Windows и iOS 7.';
+    $('#aboutNewTitle').textContent = 'Список изменений linOS-Browser 1.0-Release';
+    $('#aboutNewBody').textContent = 'Первый релиз linOS Browser: темы Metro и Mix Design, стартовый экран с плитками, профили, локальные закладки, блокировщик рекламы и слоган «One System. Every Era».';
+    return;
+  }
+  $('#aboutRelease').textContent = state.releaseLabel || 'TeOS Browser 0.9 Release';
+  $('#aboutLead').textContent = tr('aboutLead');
+  $('#aboutVersion').textContent = state.version || '0.9 Release';
+  $('#aboutReleaseRow').textContent = 'Release';
   $('#aboutCodename').textContent = state.buildCodename || '—';
+  $('#aboutWhatBody').textContent = tr('aboutWhatBody');
+  $('#aboutNewTitle').textContent = tr('aboutNewTitle');
+  $('#aboutNewBody').textContent = tr('aboutNewBody');
 }
 
 function showSettingsPage(page) {
-  const about = page === 'about';
-  $('#settingsGeneral').hidden = about;
-  $('#settingsAbout').hidden = !about;
-  $('#settingsDialog [data-settings-page="general"]').classList.toggle('active', !about);
-  $('#settingsDialog [data-settings-page="about"]').classList.toggle('active', about);
-  if (about) renderAbout();
+  const isProfiles = page === 'profiles';
+  const isAbout = page === 'about';
+  const isCredits = page === 'credits';
+  const isGeneral = !isProfiles && !isAbout && !isCredits;
+  $('#settingsGeneral').hidden = !isGeneral;
+  $('#settingsProfiles').hidden = !isProfiles;
+  $('#settingsAbout').hidden = !isAbout;
+  $('#settingsCredits').hidden = !isCredits;
+  $('#settingsDialog [data-settings-page="general"]').classList.toggle('active', isGeneral);
+  $('#settingsDialog [data-settings-page="profiles"]').classList.toggle('active', isProfiles);
+  $('#settingsDialog [data-settings-page="about"]').classList.toggle('active', isAbout);
+  $('#settingsDialog [data-settings-page="credits"]').classList.toggle('active', isCredits);
+  if (isProfiles) renderProfileList();
+  if (isAbout) renderAbout();
 }
 
 function requestMaterialUnlock(action) {
@@ -901,9 +1151,8 @@ function submitMaterialUnlock() {
 }
 
 function renderWallpaperControls() {
-  $('#wallpaperThemeTabs').innerHTML = THEME_TAB_LABELS
-    .filter(([id]) => id !== 'material' || materialUnlocked)
-    .map(([id, label]) => `<button class="shortcut-theme-tab ${wallpaperTheme === id ? 'active' : ''}" data-wallpaper-theme="${id}">${label}</button>`)
+  $('#wallpaperThemeTabs').innerHTML = visibleThemeTabs()
+    .map(([id, label]) => `<button class="shortcut-theme-tab ${wallpaperTheme === id ? 'active' : ''}" data-wallpaper-theme="${id}">${esc(label)}</button>`)
     .join('');
   const settings = state.prefs.themeBackgrounds?.[wallpaperTheme] || {};
   const defaults = {
@@ -915,6 +1164,7 @@ function renderWallpaperControls() {
     mavericks: '#1c5a75',
     yosemite: '#4b5b8c',
     macos9: '#666699',
+    serenity: '#575757',
     ios7: '#c5eff2',
     ios26: '#cbd7ee',
     blend: '#f2f0e9',
@@ -954,9 +1204,8 @@ function shortcutDefault(theme, index, item) {
 }
 
 function renderTileControls() {
-  $('#shortcutThemeTabs').innerHTML = THEME_TAB_LABELS
-    .filter(([id]) => id !== 'material' || materialUnlocked)
-    .map(([id, label]) => `<button class="shortcut-theme-tab ${shortcutTheme === id ? 'active' : ''}" data-shortcut-theme="${id}">${label}</button>`)
+  $('#shortcutThemeTabs').innerHTML = visibleThemeTabs()
+    .map(([id, label]) => `<button class="shortcut-theme-tab ${shortcutTheme === id ? 'active' : ''}" data-shortcut-theme="${id}">${esc(label)}</button>`)
     .join('');
   $('#customTileTheme option[value="material"]').disabled = !materialUnlocked;
   const entries = tilesForTheme(shortcutTheme, true);
@@ -1025,9 +1274,12 @@ function saveCustomTile() {
   toast('Плитка создана');
 }
 
+function renderProfileList() {
+  $('#profileList').innerHTML = (state.profiles || []).map(item => `<button class="profile-option ${item.id === state.profile?.id ? 'active' : ''}" data-profile-id="${esc(item.id)}"><span class="profile-avatar">${esc(item.name.slice(0, 1).toUpperCase())}</span><span>${esc(item.name)}</span>${item.id === state.profile?.id ? `<span class="profile-current">${esc(tr('currentTag'))}</span>` : ''}</button>`).join('');
+}
+
 function showProfiles() {
-  $('#profileList').innerHTML = (state.profiles || []).map(item => `<button class="profile-option ${item.id === state.profile?.id ? 'active' : ''}" data-profile-id="${esc(item.id)}"><span class="profile-avatar">${esc(item.name.slice(0, 1).toUpperCase())}</span><span>${esc(item.name)}</span>${item.id === state.profile?.id ? '<span class="profile-current">Текущий</span>' : ''}</button>`).join('');
-  openDialog($('#profileDialog'));
+  openSettings('profiles');
 }
 
 function reorderTile(from, to, theme) {
@@ -1041,7 +1293,7 @@ function reorderTile(from, to, theme) {
 }
 
 function syncablePreferences() {
-  const keys = ['lang', 'engine', 'theme', 'dark', 'home', 'restore', 'tileTargets', 'tileAppearance', 'themeBackgrounds', 'tileOrder', 'tileSizes', 'folders', 'hiddenTiles', 'customTiles', 'blockAds'];
+  const keys = ['lang', 'engine', 'theme', 'dark', 'legacyMode', 'classicBanner', 'home', 'restore', 'tileTargets', 'tileAppearance', 'themeBackgrounds', 'tileOrder', 'tileSizes', 'folders', 'hiddenTiles', 'customTiles', 'blockAds'];
   return Object.fromEntries(keys.filter(key => key in state.prefs).map(key => [key, state.prefs[key]]));
 }
 
@@ -1062,7 +1314,7 @@ function openAccountDialog() {
 function updateAccountUI() {
   const signedIn = !!state.account?.authenticated;
   const local = !!state.account?.local;
-  $('#openAccount').textContent = signedIn ? `Аккаунт: ${state.account.nickname}` : 'Войти в аккаунт TeOS Browser';
+  $('#openAccount').textContent = signedIn ? `Аккаунт: ${state.account.nickname}` : (isLegacy() ? 'Войти в аккаунт linOS Browser' : tr('signInAccount'));
   $('#accountSync').hidden = !signedIn || local;
   $('#accountLogout').hidden = !signedIn;
   $('#accountRegister').disabled = signedIn;
@@ -1214,8 +1466,8 @@ $$('dialog').forEach(dialog => {
 
 /* ===== Toolbar & Navigation Events ===== */
 $('#newTab').onclick = () => send('new-tab');
-$('#back').onclick = () => send('back');
-$('#forward').onclick = () => send('forward');
+$('#back').onclick = () => { closePanel(false); closeThemeMenu(false); closeDownloadsPopover(false); send('back'); };
+$('#forward').onclick = () => { closePanel(false); closeThemeMenu(false); closeDownloadsPopover(false); send('forward'); };
 $('#reload').onclick = () => {
   const tab = state.tabs.find(item => item.id === state.selectedId);
   send(tab?.loading ? 'stop' : 'reload');
@@ -1240,7 +1492,7 @@ $('#bookmark').onclick = () => {
 
 $('#historyButton').onclick = () => openPanel('history');
 $('#bookmarksButton').onclick = () => openPanel('bookmarks');
-$('#downloadsButton').onclick = () => openPanel('downloads');
+$('#downloadsButton').onclick = toggleDownloadsPopover;
 $('#settingsButton').onclick = () => openSettings('general');
 $('#pipButton').onclick = () => send('picture-in-picture');
 $('#profileButton').onclick = showProfiles;
@@ -1266,9 +1518,10 @@ $('#themeMenu').addEventListener('click', event => {
     case 'find': openFindBar(); break;
     case 'bookmarks': openPanel('bookmarks'); break;
     case 'history': openPanel('history'); break;
-    case 'downloads': openPanel('downloads'); break;
+    case 'downloads': openDownloadsPopover(); break;
     case 'pip': send('picture-in-picture'); break;
     case 'profiles': showProfiles(); break;
+    case 'admin-panel': send('admin-panel'); break;
     case 'settings': openSettings('general'); break;
     case 'about': openSettings('about'); break;
   }
@@ -1315,25 +1568,24 @@ $('#tabs').addEventListener('contextmenu', event => {
 });
 
 /* ===== Dialog Buttons ===== */
-$('#closeProfiles').onclick = () => closeDialog($('#profileDialog'));
 $('#createProfile').onclick = () => {
   const name = $('#profileName').value.trim();
-  if (!name) { toast('Введите имя профиля'); return; }
+  if (!name) { toast(tr('toastEnterProfileName')); return; }
   $('#profileName').value = '';
-  closeDialog($('#profileDialog'));
+  closeDialog($('#settingsDialog'));
   send('create-profile', { name });
 };
-$('#guestProfile').onclick = () => { closeDialog($('#profileDialog')); send('guest-profile'); };
+$('#guestProfile').onclick = () => { closeDialog($('#settingsDialog')); send('guest-profile'); };
 $('#profileList').addEventListener('click', event => {
   const button = event.target.closest('[data-profile-id]');
-  if (button) { closeDialog($('#profileDialog')); send('switch-profile', { id: button.dataset.profileId }); }
+  if (button) { closeDialog($('#settingsDialog')); send('switch-profile', { id: button.dataset.profileId }); }
 });
 
 $('#closeCreateTile').onclick = () => closeDialog($('#createTileDialog'));
 $('#saveCustomTile').onclick = saveCustomTile;
 $('#customTileUrl').addEventListener('keydown', event => { if (event.key === 'Enter') saveCustomTile(); });
 
-$('#openAccount').onclick = () => { closeDialog($('#profileDialog')); openAccountDialog(); };
+$('#openAccount').onclick = () => { closeDialog($('#settingsDialog')); openAccountDialog(); };
 $('#closeAccount').onclick = () => closeDialog($('#accountDialog'));
 $('#accountRegister').onclick = () => beginAccountAction('account-register');
 $('#accountLogin').onclick = () => beginAccountAction('account-login');
@@ -1462,8 +1714,103 @@ $('#tiles').addEventListener('drop', event => {
 $('#styles').addEventListener('click', event => {
   const choice = event.target.closest('[data-style]');
   if (!choice) return;
+  if (choice.dataset.style === 'legacy') { toggleLegacyMode(); return; }
   selectTheme(choice.dataset.style);
 });
+$('#exitLegacyBtn').onclick = () => toggleLegacyMode(false);
+$('#themeInspectorBtn').onclick = openThemeInspector;
+$('#closeThemeInspector').onclick = () => closeDialog($('#themeInspectorDialog'));
+$('#themeInspectorList').addEventListener('click', event => {
+  const btn = event.target.closest('[data-inspector-apply]');
+  if (!btn) return;
+  const target = btn.dataset.inspectorApply;
+  if (target === 'legacy') {
+    toggleLegacyMode();
+    renderThemeInspector();
+    return;
+  }
+  if (isLegacy() && target === 'windows8-reborn') toggleLegacyMode(false);
+  selectTheme(target);
+  renderThemeInspector();
+});
+
+/* ===== Home Page Right-Click Menu & Standalone Personalization Window ===== */
+function closeHomeContextMenu() {
+  $('#homeContextMenu').classList.add('hidden');
+}
+
+function updatePersonalizePreview() {
+  const theme = state.prefs.theme;
+  const bg = state.prefs.themeBackgrounds?.[theme] || {};
+  const preview = $('#personalizePreview');
+  const color = validColor(bg.color, '');
+  const img = validImage(bg.image);
+  preview.style.backgroundColor = color || '';
+  preview.style.backgroundImage = img ? `url("${img}")` : '';
+  preview.style.backgroundSize = img ? 'cover' : '';
+  preview.style.backgroundPosition = img ? 'center' : '';
+  $('#personalizeColor').value = color || '#3b6ea5';
+  $('#personalizeDark').checked = !!state.prefs.dark;
+  $('#personalizeTheme').innerHTML = visibleThemeTabs().map(([id, label]) => `<option value="${id}" ${id === theme ? 'selected' : ''}>${esc(label)}</option>`).join('');
+}
+
+function openPersonalizeDialog() {
+  closeHomeContextMenu();
+  updatePersonalizePreview();
+  openDialog($('#personalizeDialog'));
+}
+
+$('#start').addEventListener('contextmenu', event => {
+  event.preventDefault();
+  const menu = $('#homeContextMenu');
+  menu.classList.remove('hidden');
+  const x = Math.min(event.clientX, window.innerWidth - 220);
+  const y = Math.min(event.clientY, window.innerHeight - 170);
+  menu.style.left = `${Math.max(8, x)}px`;
+  menu.style.top = `${Math.max(116, y)}px`;
+});
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('#homeContextMenu')) closeHomeContextMenu();
+});
+
+$('#homeContextMenu').addEventListener('click', event => {
+  const item = event.target.closest('[data-home-ctx]');
+  if (!item) return;
+  const act = item.dataset.homeCtx;
+  closeHomeContextMenu();
+  if (act === 'personalize') openPersonalizeDialog();
+  else if (act === 'create-tile') openCreateTile();
+  else if (act === 'refresh') { renderHome(); toast('Стартовая страница обновлена'); }
+  else if (act === 'settings') openSettings('general');
+});
+
+$('#closePersonalize').onclick = () => closeDialog($('#personalizeDialog'));
+$('#personalizeTheme').onchange = event => { selectTheme(event.target.value); updatePersonalizePreview(); };
+$('#personalizeDark').onchange = event => { persistPrefs({ dark: event.target.checked }); updatePersonalizePreview(); };
+$('#personalizeColor').oninput = event => {
+  const theme = state.prefs.theme;
+  const cur = state.prefs.themeBackgrounds?.[theme] || {};
+  saveThemeBackground(theme, { ...cur, color: event.target.value, image: '' });
+  updatePersonalizePreview();
+};
+$('#personalizeDialog').addEventListener('click', event => {
+  const sw = event.target.closest('[data-swatch]');
+  if (!sw) return;
+  const theme = state.prefs.theme;
+  const cur = state.prefs.themeBackgrounds?.[theme] || {};
+  saveThemeBackground(theme, { ...cur, color: sw.dataset.swatch, image: '' });
+  updatePersonalizePreview();
+});
+$('#personalizeImageBtn').onclick = () => {
+  pendingAppearanceUpload = { key: state.prefs.theme, kind: 'themeBackgroundImage' };
+  $('#appearanceFile').click();
+};
+$('#personalizeResetBtn').onclick = () => {
+  saveThemeBackground(state.prefs.theme, null);
+  updatePersonalizePreview();
+  toast('Обои сброшены');
+};
 $('#shortcutThemeTabs').addEventListener('click', event => {
   const tab = event.target.closest('[data-shortcut-theme]');
   if (tab) { shortcutTheme = tab.dataset.shortcutTheme; renderTileControls(); }
@@ -1570,6 +1917,7 @@ $('#appearanceFile').addEventListener('change', async event => {
     if (pending.kind === 'themeBackgroundImage') {
       const current = state.prefs.themeBackgrounds?.[pending.key] || {};
       saveThemeBackground(pending.key, { ...current, image: data });
+      if ($('#personalizeDialog')?.open) updatePersonalizePreview();
       toast('Обои обновлены');
     } else {
       saveTileAppearance(pending.key, { [pending.kind]: data });
@@ -1579,6 +1927,7 @@ $('#appearanceFile').addEventListener('change', async event => {
 });
 
 $('#language').onchange = event => persistPrefs({ lang: event.target.value });
+$('#classicBannerSelect').onchange = event => persistPrefs({ classicBanner: event.target.value });
 $('#darkMode').onchange = event => persistPrefs({ dark: event.target.checked });
 $('#engine').onchange = event => persistPrefs({ engine: event.target.value });
 $('#homePage').onchange = event => persistPrefs({ home: event.target.value.trim() || 'teos://home' });
@@ -1629,12 +1978,357 @@ document.addEventListener('pointermove', event => {
   tile.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
 }, { passive: true });
 
+/* ===== TeOS 0.9 Dev Preview 1 Fun Features & Easter Eggs ===== */
+function launchConfetti(count = 70) {
+  const canvas = $('#confettiCanvas');
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.classList.remove('hidden');
+  const ctx = canvas.getContext('2d');
+  const colors = ['#ff6b9d', '#7c5cff', '#00c2ff', '#ffd166', '#4cd964', '#ff9dff'];
+  const pieces = Array.from({ length: count }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 140,
+    w: 7 + Math.random() * 6,
+    h: 5 + Math.random() * 5,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 3 + Math.random() * 4.5,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.22,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.rot += p.vr;
+      if (p.y < canvas.height + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (alive && ++frame < 190) requestAnimationFrame(step);
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+  }
+  requestAnimationFrame(step);
+}
+
+$('#randomThemeBtn').onclick = () => {
+  const pool = ALL_THEMES.filter(t => t !== state.prefs.theme && (!isLegacy() || t !== 'windows8-reborn'));
+  const next = pool[Math.floor(Math.random() * pool.length)];
+  const info = styleData.find(s => s.id === next);
+  const shownName = isLegacy() && next === 'windows8' ? 'Metro' : isLegacy() && next === 'blend' ? 'Mix Design' : (info?.name || next);
+  selectTheme(next);
+  toast(tr('toastRandomTheme', { name: shownName }));
+};
+
+$('#settingsCredits').addEventListener('click', event => {
+  const link = event.target.closest('[data-open-url]');
+  if (link) {
+    closeDialog($('#settingsDialog'));
+    send('navigate', link.dataset.openUrl);
+  }
+});
+
+$('#violaCard').onclick = () => {
+  launchConfetti(45);
+  toast(tr('toastViolaExists'));
+};
+
+let aboutTapCount = 0;
+let aboutTapTimer = null;
+$('#aboutMark').onclick = () => {
+  aboutTapCount += 1;
+  clearTimeout(aboutTapTimer);
+  aboutTapTimer = setTimeout(() => { aboutTapCount = 0; }, 1600);
+  if (aboutTapCount >= 5) {
+    aboutTapCount = 0;
+    $('#insiderBadge').hidden = false;
+    launchConfetti(90);
+    toast(tr('toastInsider'));
+  }
+};
+
+let crashTimers = [];
+function clearCrashTimers() { crashTimers.forEach(t => clearTimeout(t)); crashTimers = []; }
+
+function dismissCrashOverlay() {
+  clearCrashTimers();
+  const overlay = $('#crashOverlay');
+  if (overlay.classList.contains('hidden')) return;
+  overlay.classList.add('hidden');
+  overlay.className = 'crash-overlay hidden';
+  overlay.innerHTML = '';
+  send('set-fullscreen', false);
+  syncOverlayState();
+  toast(tr('toastPrankRecovered'));
+}
+
+function showFakeCrashScreen(kind) {
+  const overlay = $('#crashOverlay');
+  const mode = kind || (state.platform === 'win32' ? 'bsod' : state.platform === 'linux' ? 'linux' : 'macos');
+  closeDialog($('#settingsDialog'));
+  closeThemeMenu(false);
+  closePanel(false);
+  send('set-fullscreen', true);
+  overlay.classList.remove('hidden');
+  syncOverlayState();
+
+  if (mode === 'bsod') {
+    overlay.className = 'crash-overlay crash-bsod';
+    overlay.innerHTML = `
+      <div class="bsod-wrap">
+        <div class="bsod-sad">:(</div>
+        <p class="bsod-text">Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.</p>
+        <p class="bsod-progress"><span id="bsodPct">0</span>% complete</p>
+        <div class="bsod-meta">
+          <div class="bsod-qr">■□■<br>□■□<br>■□■</div>
+          <div>
+            <p>For more information about this issue and possible fixes, visit https://teos.local/stopcode</p>
+            <p>Stop code: <b>TEOS_DELETED_SYSTEM32</b></p>
+            <p>What failed: ntoskrnl.teos.sys</p>
+          </div>
+        </div>
+        <div class="crash-exit-hint">${esc(tr('panicExitHint'))}</div>
+      </div>`;
+    let pct = 0;
+    const tick = () => {
+      pct = Math.min(100, pct + Math.floor(7 + Math.random() * 14));
+      const el = $('#bsodPct');
+      if (el) el.textContent = String(pct);
+      if (pct < 100 && !overlay.classList.contains('hidden')) crashTimers.push(setTimeout(tick, 320));
+    };
+    crashTimers.push(setTimeout(tick, 300));
+  } else if (mode === 'linux') {
+    overlay.className = 'crash-overlay crash-linux';
+    overlay.innerHTML = `
+      <pre class="linux-panic-log">[    0.420137] teos-vfs: rm -rf /boot / executed by TeOS Browser 0.9 Dev Preview 1
+[    0.612804] EXT4-fs error (device nvme0n1p2): ext4_lookup: deleted inode referenced: 2
+[    0.785412] VFS: Unable to mount root fs on unknown-block(259,2)
+[    0.900000] Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000teos
+[    0.900004] CPU: 0 PID: 1 Comm: systemd Not tainted 6.12.0-teos #1
+[    0.900009] Call Trace:
+[    0.900012]  &lt;TASK&gt;
+[    0.900015]  dump_stack_lvl+0x48/0x70
+[    0.900019]  panic+0x334/0x390
+[    0.900022]  teos_prank_handler+0x42/0x42
+[    0.900026]  &lt;/TASK&gt;
+[    0.900031] ---[ end Kernel panic - not syncing: Attempted to kill init! ]--- <span class="linux-cursor">█</span></pre>
+      <div class="crash-exit-hint">${esc(tr('panicExitHint'))}</div>`;
+  } else {
+    overlay.className = 'crash-overlay crash-macos';
+    overlay.innerHTML = `
+      <pre class="macos-panic-trace">panic(cpu 0 caller 0xffffff8000teos): "User deleted /System inside TeOS Browser 0.9 Dev Preview 1"
+Debugger message: panic
+OS version: TeOS Darwin 27.3.0
+Kernel version: Darwin Kernel Version 27.3.0: TEOS_DEV_PREVIEW_1; root:xnu-teos/RELEASE_ARM64
+Process name corresponding to current thread: TeOS Browser
+System uptime in nanoseconds: 900000000000</pre>
+      <div class="macos-panic-center">
+        <div class="macos-power-icon">⏻</div>
+        <p>You need to restart your computer. Hold down the Power button for several seconds or press the Restart button.</p>
+        <p>Необходимо перезагрузить компьютер. Нажмите и удерживайте кнопку питания в течение нескольких секунд или нажмите кнопку перезагрузки.</p>
+        <p>コンピュータを再起動する必要があります。パワーボタンを数秒間押し続けるか、リセットボタンを押してください。</p>
+        <p>您需要重新启动电脑。请按住电源按钮几秒钟，或按重新启动按钮。</p>
+        <p>Veuillez redémarrer votre ordinateur. Maintenez la touche de démarrage enfoncée pendant plusieurs secondes.</p>
+      </div>
+      <div class="crash-exit-hint">${esc(tr('panicExitHint'))}</div>`;
+  }
+}
+
+function triggerDeleteSystemPrank(forcedKind = '') {
+  clearCrashTimers();
+  closeDialog($('#settingsDialog'));
+  closeThemeMenu(false);
+  closePanel(false);
+  const overlay = $('#crashOverlay');
+  const isWin = forcedKind === 'bsod' || (!forcedKind && state.platform === 'win32');
+  const isLin = forcedKind === 'linux' || (!forcedKind && state.platform === 'linux');
+  const steps = isWin
+    ? ['C:\\Windows\\System32\\hal.dll', 'C:\\Windows\\System32\\ntoskrnl.exe', 'C:\\Windows\\System32\\winload.efi']
+    : isLin
+      ? ['/boot/vmlinuz-teos', '/etc/fstab', '/sbin/init']
+      : ['/System/Library/CoreServices/Finder.app', '/System/Library/Kernels/kernel', '/System/Library/Extensions/APFS.kext'];
+  overlay.className = 'crash-overlay crash-deleting';
+  overlay.classList.remove('hidden');
+  syncOverlayState();
+  overlay.innerHTML = `
+    <div class="deleting-box">
+      <div class="deleting-title">⚠ ${esc(isWin ? 'Deleting C:\\Windows\\System32…' : isLin ? 'Deleting /boot & /…' : 'Deleting /System…')}</div>
+      <div class="deleting-path" id="deletingPath">${esc(steps[0])}</div>
+      <div class="deleting-bar"><div class="deleting-fill" id="deletingFill"></div></div>
+    </div>`;
+  requestAnimationFrame(() => { const fill = $('#deletingFill'); if (fill) fill.style.width = '100%'; });
+  crashTimers.push(setTimeout(() => { const p = $('#deletingPath'); if (p) p.textContent = steps[1]; }, 650));
+  crashTimers.push(setTimeout(() => { const p = $('#deletingPath'); if (p) p.textContent = steps[2]; }, 1350));
+  crashTimers.push(setTimeout(() => showFakeCrashScreen(forcedKind), 2050));
+}
+
+$('#crashOverlay').onclick = () => {
+  if (!$('#crashOverlay').classList.contains('crash-deleting')) dismissCrashOverlay();
+};
+
+$('#adminPanelBtn').onclick = () => send('admin-panel');
+$('#deleteSystemBtn').onclick = () => triggerDeleteSystemPrank();
+$('#downloadRamBtn').onclick = () => {
+  toast(tr('toastRamStart'));
+  setTimeout(() => { launchConfetti(60); toast(tr('toastRamDone')); }, 1600);
+};
+$('#crtToggleBtn').onclick = () => {
+  const on = document.body.classList.toggle('crt-mode');
+  toast(tr(on ? 'toastCrtOn' : 'toastCrtOff'));
+};
+$('#gravityToggleBtn').onclick = () => {
+  const on = document.body.classList.toggle('zero-g');
+  toast(tr(on ? 'toastGravityOn' : 'toastGravityOff'));
+};
+
+/* ===== Downloads Popover Events ===== */
+$('#downloadsPopover').addEventListener('click', event => {
+  if (event.target.closest('#closeDownloadsPop')) { closeDownloadsPopover(); return; }
+  const file = event.target.closest('[data-file]');
+  if (file) { send('open-file', { path: file.dataset.file }); closeDownloadsPopover(); }
+});
+document.addEventListener('click', event => {
+  const pop = $('#downloadsPopover');
+  if (pop.classList.contains('hidden')) return;
+  if (!event.target.closest('#downloadsPopover') && !event.target.closest('#downloadsButton')) {
+    closeDownloadsPopover();
+  }
+});
+
+/* ===== Real Admin Panel (Password: TeOSBrowserPreview) ===== */
+let realAdminUnlocked = false;
+let adminStatsTimer = null;
+
+function stopAdminStatsPoll() {
+  if (adminStatsTimer) { clearInterval(adminStatsTimer); adminStatsTimer = null; }
+}
+
+function startAdminStatsPoll() {
+  stopAdminStatsPoll();
+  send('get-system-stats');
+  adminStatsTimer = setInterval(() => {
+    if ($('#realAdminDialog').open && realAdminUnlocked) send('get-system-stats');
+    else stopAdminStatsPoll();
+  }, 2000);
+}
+
+function openRealAdminPanel() {
+  closeDialog($('#settingsDialog'));
+  $('#adminPasswordError').textContent = '';
+  $('#adminPasswordInput').value = '';
+  $('#adminLockView').hidden = realAdminUnlocked;
+  $('#adminUnlockedView').hidden = !realAdminUnlocked;
+  $('#spoofPlatformSelect').value = state.spoofPlatform || '';
+  openDialog($('#realAdminDialog'));
+  if (realAdminUnlocked) startAdminStatsPoll();
+  else $('#adminPasswordInput').focus();
+}
+
+$('#realAdminBtn').onclick = openRealAdminPanel;
+$('#closeRealAdmin').onclick = () => { stopAdminStatsPoll(); closeDialog($('#realAdminDialog')); };
+$('#cancelRealAdmin').onclick = () => { stopAdminStatsPoll(); closeDialog($('#realAdminDialog')); };
+$('#realAdminDialog').addEventListener('close', stopAdminStatsPoll);
+$('#submitRealAdmin').onclick = () => {
+  const pw = $('#adminPasswordInput').value;
+  if (!pw) { $('#adminPasswordError').textContent = 'Введите пароль.'; return; }
+  send('verify-admin-password', { password: pw });
+};
+$('#adminPasswordInput').addEventListener('keydown', event => { if (event.key === 'Enter') $('#submitRealAdmin').click(); });
+$('#refreshStatsBtn').onclick = () => send('get-system-stats');
+$('#spoofPlatformSelect').onchange = event => {
+  send('set-spoof-platform', event.target.value);
+  toast(event.target.value ? `Спуфинг ОС: ${event.target.value}` : 'Спуфинг ОС отключён');
+};
+
+if (window.lin.onAdminUnlock) {
+  window.lin.onAdminUnlock(res => {
+    if (!res?.ok) {
+      $('#adminPasswordError').textContent = 'Неверный пароль.';
+      $('#adminPasswordInput').value = '';
+      $('#adminPasswordInput').focus();
+      return;
+    }
+    realAdminUnlocked = true;
+    $('#adminPasswordError').textContent = '';
+    $('#adminPasswordInput').value = '';
+    $('#adminLockView').hidden = true;
+    $('#adminUnlockedView').hidden = false;
+    $('#spoofPlatformSelect').value = state.spoofPlatform || '';
+    startAdminStatsPoll();
+  });
+}
+
+if (window.lin.onSystemStats) {
+  window.lin.onSystemStats(stats => {
+    if (!stats) return;
+    $('#adminRamValue').textContent = `${stats.browserRamMB} МБ`;
+    $('#adminProcsValue').textContent = String(stats.processCount);
+    $('#adminCpuValue').textContent = `${stats.browserCpuPct}%`;
+    const osNames = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' };
+    $('#adminPcSpecs').innerHTML = `
+      <div><dt>Процессор</dt><dd>${esc(stats.cpuModel)} (${stats.cpuCores} ядер)</dd></div>
+      <div><dt>ОЗУ системы</dt><dd>${esc(stats.freeMemGB)} ГБ свободно / ${esc(stats.totalMemGB)} ГБ всего</dd></div>
+      <div><dt>Реальная ОС</dt><dd>${esc(osNames[stats.realPlatform] || stats.realPlatform)} · ${esc(stats.arch)} (${esc(stats.osRelease)})</dd></div>
+      <div><dt>Спуф ОС</dt><dd>${esc(stats.spoofPlatform ? (osNames[stats.spoofPlatform] || stats.spoofPlatform) : 'Выкл')}</dd></div>
+      <div><dt>Имя ПК</dt><dd>${esc(stats.hostname)}</dd></div>
+      <div><dt>Движок</dt><dd>Chromium ${esc(stats.chromeVersion)} · Electron ${esc(stats.electronVersion)}</dd></div>`;
+  });
+}
+
+if (window.lin.onEasterEgg) {
+  window.lin.onEasterEgg(name => {
+    if (name === 'credits') { openSettings('credits'); return; }
+    if (name === 'about') { openSettings('about'); return; }
+    if (name === 'admin') { openRealAdminPanel(); return; }
+    if (name === 'legacy') { toggleLegacyMode(); return; }
+    if (name === 'party') { launchConfetti(110); toast(tr('toastParty')); return; }
+    if (name === 'barrel') {
+      document.body.classList.remove('barrel-roll');
+      void document.body.offsetWidth;
+      document.body.classList.add('barrel-roll');
+      toast(tr('toastBarrel'));
+      setTimeout(() => document.body.classList.remove('barrel-roll'), 1100);
+      return;
+    }
+    if (name === 'matrix') {
+      const enabled = document.body.classList.toggle('matrix-mode');
+      toast(tr(enabled ? 'toastMatrixOn' : 'toastMatrixOff'));
+      return;
+    }
+    if (name === 'crt') { $('#crtToggleBtn').click(); return; }
+    if (name === 'gravity') { $('#gravityToggleBtn').click(); return; }
+    if (name === 'hack') {
+      const on = !document.body.classList.contains('matrix-mode');
+      document.body.classList.toggle('matrix-mode', on);
+      document.body.classList.toggle('crt-mode', on);
+      toast(tr(on ? 'toastMatrixOn' : 'toastMatrixOff'));
+      return;
+    }
+    if (name === 'delete-system') { triggerDeleteSystemPrank(); return; }
+    if (name === 'panic') { showFakeCrashScreen('macos'); return; }
+    if (name === 'bsod') { showFakeCrashScreen('bsod'); return; }
+    if (name === 'linux-panic') { showFakeCrashScreen('linux'); }
+  });
+}
+
 /* ===== Standard Desktop Browser Keyboard Shortcuts ===== */
 document.addEventListener('keydown', event => {
   const mod = event.metaKey || event.ctrlKey;
   const key = event.key.toLowerCase();
 
   if (event.key === 'Escape') {
+    if (!$('#crashOverlay').classList.contains('hidden')) { dismissCrashOverlay(); return; }
+    if (!$('#downloadsPopover').classList.contains('hidden')) { closeDownloadsPopover(); return; }
     if (!$('#themeMenu').classList.contains('hidden')) { closeThemeMenu(); return; }
     if (!$('#panel').classList.contains('hidden')) { closePanel(); return; }
     if (findBarOpen) { closeFindBar(); return; }
@@ -1652,7 +2346,7 @@ document.addEventListener('keydown', event => {
   if (key === 'r') { event.preventDefault(); send('reload'); return; }
   if (key === 'f') { event.preventDefault(); openFindBar(); return; }
   if (key === 'h') { event.preventDefault(); openPanel('history'); return; }
-  if (key === 'j') { event.preventDefault(); openPanel('downloads'); return; }
+  if (key === 'j') { event.preventDefault(); toggleDownloadsPopover(); return; }
   if (key === 'b') { event.preventDefault(); openPanel('bookmarks'); return; }
   if (key === 'd') { event.preventDefault(); $('#bookmark').click(); return; }
   if (key === ',') { event.preventDefault(); openSettings('general'); return; }

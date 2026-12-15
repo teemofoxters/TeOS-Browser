@@ -1,21 +1,20 @@
-# TeOS Browser 0.8.5 SP1 Beta 2
+# TeOS Browser 0.9 Release (`linOSComeback`)
 
 ## Highlights
 
-- **5 Languages (live UI switching):**
-  - Русский (`ru`)
-  - English (`en`)
-  - Українська (`uk`)
-  - 中文 (简体) (`zh`)
-  - 日本語 (`ja`)
-  Includes full localization of the browser UI, settings, dialogs, menus, panels, date formatting, and native context menus.
-- **Material Design 3 Expressive (unlocked & upgraded):**
-  - Expressive color palette, shape-morphing hover physics, connected segmented pills, floating pill toolbar, Expressive Side Sheet, and Navigation Drawer with Expressive CTA.
-  - Per-tile **icon size** (`Small`, `Medium`, `Large`) and **icon shape** (`Auto`, `Circle`, `Squircle`, `Pill`, `Leaf`, `M3 Cookie`, `Arch`) customization.
-- **Upgraded iOS 7 & iOS 26 Liquid Glass:**
-  - Authentic iOS 7 bokeh wallpaper, flat-gradient SpringBoard icons, frosted Dock, and Control Center side menu.
-  - Authentic iOS 26 Liquid Glass translucent clear icons with reactive specular rim highlights, aquatic wave wallpaper, and floating Liquid Glass Dock.
-- **Universal popups & slide-out settings** across all 12 themes.
+- **Codename (all platforms):** `linOSComeback`
+- **13 themes + TeOS Legacy (linOS 1.0) Easter egg mode:**
+  - Added **SerenityOS** theme (90s Unix parchment gray, terracotta titlebars, zero blur).
+  - Added **TeOS Legacy** (`teos://legacy` / `lin://legacy`) with global reversible `TeOS → linOS` branding, `linOS-Browser 1.0-Release` About rollback, **Mix Design** (Windows 8 Metro × iOS 7 hybrid), and **🎛 Настройки тем** raw-text inspector.
+  - Added **Win Classic** menu banner customization (`Windows 2000 Pro`, `Windows 95/98/ME/2000/XP/Server 2003/Vista Classic/7 Classic`, or browser name).
+  - Consistent right-edge slide-out **Settings** & **Browser Menu** across all themes (zero jumping!).
+- **Personalization & UX:**
+  - Right-click context menu on the Home page + standalone **Personalization** window (color, swatches, wallpaper photo, reset).
+  - Fixed Back / Forward navigation (including clean return to Home & SPA main-frame handling).
+  - Profiles moved into a clean tab inside Settings; Downloads turned into a compact non-intrusive floating popover.
+  - Exact per-theme blur tuning across all themes.
+- **Fun & Admin features:**
+  - **Credits (Благодарности)** tab, **Real Admin Panel** (OS spoofer, live browser RAM/CPU monitor & PC specs), prank Admin Panel, OS-aware fake Kernel Panic / BSOD, Retro CRT, Zero-Gravity, and 5 languages (`ru`, `en`, `uk`, `zh`, `ja`).
 
 ## Downloads
 

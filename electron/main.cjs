@@ -1,19 +1,20 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Menu, clipboard, safeStorage } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, shell, Menu, clipboard, safeStorage, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const packageInfo = require('../package.json');
 
 const PRODUCT_NAME = process.platform === 'linux' ? 'TeOS Browser Beta' : 'TeOS Browser';
-const DISPLAY_VERSION = packageInfo.displayVersion || '0.8.5 SP1 Beta 2';
+const DISPLAY_VERSION = packageInfo.displayVersion || '0.9 Release';
 app.setName(PRODUCT_NAME);
 if (process.platform === 'win32') app.setAppUserModelId('com.teos.browser');
 app.userAgentFallback = `${app.userAgentFallback} TeOSBrowser/${packageInfo.version}`;
 
 const scryptAsync = promisify(scrypt);
 const RELEASE_LABEL = `TeOS Browser ${DISPLAY_VERSION}`;
-const BUILD_CODENAME = ({ darwin: 'linBrowser_0x3', win32: 'TeOSBrowser_0x91', linux: 'linuxBrowserBeta_931x345' })[process.platform] || 'TeOSBrowser_0x91';
+const BUILD_CODENAME = 'linOSComeback';
 const MATERIAL_PASSWORD_SALT = Buffer.from('12801a8988fca318c7dea57856fcdc5e', 'hex');
 const MATERIAL_PASSWORD_HASH = Buffer.from('ccab70e11dd15150458349ca2f6edf7fe18a41bffa01716118a5058e78de6ba7', 'hex');
 const PASSWORD_SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -29,13 +30,13 @@ let overlayActive = false;
 let overlaySeq = 0;
 let topInset = 0;
 let isHtmlFullscreen = false;
-const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, home: 'teos://home', restore: true, accountServer: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, legacyMode: false, classicBanner: 'Windows 2000 Pro', home: 'teos://home', restore: true, accountServer: '', spoofPlatform: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
 const MAIN_I18N = {
-  ru: { newTab: 'Новая вкладка', privateTab: 'Приватная вкладка', pin: 'Закрепить вкладку', unpin: 'Открепить вкладку', group: 'Назначить группу…', duplicate: 'Дублировать вкладку', reloadTab: 'Обновить вкладку', mute: 'Выключить звук', unmute: 'Включить звук', closeOthers: 'Закрыть другие вкладки', closeTab: 'Закрыть вкладку', openLink: 'Открыть ссылку в новой вкладке', copyLink: 'Скопировать адрес ссылки', pip: 'Картинка в картинке', copy: 'Копировать', cut: 'Вырезать', paste: 'Вставить', searchIn: 'Найти «{q}» в {e}', back: 'Назад', forward: 'Вперёд', reload: 'Обновить', inspect: 'Просмотреть код элемента' },
-  en: { newTab: 'New Tab', privateTab: 'Private Tab', pin: 'Pin tab', unpin: 'Unpin tab', group: 'Set group…', duplicate: 'Duplicate tab', reloadTab: 'Reload tab', mute: 'Mute tab', unmute: 'Unmute tab', closeOthers: 'Close other tabs', closeTab: 'Close tab', openLink: 'Open link in new tab', copyLink: 'Copy link address', pip: 'Picture-in-Picture', copy: 'Copy', cut: 'Cut', paste: 'Paste', searchIn: 'Search "{q}" with {e}', back: 'Back', forward: 'Forward', reload: 'Reload', inspect: 'Inspect Element' },
-  uk: { newTab: 'Нова вкладка', privateTab: 'Приватна вкладка', pin: 'Закріпити вкладку', unpin: 'Відкріпити вкладку', group: 'Призначити групу…', duplicate: 'Дублювати вкладку', reloadTab: 'Оновити вкладку', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', closeOthers: 'Закрити інші вкладки', closeTab: 'Закрити вкладку', openLink: 'Відкрити посилання в новій вкладці', copyLink: 'Скопіювати адресу посилання', pip: 'Картинка в картинці', copy: 'Копіювати', cut: 'Вирізати', paste: 'Вставити', searchIn: 'Знайти «{q}» у {e}', back: 'Назад', forward: 'Вперед', reload: 'Оновити', inspect: 'Переглянути код елемента' },
-  zh: { newTab: '新标签页', privateTab: '隐私标签页', pin: '固定标签页', unpin: '取消固定标签页', group: '设置分组…', duplicate: '复制标签页', reloadTab: '刷新标签页', mute: '静音标签页', unmute: '取消静音', closeOthers: '关闭其他标签页', closeTab: '关闭标签页', openLink: '在新标签页中打开链接', copyLink: '复制链接地址', pip: '画中画', copy: '复制', cut: '剪切', paste: '粘贴', searchIn: '使用 {e} 搜索“{q}”', back: '后退', forward: '前进', reload: '刷新', inspect: '检查元素' },
-  ja: { newTab: '新しいタブ', privateTab: 'プライベートタブ', pin: 'タブを固定', unpin: 'タブの固定を解除', group: 'グループを設定…', duplicate: 'タブを複製', reloadTab: 'タブを再読み込み', mute: 'タブをミュート', unmute: 'ミュート解除', closeOthers: '他のタブを閉じる', closeTab: 'タブを閉じる', openLink: '新しいタブでリンクを開く', copyLink: 'リンクアドレスをコピー', pip: 'ピクチャ・イン・ピクチャ', copy: 'コピー', cut: '切り取り', paste: '貼り付け', searchIn: '{e} で「{q}」を検索', back: '戻る', forward: '進む', reload: '再読み込み', inspect: '要素を検証' }
+  ru: { newTab: 'Новая вкладка', privateTab: 'Приватная вкладка', pin: 'Закрепить вкладку', unpin: 'Открепить вкладку', group: 'Назначить группу…', duplicate: 'Дублировать вкладку', reloadTab: 'Обновить вкладку', mute: 'Выключить звук', unmute: 'Включить звук', closeOthers: 'Закрыть другие вкладки', closeTab: 'Закрыть вкладку', openLink: 'Открыть ссылку в новой вкладке', copyLink: 'Скопировать адрес ссылки', pip: 'Картинка в картинке', copy: 'Копировать', cut: 'Вырезать', paste: 'Вставить', searchIn: 'Найти «{q}» в {e}', back: 'Назад', forward: 'Вперёд', reload: 'Обновить', inspect: 'Просмотреть код элемента', adminTitle: 'Админ панель TeOS', adminMsg: 'Упс, вы не админ', adminDetail: 'Доступ к секретной панели администратора TeOS запрещён. (Даже если вы правда админ 😉)' },
+  en: { newTab: 'New Tab', privateTab: 'Private Tab', pin: 'Pin tab', unpin: 'Unpin tab', group: 'Set group…', duplicate: 'Duplicate tab', reloadTab: 'Reload tab', mute: 'Mute tab', unmute: 'Unmute tab', closeOthers: 'Close other tabs', closeTab: 'Close tab', openLink: 'Open link in new tab', copyLink: 'Copy link address', pip: 'Picture-in-Picture', copy: 'Copy', cut: 'Cut', paste: 'Paste', searchIn: 'Search "{q}" with {e}', back: 'Back', forward: 'Forward', reload: 'Reload', inspect: 'Inspect Element', adminTitle: 'TeOS Admin Panel', adminMsg: 'Oops, you are not an admin', adminDetail: 'Access to the secret TeOS Admin Panel is denied. (Even if you really are an admin 😉)' },
+  uk: { newTab: 'Нова вкладка', privateTab: 'Приватна вкладка', pin: 'Закріпити вкладку', unpin: 'Відкріпити вкладку', group: 'Призначити групу…', duplicate: 'Дублювати вкладку', reloadTab: 'Оновити вкладку', mute: 'Вимкнути звук', unmute: 'Увімкнути звук', closeOthers: 'Закрити інші вкладки', closeTab: 'Закрити вкладку', openLink: 'Відкрити посилання в новій вкладці', copyLink: 'Скопіювати адресу посилання', pip: 'Картинка в картинці', copy: 'Копіювати', cut: 'Вирізати', paste: 'Вставити', searchIn: 'Знайти «{q}» у {e}', back: 'Назад', forward: 'Вперед', reload: 'Оновити', inspect: 'Переглянути код елемента', adminTitle: 'Адмін панель TeOS', adminMsg: 'Упс, ви не адмін', adminDetail: 'Доступ до секретної панелі адміністратора TeOS заборонено. (Навіть якщо ви справді адмін 😉)' },
+  zh: { newTab: '新标签页', privateTab: '隐私标签页', pin: '固定标签页', unpin: '取消固定标签页', group: '设置分组…', duplicate: '复制标签页', reloadTab: '刷新标签页', mute: '静音标签页', unmute: '取消静音', closeOthers: '关闭其他标签页', closeTab: '关闭标签页', openLink: '在新标签页中打开链接', copyLink: '复制链接地址', pip: '画中画', copy: '复制', cut: '剪切', paste: '粘贴', searchIn: '使用 {e} 搜索“{q}”', back: '后退', forward: '前进', reload: '刷新', inspect: '检查元素', adminTitle: 'TeOS 管理员面板', adminMsg: '哎呀，您不是管理员', adminDetail: '无权访问 TeOS 秘密管理员面板。（就算您真的是管理员也不行 😉）' },
+  ja: { newTab: '新しいタブ', privateTab: 'プライベートタブ', pin: 'タブを固定', unpin: 'タブの固定を解除', group: 'グループを設定…', duplicate: 'タブを複製', reloadTab: 'タブを再読み込み', mute: 'タブをミュート', unmute: 'ミュート解除', closeOthers: '他のタブを閉じる', closeTab: 'タブを閉じる', openLink: '新しいタブでリンクを開く', copyLink: 'リンクアドレスをコピー', pip: 'ピクチャ・イン・ピクチャ', copy: 'コピー', cut: '切り取り', paste: '貼り付け', searchIn: '{e} で「{q}」を検索', back: '戻る', forward: '進む', reload: '再読み込み', inspect: '要素を検証', adminTitle: 'TeOS 管理者パネル', adminMsg: 'おっと、管理者ではありません', adminDetail: '秘密の TeOS 管理者パネルへのアクセスは拒否されました。（本当に管理者でもダメです 😉）' }
 };
 const mt = key => (MAIN_I18N[prefs.lang] || MAIN_I18N.ru)[key] || MAIN_I18N.ru[key] || key;
 let prefs = defaultPrefs();
@@ -66,7 +67,9 @@ function state() {
     version: DISPLAY_VERSION,
     releaseLabel: RELEASE_LABEL,
     buildCodename: BUILD_CODENAME,
-    platform: process.platform,
+    platform: prefs.spoofPlatform || process.platform,
+    realPlatform: process.platform,
+    spoofPlatform: prefs.spoofPlatform || '',
     tabs: tabs.map(({ id, title, url, favicon, pinned, group, isPrivate, loading, muted }) => ({ id, title, url, favicon, pinned, group, isPrivate, loading, muted })),
     selectedId,
     address: current?.url || '',
@@ -301,13 +304,19 @@ function attachEvents(tab) {
   wc.on('did-stop-loading', () => { tab.loading = false; sendState(); });
   wc.on('did-navigate', (_e, url) => {
     tab.url = url === 'about:blank' ? '' : url;
-    tab.title = url === 'about:blank' ? 'Новая вкладка' : wc.getTitle() || (() => { try { return new URL(url).hostname; } catch { return url; } })();
+    tab.title = url === 'about:blank' ? mt('newTab') : wc.getTitle() || (() => { try { return new URL(url).hostname; } catch { return url; } })();
     if (url === 'about:blank') tab.favicon = '';
     updateBounds();
     if (!tab.isPrivate && /^https?:/.test(url)) { history.unshift({ title: tab.title, url, date: Date.now() }); history = history.slice(0, 1000); }
     sendState();
   });
-  wc.on('did-navigate-in-page', (_e, url) => { tab.url = url; sendState(); });
+  wc.on('did-navigate-in-page', (_e, url, isMainFrame) => {
+    if (!isMainFrame) return;
+    tab.url = url === 'about:blank' ? '' : url;
+    updateBounds();
+    sendState();
+  });
+  wc.on('did-finish-load', () => { sendState(); });
   wc.on('found-in-page', (_e, result) => {
     if (tab.id === selectedId && win && !win.isDestroyed()) {
       win.webContents.send('browser:find-result', { activeMatchOrdinal: result.activeMatchOrdinal || 0, matches: result.matches || 0 });
@@ -374,6 +383,7 @@ function createTab(url = '', isPrivate = false) {
   const tab = { id: id(), title: isPrivate ? mt('privateTab') : mt('newTab'), url: '', favicon: '', view, pinned: false, group: '', isPrivate, loading: false, muted: false, zoom: 100 };
   tabs.push(tab); win.contentView.addChildView(view); selectTab(tab.id); attachEvents(tab); updateBounds();
   if (url) navigate(url);
+  else view.webContents.loadURL('about:blank').catch(() => {});
   return tab;
 }
 function installSession(ses) {
@@ -465,7 +475,14 @@ function resolve(input) {
 }
 function navigate(input) {
   const tab = selected(); if (!tab) return;
-  if (['teos://home', 'lin://home'].includes(String(input || '').trim())) {
+  const raw = String(input || '').trim();
+  const lower = raw.toLowerCase();
+  if (['teos://credits', 'teos://about', 'teos://admin', 'teos://legacy', 'lin://legacy', 'teos://party', 'teos://barrel', 'teos://matrix', 'teos://crt', 'teos://gravity', 'teos://hack', 'teos://panic', 'teos://bsod', 'teos://linux-panic', 'teos://delete-system'].includes(lower)) {
+    const egg = lower.startsWith('lin://') ? lower.slice(6) : lower.slice(7);
+    if (win && !win.isDestroyed()) win.webContents.send('browser:easter-egg', egg);
+    return;
+  }
+  if (['teos://home', 'lin://home'].includes(lower)) {
     tab.view.webContents.stop();
     tab.url = ''; tab.title = 'Новая вкладка'; tab.favicon = ''; tab.loading = false;
     tab.view.webContents.loadURL('about:blank').catch(() => {});
@@ -538,8 +555,19 @@ ipcMain.on('browser:command', (event, payload) => {
     case 'guest-profile': switchProfile({ id: `guest-${id()}`, name: 'Гость', guest: true }); break;
     case 'select-tab': selectTab(payload.id); break;
     case 'close-tab': closeTab(payload.id); break;
-    case 'back': tab?.view.webContents.navigationHistory.goBack(); break;
-    case 'forward': tab?.view.webContents.navigationHistory.goForward(); break;
+    case 'back': {
+      const nh = tab?.view.webContents.navigationHistory;
+      if (nh?.canGoBack()) { nh.goBack(); }
+      else if (tab?.url) { navigate('teos://home'); }
+      sendState();
+      break;
+    }
+    case 'forward': {
+      const nh = tab?.view.webContents.navigationHistory;
+      if (nh?.canGoForward()) { nh.goForward(); }
+      sendState();
+      break;
+    }
     case 'reload': tab?.view.webContents.reload(); break;
     case 'stop': tab?.view.webContents.stop(); break;
     case 'home': navigate(prefs.home || 'teos://home'); break;
@@ -568,6 +596,75 @@ ipcMain.on('browser:command', (event, payload) => {
     case 'open-file': if (payload.path) shell.showItemInFolder(payload.path); break;
     case 'toggle-pin': { const target = tabs.find(t => t.id === payload.id) || tab; if (target) { target.pinned = !target.pinned; sendState(); } break; }
     case 'set-group': { const target = tabs.find(t => t.id === payload.id) || tab; if (target) { target.group = String(payload.value || '').trim().slice(0, 28); sendState(); } break; }
+    case 'admin-panel': {
+      if (win && !win.isDestroyed()) {
+        dialog.showMessageBox(win, {
+          type: 'warning',
+          title: mt('adminTitle'),
+          message: mt('adminMsg'),
+          detail: mt('adminDetail'),
+          buttons: ['OK']
+        }).catch(() => {});
+      }
+      break;
+    }
+    case 'set-fullscreen': {
+      if (win && !win.isDestroyed()) {
+        win.setFullScreen(!!payload.value);
+        updateBounds();
+      }
+      break;
+    }
+    case 'verify-admin-password': {
+      const entered = Buffer.from(String(payload.password || ''), 'utf8');
+      const expected = Buffer.from('TeOSBrowserPreview', 'utf8');
+      const ok = entered.length === expected.length && timingSafeEqual(entered, expected);
+      if (win && !win.isDestroyed()) win.webContents.send('browser:admin-unlock', { ok });
+      break;
+    }
+    case 'set-spoof-platform': {
+      const next = ['darwin', 'win32', 'linux'].includes(payload.value) ? payload.value : '';
+      prefs.spoofPlatform = next;
+      const chromeVer = process.versions.chrome || '136.0.0.0';
+      const uaMap = {
+        darwin: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVer} Safari/537.36 TeOSBrowser/${packageInfo.version}`,
+        win32: `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVer} Safari/537.36 TeOSBrowser/${packageInfo.version}`,
+        linux: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVer} Safari/537.36 TeOSBrowser/${packageInfo.version}`
+      };
+      const targetUa = next ? uaMap[next] : app.userAgentFallback;
+      for (const t of tabs) {
+        try { t.view.webContents.setUserAgent(targetUa); } catch {}
+      }
+      sendState();
+      break;
+    }
+    case 'get-system-stats': {
+      if (win && !win.isDestroyed()) {
+        const metrics = app.getAppMetrics();
+        const totalWorkingSetKB = metrics.reduce((sum, m) => sum + (m.memory?.workingSetSize || 0), 0);
+        const totalCpuPct = metrics.reduce((sum, m) => sum + (m.cpu?.percentCPUUsage || 0), 0);
+        const cpus = os.cpus() || [];
+        win.webContents.send('browser:system-stats', {
+          browserRamMB: Math.round(totalWorkingSetKB / 1024),
+          processCount: metrics.length,
+          browserCpuPct: Math.round(totalCpuPct * 10) / 10,
+          tabCount: tabs.length,
+          cpuModel: cpus[0]?.model?.trim() || 'Unknown CPU',
+          cpuCores: cpus.length,
+          totalMemGB: (os.totalmem() / (1024 ** 3)).toFixed(1),
+          freeMemGB: (os.freemem() / (1024 ** 3)).toFixed(1),
+          realPlatform: process.platform,
+          arch: os.arch(),
+          osRelease: os.release(),
+          hostname: os.hostname(),
+          electronVersion: process.versions.electron,
+          chromeVersion: process.versions.chrome,
+          nodeVersion: process.versions.node,
+          spoofPlatform: prefs.spoofPlatform || ''
+        });
+      }
+      break;
+    }
   }
 });
 ipcMain.on('browser:bookmark-result', (event, bookmark) => { if (event.sender === win?.webContents && bookmark && /^https?:/.test(bookmark.url)) win.webContents.send('browser:bookmark-save', bookmark); });

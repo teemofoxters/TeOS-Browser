@@ -2588,3 +2588,1005 @@ body.ios7.dark .ios7-cc-circle {
     7% 79%, 8% 65%, 0% 53%, 7% 41%, 4% 27%, 16% 20%, 21% 7%, 35% 8%
   ) !important;
 }
+
+
+/* ==========================================================================
+   TeOS Browser 0.9 Dev Preview 1 — Credits & Easter Eggs
+   ========================================================================== */
+.style-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.style-header-row .fieldlabel { margin: 0; }
+
+.credits-page h3 { margin: 6px 0; font-size: 20px; }
+.credits-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+.credit-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.credit-primary {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.credit-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.credit-primary .credit-avatar {
+  background: var(--accent);
+  color: #fff;
+}
+.credit-body { min-width: 0; flex: 1; }
+.credit-name { font-size: 14px; font-weight: 600; }
+.credit-sub { font-size: 11px; color: var(--accent); font-weight: 500; margin-top: 1px; }
+.credit-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.credit-link {
+  margin-top: 7px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+.credit-link:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.credit-fun { cursor: pointer; border-style: dashed; }
+.credit-fun:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.credits-secret-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.about-mark { cursor: pointer; user-select: none; display: inline-block; }
+.insider-badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffb800, #ff6b9d);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+  box-shadow: 0 4px 12px rgba(255, 107, 157, 0.35);
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 300;
+}
+
+@keyframes teos-barrel-roll {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+body.barrel-roll {
+  animation: teos-barrel-roll 1s cubic-bezier(.45, 0, .55, 1);
+}
+body.matrix-mode {
+  --accent: #00e676 !important;
+  filter: hue-rotate(85deg) saturate(1.25);
+}
+
+
+/* ==========================================================================
+   Dev Lab, Retro CRT, Zero-Gravity & Fullscreen Fake Kernel Panic / BSOD
+   ========================================================================== */
+.dev-lab-section {
+  margin: 20px 0 8px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.dev-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dev-lab-grid button {
+  padding: 9px 10px;
+  font-size: 11.5px;
+  text-align: center;
+}
+.dev-lab-danger {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+/* Retro CRT Monitor Mode */
+body.crt-mode::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 250;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.38) 100%);
+}
+
+/* Zero-Gravity Floating Tiles */
+@keyframes teos-float-a {
+  0%, 100% { transform: translate(0, 0) rotate(-1.5deg); }
+  50% { transform: translate(4px, -9px) rotate(2deg); }
+}
+@keyframes teos-float-b {
+  0%, 100% { transform: translate(0, 0) rotate(1.5deg); }
+  50% { transform: translate(-5px, -11px) rotate(-2.5deg); }
+}
+body.zero-g .tiles .tile:nth-child(odd) { animation: teos-float-a 3.2s ease-in-out infinite; }
+body.zero-g .tiles .tile:nth-child(even) { animation: teos-float-b 3.7s ease-in-out infinite; }
+
+/* Fullscreen Fake Crash / Deleting Overlay */
+.crash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Fake System Deletion Progress */
+.crash-deleting {
+  background: rgba(12, 16, 24, 0.88);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: wait;
+}
+.deleting-box {
+  width: min(440px, 90vw);
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: #1b2230;
+  border: 1px solid #ff4d4f88;
+  box-shadow: 0 24px 64px #000a;
+}
+.deleting-title { font-size: 16px; font-weight: 600; color: #ff6b6b; margin-bottom: 10px; }
+.deleting-path { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1; margin-bottom: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deleting-bar { height: 8px; border-radius: 99px; background: #2c3547; overflow: hidden; }
+.deleting-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ff4d4f, #ff7a45); transition: width 1.95s linear; }
+
+/* Authentic macOS Kernel Panic */
+.crash-macos {
+  background: #1b1b1d;
+  color: #f2f2f7;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  padding: 36px;
+}
+.macos-panic-trace {
+  position: fixed;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  margin: 0;
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.52);
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+.macos-panic-center {
+  max-width: 600px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.macos-power-icon {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 10px;
+}
+.macos-panic-center p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 400;
+}
+
+/* Authentic Windows BSOD */
+.crash-bsod {
+  background: #0078d7;
+  color: #ffffff;
+  font-family: "Segoe UI", -apple-system, sans-serif;
+  align-items: flex-start;
+  padding: 8vh 11vw;
+}
+.bsod-wrap { max-width: 780px; }
+.bsod-sad { font-size: 124px; font-weight: 300; line-height: 1; margin-bottom: 24px; }
+.bsod-text { font-size: 24px; font-weight: 300; line-height: 1.4; margin: 0 0 22px; }
+.bsod-progress { font-size: 22px; font-weight: 300; margin: 0 0 32px; }
+.bsod-meta { display: flex; align-items: center; gap: 22px; font-size: 13.5px; line-height: 1.6; }
+.bsod-meta p { margin: 2px 0; }
+.bsod-qr {
+  width: 82px;
+  height: 82px;
+  background: #fff;
+  color: #0078d7;
+  display: grid;
+  place-items: center;
+  font: 18px/1 monospace;
+  font-weight: 700;
+  flex: none;
+}
+
+/* Authentic Linux Kernel Panic */
+.crash-linux {
+  background: #000000;
+  color: #e2e8f0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 28px 32px;
+}
+.linux-panic-log {
+  margin: 0;
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+@keyframes teos-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.linux-cursor { animation: teos-blink 1s infinite; }
+
+.crash-exit-hint {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11.5px;
+  letter-spacing: .01em;
+}
+
+
+/* ==========================================================================
+   Floating Downloads Popover & Real Admin Panel
+   ========================================================================== */
+.downloads-popover {
+  position: fixed;
+  top: 98px;
+  right: 16px;
+  width: min(330px, calc(100vw - 24px));
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  z-index: 60;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+.downloads-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.downloads-pop-list {
+  overflow: auto;
+  padding: 6px 10px;
+}
+.dl-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.dl-item:last-child { border-bottom: 0; }
+.dl-main { min-width: 0; flex: 1; }
+.dl-name { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.dl-bar { height: 4px; border-radius: 99px; background: var(--line); margin-top: 5px; overflow: hidden; }
+.dl-bar > div { height: 100%; background: var(--accent); transition: width .2s; }
+
+/* Keep webpage crisp & un-dimmed when ONLY the compact Downloads popover is open */
+body.downloads-popover-only .page-backdrop::after {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+/* Real Admin Panel Metrics */
+.admin-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.admin-section-head .fieldlabel { margin: 8px 0; }
+.admin-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.admin-metric-card {
+  padding: 11px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.admin-metric-val { font-size: 16px; font-weight: 700; color: var(--accent); }
+.admin-metric-lbl { font-size: 10px; color: var(--muted); }
+.profiles-page .about-lead { margin-top: 4px; }
+.profiles-page #openAccount { width: 100%; margin-top: 10px; }
+
+/* ==========================================================================
+   Exact Per-Theme Blur Matrix (User Spec)
+   ========================================================================== */
+
+/* 1. Win 8 Classic, Win Classic, Mac OS 9 — ZERO blur anywhere */
+body.windows8 #chrome,
+body.windows8 .panel,
+body.windows8 .theme-menu,
+body.windows8 .downloads-popover,
+body.windows8 #settingsDialog,
+body.windows8 dialog::backdrop,
+body.windows8 .page-backdrop::after,
+body.classic #chrome,
+body.classic .panel,
+body.classic .theme-menu,
+body.classic .downloads-popover,
+body.classic #settingsDialog,
+body.classic dialog::backdrop,
+body.classic .page-backdrop::after,
+body.macos9 #chrome,
+body.macos9 .panel,
+body.macos9 .theme-menu,
+body.macos9 .downloads-popover,
+body.macos9 #settingsDialog,
+body.macos9 dialog::backdrop,
+body.macos9 .page-backdrop::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.classic .downloads-popover,
+body.macos9 .downloads-popover { border-radius: 0; }
+body.windows8 .downloads-popover { border-radius: 0; background: #00183f; border-color: #28456d; }
+
+/* 2. Win 8 Reborn — VERY light blur (4px) */
+body.windows8-reborn .theme-menu,
+body.windows8-reborn #settingsDialog,
+body.windows8-reborn .downloads-popover,
+body.windows8-reborn .panel,
+body.windows8-reborn dialog::backdrop,
+body.windows8-reborn .page-backdrop::after {
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* 3. Win Fluent — Strong Acrylic / Mica blur */
+body.fluent #chrome,
+body.fluent .theme-menu,
+body.fluent #settingsDialog,
+body.fluent .downloads-popover,
+body.fluent .panel {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+}
+
+/* 4. iOS 7 & OS X Yosemite — Frosted blur enabled */
+body.ios7 #chrome,
+body.ios7 .theme-menu,
+body.ios7 #settingsDialog,
+body.ios7 .downloads-popover,
+body.ios7 .iosDock.visible,
+body.ios7 dialog::backdrop {
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+}
+body.yosemite #chrome,
+body.yosemite .theme-menu,
+body.yosemite #settingsDialog,
+body.yosemite .downloads-popover,
+body.yosemite .iosDock.visible,
+body.yosemite dialog::backdrop {
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+}
+
+/* 5. iOS 26 Liquid Glass — Blur ONLY around menus & navigation bars */
+body.ios26 .hero,
+body.ios26 .homecolumns > section,
+body.ios26 .page-backdrop::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.ios26 .theme-menu,
+body.ios26 #settingsDialog,
+body.ios26 .downloads-popover {
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+}
+
+/* 6. Light Design (blend) — Clean translucent blur */
+body.blend #chrome {
+  background: color-mix(in srgb, var(--chrome) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+body.blend .theme-menu,
+body.blend #settingsDialog,
+body.blend .downloads-popover,
+body.blend .panel {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* 7. Material Design 3 Expressive — Subtle light blur (6px) */
+body.material .theme-menu,
+body.material #settingsDialog,
+body.material .downloads-popover,
+body.material .panel,
+body.material dialog::backdrop,
+body.material .page-backdrop::after {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+
+/* ==========================================================================
+   TeOS Legacy (linOS 1.0 Era) Override Banner & Style Card
+   ========================================================================== */
+.legacy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.legacy-banner b { display: block; font-size: 12px; color: var(--accent); }
+.legacy-banner span { font-size: 10.5px; color: var(--muted); }
+.stylechoice-legacy {
+  border-style: dashed;
+  grid-column: 1 / -1;
+}
+
+
+/* ==========================================================================
+   Theme Inspector Modal & linOS 1.0 Mix Design (Metro × iOS 7 Hybrid)
+   ========================================================================== */
+.style-header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.inspector-dialog { width: min(620px, calc(100% - 32px)); }
+.theme-inspector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 62vh;
+  overflow: auto;
+  margin-top: 8px;
+}
+.inspector-item {
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.inspector-legacy {
+  border: 1.5px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.inspector-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.inspector-head code {
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  margin-right: auto;
+}
+.inspector-row {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text);
+  margin-top: 3px;
+}
+.inspector-row span { color: var(--muted); }
+
+/* linOS 1.0 Mix Design (body.legacy-era.blend): iOS 7 Airy Bokeh + Chrome × Windows 8 Metro Live Tiles */
+body.legacy-era.blend {
+  --bg: #79b8de;
+  --chrome: rgba(244, 249, 252, 0.86);
+  --surface: rgba(255, 255, 255, 0.82);
+  --text: #162838;
+  --muted: #566e84;
+  --line: rgba(255, 255, 255, 0.55);
+  --accent: #0078d7;
+  --radius: 14px;
+  background:
+    radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.36) 0 44px, transparent 66px),
+    radial-gradient(circle at 80% 18%, rgba(196, 242, 255, 0.34) 0 58px, transparent 86px),
+    radial-gradient(circle at 78% 72%, rgba(185, 224, 255, 0.3) 0 50px, transparent 78px),
+    linear-gradient(162deg, #9fd4ee 0%, #6aa8dc 38%, #4d79c4 72%, #5c5ead 100%);
+  background-attachment: fixed;
+}
+body.legacy-era.blend.dark {
+  --bg: #142238;
+  --chrome: rgba(22, 32, 48, 0.86);
+  --surface: rgba(28, 40, 58, 0.82);
+  --text: #eef5fc;
+  --muted: #a4b9d1;
+  --line: rgba(255, 255, 255, 0.16);
+  --accent: #38a8ff;
+  background:
+    radial-gradient(circle at 20% 24%, rgba(0, 140, 255, 0.22) 0 48px, transparent 74px),
+    radial-gradient(circle at 78% 70%, rgba(120, 100, 230, 0.2) 0 54px, transparent 82px),
+    linear-gradient(162deg, #0d1c33 0%, #16294a 52%, #1f2245 100%);
+}
+body.legacy-era.blend #chrome {
+  background: var(--chrome);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid var(--line);
+}
+body.legacy-era.blend .addressbox {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+body.legacy-era.blend.dark .addressbox {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+body.legacy-era.blend .navline > .icon,
+body.legacy-era.blend .tabsline > .icon { color: #007aff; }
+body.legacy-era.blend.dark .navline > .icon,
+body.legacy-era.blend.dark .tabsline > .icon { color: #64b8ff; }
+
+/* Frosted iOS 7 Hero + Ultra-Light Metro Typography */
+body.legacy-era.blend .hero {
+  background: linear-gradient(120deg, rgba(0, 120, 215, 0.72), rgba(22, 164, 184, 0.62));
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 16px;
+}
+body.legacy-era.blend .hero h1 { font-weight: 300; letter-spacing: -.03em; }
+
+/* Bold Saturated Windows 8 Metro Live Tiles floating over iOS 7 Bokeh */
+body.legacy-era.blend #tiles .tile:not(.create-tile) {
+  border-radius: 2px !important;
+  border: 0 !important;
+  background-color: var(--tile-custom-bg, var(--tile-accent)) !important;
+  box-shadow: 0 6px 18px rgba(14, 34, 68, 0.24) !important;
+  color: #ffffff !important;
+}
+body.legacy-era.blend #tiles [data-tile-key="blend-0"] {
+  border-radius: 2px !important;
+  background: linear-gradient(135deg, #0078d7, #00a4ef) !important;
+}
+body.legacy-era.blend #tiles .tile:not(.create-tile):hover {
+  filter: brightness(1.1);
+  transform: scale(1.02) !important;
+}
+body.legacy-era.blend #tiles .create-tile {
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+/* iOS 7 Frosted Columns × Metro Square Cobalt Row Glyphs */
+body.legacy-era.blend .homecolumns > section {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
+}
+body.legacy-era.blend.dark .homecolumns > section {
+  background: rgba(24, 36, 56, 0.78);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.legacy-era.blend .rowglyph {
+  border-radius: 2px;
+  background: #0078d7;
+  color: #ffffff;
+}
+
+
+/* ==========================================================================
+   Fix 1: MD3 Browser Menu (#themeMenu) on the RIGHT Edge (no traffic-light overlap)
+   ========================================================================== */
+body.material .theme-menu {
+  left: auto !important;
+  right: 0 !important;
+  border-radius: 32px 0 0 32px !important;
+  transform: translateX(100%) !important;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.24) !important;
+}
+body.material .theme-menu.open {
+  transform: translateX(0) !important;
+}
+
+/* ==========================================================================
+   Fix 2: Win Classic (#classic) — Slide-Out Settings & Browser Menu from RIGHT
+   ========================================================================== */
+body.classic #settingsDialog[open] {
+  margin: 0 0 0 auto !important;
+  width: min(520px, 92vw) !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 0 !important;
+  animation: teos-slide-right .24s ease !important;
+}
+body.classic .theme-menu {
+  top: 50px !important;
+  right: 10px !important;
+  bottom: auto !important;
+  width: 300px !important;
+  max-height: calc(100vh - 68px) !important;
+  transform: translateY(-6px) !important;
+  opacity: 0 !important;
+}
+body.classic .theme-menu.open {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   Home Page Right-Click Context Menu & Standalone Personalization Window
+   ========================================================================== */
+.home-context-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 210px;
+  padding: 5px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+body.classic .home-context-menu,
+body.serenity .home-context-menu {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: var(--chrome);
+  box-shadow: 2px 2px 0 #0006;
+}
+body.classic .home-context-menu .menu-item:hover { background: #0a246a; color: #fff; border-radius: 0; }
+body.serenity .home-context-menu .menu-item:hover { background: #c7b9ae; color: #000; border-radius: 0; }
+
+.personalize-preview {
+  height: 112px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #0009;
+  overflow: hidden;
+}
+.personalize-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.personalize-swatches { display: flex; gap: 6px; }
+.swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  padding: 0;
+}
+.swatch-dot:hover { transform: scale(1.12); border-color: var(--accent); }
+.personalize-photo-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.personalize-photo-row .primary { flex: 1; }
+body.classic #personalizeDialog,
+body.serenity #personalizeDialog {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: var(--chrome);
+}
+
+/* ==========================================================================
+   NEW THEME 14: SerenityOS (90s Unix Aesthetic — Parchment Gray & Terracotta)
+   ========================================================================== */
+body.serenity {
+  --bg: #575757;
+  --chrome: #d4d0c8;
+  --surface: #e4e0d8;
+  --text: #000000;
+  --muted: #4a4845;
+  --line: #808080;
+  --accent: #9a4a24;
+  --radius: 0px;
+  --shadow: 2px 2px 0 #0006;
+  font-family: Tahoma, "DejaVu Sans", Arial, sans-serif;
+  font-size: 12px;
+  background: #575757;
+}
+body.serenity * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.serenity #chrome {
+  background: #d4d0c8;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  box-shadow: inset 1px 1px #eceae4;
+}
+.serenity .tabsline { height: 43px; }
+.serenity .tab {
+  height: 29px;
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #606060 #606060 #fff;
+  background: #c8c4bc;
+  color: #111;
+  font-size: 11.5px;
+}
+.serenity .tab.active {
+  background: linear-gradient(90deg, #9a4a24, #d69d72);
+  color: #fff;
+  font-weight: 700;
+}
+.serenity .icon {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #606060 #606060 #fff;
+  background: #d4d0c8;
+  color: #111;
+}
+.serenity .icon:active { border-color: #606060 #fff #fff #606060; }
+.serenity .addressbox {
+  background: #fff;
+  border: 2px inset #888;
+  border-radius: 0;
+}
+.serenity #subline { color: #111; background: #d4d0c8; }
+.serenity .page { background: transparent; padding: 20px 26px; }
+.serenity .hero {
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: linear-gradient(90deg, #9a4a24, #d69d72);
+  color: #fff;
+}
+.serenity .hero h1 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.serenity .hero p, .serenity .hero .eyebrow { color: #ffefe2; font-size: 11px; margin: 2px 0 0; }
+.serenity .linmark { font-size: 22px; letter-spacing: 0; color: #fff; }
+.serenity .linmark span { color: #ffe08a; }
+.serenity .tiles {
+  grid-template-columns: repeat(6, minmax(76px, 108px));
+  grid-auto-rows: 92px;
+  gap: 10px 18px;
+  margin-bottom: 20px;
+}
+.serenity .tile {
+  height: auto;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: grid;
+  grid-template-rows: 52px 22px;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+}
+.serenity .tile:hover { border: 1px dotted #fff; background: rgba(255, 255, 255, 0.14); transform: none; box-shadow: none; }
+.serenity .tile .glyph {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  background: #d4d0c8;
+  color: var(--tile-custom-bg, #9a4a24);
+  font-size: 23px;
+}
+.serenity .tile .label { color: #fff; font-size: 11px; text-shadow: 1px 1px #000; }
+.serenity .homecolumns > section {
+  padding: 0 10px 8px;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: #d4d0c8;
+  color: #000;
+  box-shadow: 2px 2px 0 #0005;
+}
+.serenity .sectionheading {
+  margin: 0 -10px 6px;
+  padding: 5px 8px;
+  background: linear-gradient(90deg, #757575, #b4b4b4);
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+}
+.serenity .rowglyph { border-radius: 0; background: #c8c4bc; border: 1px solid #666; color: #9a4a24; }
+.serenity .textbutton,
+.serenity .appearance-button,
+.serenity .primary {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  background: #d4d0c8;
+  color: #000;
+}
+.serenity #settingsDialog,
+.serenity #createTileDialog,
+.serenity #accountDialog,
+.serenity .compact-dialog {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: #d4d0c8;
+  color: #000;
+}
+.serenity .dialoghead {
+  margin: -23px -23px 18px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #9a4a24, #d69d72);
+  color: #fff;
+}
+.serenity .dialoghead p { color: #ffefe2; }
+.serenity .theme-menu {
+  top: 50px;
+  right: 10px;
+  width: 288px;
+  max-height: calc(100vh - 68px);
+  border-radius: 0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  background: #d4d0c8;
+  color: #000;
+  box-shadow: 2px 2px 0 #0006;
+  transform: translateY(-6px);
+  opacity: 0;
+}
+.serenity .theme-menu.open { transform: translateY(0); opacity: 1; }
+.serenity .theme-menu .menu-header {
+  background: linear-gradient(90deg, #9a4a24, #d69d72);
+  color: #fff;
+  padding: 7px 10px;
+}
+.serenity .theme-menu .menu-item { border-radius: 0; padding: 6px 10px; }
+.serenity .theme-menu .menu-item:hover:not(:disabled) { background: #c7b9ae; color: #000; }
+body.serenity.dark {
+  --bg: #2c2b29;
+  --chrome: #4a4742;
+  --surface: #5a5650;
+  --text: #f4f1ec;
+  --muted: #ccc6bc;
+  --line: #282623;
+  --accent: #d6855a;
+  background: #2c2b29;
+}
+.serenity.dark #chrome,
+.serenity.dark .homecolumns > section,
+.serenity.dark #settingsDialog,
+.serenity.dark .theme-menu { background: #4a4742; color: #f4f1ec; }
+.serenity.dark .addressbox { background: #262523; color: #f4f1ec; }
+body.serenity.has-custom-wallpaper { background-repeat: no-repeat; background-size: cover; background-position: center; background-attachment: fixed; }
+
+
+/* ==========================================================================
+   Universal Consistent Right-Edge Slide-Out for #settingsDialog & #themeMenu
+   (Zero layout jumping when switching between all 14 themes!)
+   ========================================================================== */
+#settingsDialog[open] {
+  margin: 0 0 0 auto !important;
+  width: min(540px, 92vw) !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  animation: teos-slide-right .24s cubic-bezier(.22, 1, .36, 1) !important;
+}
+body.ios26 #settingsDialog[open],
+body.blend #settingsDialog[open] {
+  margin: 12px 12px 12px auto !important;
+  height: calc(100vh - 24px) !important;
+  max-height: calc(100vh - 24px) !important;
+}
+
+.theme-menu {
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: 0 !important;
+  max-height: 100vh !important;
+  transform: translateX(100%) !important;
+  opacity: 1 !important;
+}
+.theme-menu.open {
+  transform: translateX(0) !important;
+}
+body.ios26 .theme-menu,
+body.blend .theme-menu {
+  top: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  max-height: calc(100vh - 24px) !important;
+  transform: translateX(calc(100% + 24px)) !important;
+}
+body.ios26 .theme-menu.open,
+body.blend .theme-menu.open {
+  transform: translateX(0) !important;
+}
+body.aero .theme-menu {
+  width: min(440px, 92vw) !important;
+}
