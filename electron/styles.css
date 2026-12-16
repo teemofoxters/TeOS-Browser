@@ -3151,98 +3151,44 @@ body.material .page-backdrop::after {
 }
 .inspector-row span { color: var(--muted); }
 
-/* linOS 1.0 Mix Design (body.legacy-era.blend): iOS 7 Airy Bokeh + Chrome × Windows 8 Metro Live Tiles */
+/* linOS 1.0 Mix Design (body.legacy-era.blend): Windows 8 Metro × OS X Yosemite */
 body.legacy-era.blend {
-  --bg: #79b8de;
-  --chrome: rgba(244, 249, 252, 0.86);
-  --surface: rgba(255, 255, 255, 0.82);
-  --text: #162838;
-  --muted: #566e84;
-  --line: rgba(255, 255, 255, 0.55);
+  --bg: #363f54;
+  --chrome: rgba(244, 240, 244, 0.84);
+  --surface: rgba(255, 255, 255, 0.72);
+  --text: #181a20;
+  --muted: #525766;
+  --line: rgba(255, 255, 255, 0.45);
   --accent: #0078d7;
-  --radius: 14px;
-  background:
-    radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.36) 0 44px, transparent 66px),
-    radial-gradient(circle at 80% 18%, rgba(196, 242, 255, 0.34) 0 58px, transparent 86px),
-    radial-gradient(circle at 78% 72%, rgba(185, 224, 255, 0.3) 0 50px, transparent 78px),
-    linear-gradient(162deg, #9fd4ee 0%, #6aa8dc 38%, #4d79c4 72%, #5c5ead 100%);
-  background-attachment: fixed;
+  --radius: 0px;
 }
 body.legacy-era.blend.dark {
-  --bg: #142238;
-  --chrome: rgba(22, 32, 48, 0.86);
-  --surface: rgba(28, 40, 58, 0.82);
-  --text: #eef5fc;
-  --muted: #a4b9d1;
-  --line: rgba(255, 255, 255, 0.16);
-  --accent: #38a8ff;
-  background:
-    radial-gradient(circle at 20% 24%, rgba(0, 140, 255, 0.22) 0 48px, transparent 74px),
-    radial-gradient(circle at 78% 70%, rgba(120, 100, 230, 0.2) 0 54px, transparent 82px),
-    linear-gradient(162deg, #0d1c33 0%, #16294a 52%, #1f2245 100%);
+  --bg: #1e222e;
+  --chrome: rgba(30, 32, 42, 0.84);
+  --surface: rgba(28, 30, 40, 0.74);
+  --text: #f4f6fb;
+  --muted: #b6bfd2;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #00a4ef;
 }
 body.legacy-era.blend #chrome {
   background: var(--chrome);
-  backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(180%);
   border-bottom: 1px solid var(--line);
 }
+body.legacy-era.blend .tab { border-radius: 0; }
+body.legacy-era.blend .tab.active {
+  background: #0078d7;
+  color: #ffffff;
+}
 body.legacy-era.blend .addressbox {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.65);
 }
 body.legacy-era.blend.dark .addressbox {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-body.legacy-era.blend .navline > .icon,
-body.legacy-era.blend .tabsline > .icon { color: #007aff; }
-body.legacy-era.blend.dark .navline > .icon,
-body.legacy-era.blend.dark .tabsline > .icon { color: #64b8ff; }
-
-/* Frosted iOS 7 Hero + Ultra-Light Metro Typography */
-body.legacy-era.blend .hero {
-  background: linear-gradient(120deg, rgba(0, 120, 215, 0.72), rgba(22, 164, 184, 0.62));
-  backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  border-radius: 16px;
-}
-body.legacy-era.blend .hero h1 { font-weight: 300; letter-spacing: -.03em; }
-
-/* Bold Saturated Windows 8 Metro Live Tiles floating over iOS 7 Bokeh */
-body.legacy-era.blend #tiles .tile:not(.create-tile) {
-  border-radius: 2px !important;
-  border: 0 !important;
-  background-color: var(--tile-custom-bg, var(--tile-accent)) !important;
-  box-shadow: 0 6px 18px rgba(14, 34, 68, 0.24) !important;
-  color: #ffffff !important;
-}
-body.legacy-era.blend #tiles [data-tile-key="blend-0"] {
-  border-radius: 2px !important;
-  background: linear-gradient(135deg, #0078d7, #00a4ef) !important;
-}
-body.legacy-era.blend #tiles .tile:not(.create-tile):hover {
-  filter: brightness(1.1);
-  transform: scale(1.02) !important;
-}
-body.legacy-era.blend #tiles .create-tile {
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(14px);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.65);
-}
-
-/* iOS 7 Frosted Columns × Metro Square Cobalt Row Glyphs */
-body.legacy-era.blend .homecolumns > section {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 16px;
-}
-body.legacy-era.blend.dark .homecolumns > section {
-  background: rgba(24, 36, 56, 0.78);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 body.legacy-era.blend .rowglyph {
   border-radius: 2px;
@@ -3563,6 +3509,7 @@ body.blend #settingsDialog[open] {
   max-height: calc(100vh - 24px) !important;
 }
 
+/* Theme-Authentic Browser Menu (#themeMenu): Start Menu / macOS Menu / Control Center / Charms */
 .theme-menu {
   top: 0 !important;
   right: 0 !important;
@@ -3575,7 +3522,139 @@ body.blend #settingsDialog[open] {
 .theme-menu.open {
   transform: translateX(0) !important;
 }
-body.ios26 .theme-menu,
+
+/* Windows 7 Aero — Authentic Bottom-Left Start Menu (compact, rich glass, zero empty gap) */
+body.aero .theme-menu {
+  top: auto !important;
+  right: auto !important;
+  left: 8px !important;
+  bottom: 44px !important;
+  height: auto !important;
+  max-height: calc(100vh - 160px) !important;
+  width: min(432px, 94vw) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(155deg, rgba(28, 86, 134, 0.88), rgba(14, 52, 88, 0.92)) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgba(10, 38, 66, 0.78) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 18px 46px rgba(4, 24, 48, 0.52) !important;
+  transform: translateY(16px) scale(0.98) !important;
+  opacity: 0 !important;
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), opacity .16s ease !important;
+}
+body.aero .theme-menu.open {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+body.aero .aero-start-layout {
+  align-items: stretch;
+  min-height: 0;
+}
+body.aero .aero-start-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 5px;
+  border: 1px solid rgba(16, 48, 80, 0.45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+body.aero .aero-start-right {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+body.aero .aero-start-right .menu-item {
+  color: #f0f8ff;
+}
+body.aero .aero-start-right .menu-item:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(164, 224, 255, 0.36), rgba(92, 174, 232, 0.28));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Windows Classic & SerenityOS — Authentic Bottom-Left Start Menu */
+body.classic .theme-menu,
+body.serenity .theme-menu {
+  top: auto !important;
+  right: auto !important;
+  left: 4px !important;
+  bottom: 36px !important;
+  height: auto !important;
+  max-height: calc(100vh - 150px) !important;
+  width: min(296px, 90vw) !important;
+  border-radius: 0 !important;
+  transform: translateY(12px) !important;
+  opacity: 0 !important;
+  transition: transform .14s ease, opacity .14s ease !important;
+}
+body.classic .theme-menu.open,
+body.serenity .theme-menu.open {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+}
+
+/* Windows 11 Fluent — Authentic Bottom-Center Floating Start Flyout */
+body.fluent .theme-menu {
+  top: auto !important;
+  right: auto !important;
+  left: 50% !important;
+  bottom: 52px !important;
+  height: auto !important;
+  max-height: calc(100vh - 170px) !important;
+  width: min(380px, 92vw) !important;
+  border-radius: 12px !important;
+  transform: translate(-50%, 16px) scale(0.98) !important;
+  opacity: 0 !important;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), opacity .16s ease !important;
+}
+body.fluent .theme-menu.open {
+  transform: translate(-50%, 0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* OS X Mavericks, OS X Yosemite & Mac OS 9 — Authentic macOS Dropdown Menu */
+body.mavericks .theme-menu,
+body.yosemite .theme-menu,
+body.macos9 .theme-menu {
+  top: 116px !important;
+  right: 12px !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: auto !important;
+  max-height: calc(100vh - 140px) !important;
+  width: min(286px, 88vw) !important;
+  transform: translateY(-10px) scale(0.98) !important;
+  opacity: 0 !important;
+  transition: transform .16s ease, opacity .14s ease !important;
+}
+body.mavericks .theme-menu.open,
+body.yosemite .theme-menu.open,
+body.macos9 .theme-menu.open {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* iOS 7 & iOS 26 — Authentic Control Center Frosted Sheet */
+body.ios7 .theme-menu,
+body.ios26 .theme-menu {
+  top: 120px !important;
+  right: 14px !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: auto !important;
+  max-height: calc(100vh - 144px) !important;
+  width: min(320px, 90vw) !important;
+  border-radius: 22px !important;
+  transform: translateY(-12px) scale(0.97) !important;
+  opacity: 0 !important;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), opacity .16s ease !important;
+}
+body.ios7 .theme-menu.open,
+body.ios26 .theme-menu.open {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+
+/* Light Design — Floating Right Sheet */
 body.blend .theme-menu {
   top: 12px !important;
   right: 12px !important;
@@ -3583,10 +3662,2677 @@ body.blend .theme-menu {
   max-height: calc(100vh - 24px) !important;
   transform: translateX(calc(100% + 24px)) !important;
 }
-body.ios26 .theme-menu.open,
 body.blend .theme-menu.open {
   transform: translateX(0) !important;
 }
-body.aero .theme-menu {
-  width: min(440px, 92vw) !important;
+
+
+/* ==========================================================================
+   TeOS Browser 1.0 (X) — What's New in X, Profile Portability & Final Polish
+   ========================================================================== */
+
+/* Universal clear disabled state for Back / Forward across all 14 themes */
+.navline > .icon:disabled,
+.tabsline > .icon:disabled {
+  opacity: .36;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Profile Export / Import (.teosprofile) section in Settings -> Profiles */
+.profile-portability {
+  margin: 18px 0 10px;
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.profile-portability .account-actions {
+  margin: 10px 0 4px;
+  flex-wrap: wrap;
+}
+
+/* What's New in X Welcome Modal */
+.whats-new-dialog {
+  width: min(560px, calc(100% - 32px));
+  padding: 26px;
+}
+.whats-new-hero {
+  margin-bottom: 14px;
+}
+.whats-new-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  margin-bottom: 8px;
+}
+.whats-new-hero h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -.03em;
+}
+.whats-new-hero p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.whats-new-list {
+  margin: 14px 0 16px;
+  padding: 12px 16px 12px 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.whats-new-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.whats-new-chip {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: border-color .15s, background .15s, color .15s, transform .15s;
+}
+.whats-new-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.whats-new-chip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Material Design 3 (MD3) Menu & Side Sheet Final Polish (1.0 X)
+   ========================================================================== */
+body.material .theme-menu {
+  width: 320px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--md-outline-variant) !important;
+  border-radius: 28px 0 0 28px !important;
+  background: var(--md-surface-container-low) !important;
+  color: var(--md-on-surface) !important;
+}
+body.material .theme-menu .menu-header {
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+body.material .theme-menu .menu-header .menu-ver {
+  color: var(--md-on-surface-variant);
+  font-size: 11px;
+}
+body.material .theme-menu .menu-header .icon {
+  color: var(--md-on-surface-variant);
+  border-radius: 999px;
+}
+body.material .theme-menu .menu-header .icon:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  color: var(--md-on-surface);
+}
+body.material .md3-drawer-cta-wrap {
+  padding: 14px 16px 8px;
+}
+body.material .md3-expressive-cta {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 18px;
+}
+body.material .theme-menu .menu-list {
+  padding: 6px 12px 12px;
+  gap: 3px;
+}
+body.material .theme-menu .menu-item {
+  border-radius: 999px;
+  padding: 10px 16px;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-on-surface);
+  transition: background .16s ease, color .16s ease, transform .14s ease;
+}
+body.material .theme-menu .menu-item .menu-icon {
+  color: var(--md-on-surface-variant);
+  opacity: 1;
+}
+body.material .theme-menu .menu-item .menu-key {
+  color: var(--md-on-surface-variant);
+  opacity: .9;
+}
+body.material .theme-menu .menu-item:hover:not(:disabled) {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+body.material .theme-menu .menu-item:hover:not(:disabled) .menu-icon,
+body.material .theme-menu .menu-item:hover:not(:disabled) .menu-key {
+  color: var(--md-on-secondary-container);
+}
+body.material .theme-menu .menu-item:active:not(:disabled) {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  transform: scale(.985);
+}
+body.material .theme-menu .menu-sep {
+  background: var(--md-outline-variant);
+  margin: 6px 12px;
+}
+body.material .theme-menu .menu-zoom-row {
+  padding: 12px 18px;
+  border-top: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+}
+body.material .theme-menu .menu-zoom-btns button {
+  min-width: 34px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  font-weight: 500;
+}
+body.material .theme-menu .menu-zoom-btns button:hover {
+  background: var(--md-secondary-container);
+  border-color: var(--md-primary);
+  color: var(--md-on-secondary-container);
+}
+
+/* Cross-Theme Dialog Polish for 1.0 (X) */
+body.classic .whats-new-dialog,
+body.macos9 .whats-new-dialog,
+body.serenity .whats-new-dialog,
+body.windows8 .whats-new-dialog {
+  border-radius: 0;
+}
+body.classic .whats-new-list,
+body.classic .whats-new-chip,
+body.macos9 .whats-new-list,
+body.macos9 .whats-new-chip,
+body.serenity .whats-new-list,
+body.serenity .whats-new-chip,
+body.windows8 .whats-new-list,
+body.windows8 .whats-new-chip {
+  border-radius: 0;
+}
+body.ios26 .whats-new-dialog,
+body.ios26 .home-context-menu,
+body.ios26 #personalizeDialog {
+  background: linear-gradient(155deg, rgba(20, 46, 84, 0.84), rgba(12, 30, 62, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+}
+body.ios26 .whats-new-list,
+body.ios26 .whats-new-chip {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+body.ios26 .whats-new-chip.active {
+  background: rgba(99, 210, 255, 0.36);
+  border-color: #ffffff;
+}
+body.windows8-reborn .whats-new-dialog,
+body.windows8-reborn #personalizeDialog,
+body.windows8-reborn .home-context-menu {
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ==========================================================================
+   TeOS Browser 1.0 (X) — MD3 Dynamic Palettes, Tile Shapes & Hover Bug Fix
+   ========================================================================== */
+.md3-palette-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.md3-pal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.md3-pal-btn > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  display: inline-block;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+.ios26-icon-row {
+  margin-top: 12px;
+}
+.ios26-tint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ios26-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ios26-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .15s ease;
+}
+.ios26-swatch:hover { transform: scale(1.15); }
+.md3-pal-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.md3-pal-btn.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  box-shadow: 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+
+/* Use palette variables instead of hardcoded violet in MD3 */
+body.material #settingsButton:hover {
+  background: color-mix(in srgb, var(--md-primary) 82%, #000000);
+  color: var(--md-on-primary);
+}
+body.material .tile:nth-child(3n) .glyph {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+/* Palette: Ocean (Blue / Teal) */
+body.material[data-md3-palette="ocean"] {
+  --md-primary: #1565a8;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #cde5ff;
+  --md-on-primary-container: #001d35;
+  --md-secondary-container: #d8e6f5;
+  --md-on-secondary-container: #102030;
+  --md-expressive-pink: #7be8ff;
+  --md-on-expressive-pink: #002b38;
+  --md-surface: #e4eef9;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f2f7fd;
+  --md-surface-container: #e9f1fa;
+  --md-surface-container-high: #dfebf7;
+  --md-surface-container-highest: #d5e4f3;
+  --md-on-surface: #151c24;
+  --md-on-surface-variant: #414d5c;
+  --md-outline: #717f90;
+  --md-outline-variant: #c2d0e0;
+  --bg: var(--md-surface);
+  --chrome: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --accent: var(--md-primary);
+}
+body.material.dark[data-md3-palette="ocean"] {
+  --md-primary: #99cbff;
+  --md-on-primary: #003356;
+  --md-primary-container: #004a7a;
+  --md-on-primary-container: #d4e9ff;
+  --md-secondary-container: #27394d;
+  --md-on-secondary-container: #d8e9fa;
+  --md-expressive-pink: #68dcff;
+  --md-on-expressive-pink: #003546;
+  --md-surface: #101720;
+  --md-surface-container-lowest: #161f2b;
+  --md-surface-container-low: #1b2533;
+  --md-surface-container: #202c3d;
+  --md-surface-container-high: #29374b;
+  --md-surface-container-highest: #33435a;
+  --md-on-surface: #e4eef9;
+  --md-on-surface-variant: #b7c7d9;
+  --md-outline: #8192a6;
+  --md-outline-variant: #3b4b60;
+}
+body.material[data-md3-palette="ocean"] .hero {
+  background: linear-gradient(130deg, #cde5ff, #b5dcff 60%, #9df0ff);
+  color: #001d35;
+}
+body.material.dark[data-md3-palette="ocean"] .hero {
+  background: linear-gradient(130deg, #0d406b, #145b87 65%, #126a7a);
+  color: #e6f4ff;
+}
+
+/* Palette: Emerald (Green / Mint) */
+body.material[data-md3-palette="emerald"] {
+  --md-primary: #1b6d43;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #b9f3ce;
+  --md-on-primary-container: #002111;
+  --md-secondary-container: #d4ecdc;
+  --md-on-secondary-container: #112419;
+  --md-expressive-pink: #a2f57c;
+  --md-on-expressive-pink: #143200;
+  --md-surface: #e5f3ea;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f2faf5;
+  --md-surface-container: #e9f4ed;
+  --md-surface-container-high: #dfede4;
+  --md-surface-container-highest: #d4e6db;
+  --md-on-surface: #151f19;
+  --md-on-surface-variant: #415147;
+  --md-outline: #708276;
+  --md-outline-variant: #c1d4c8;
+  --bg: var(--md-surface);
+  --chrome: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --accent: var(--md-primary);
+}
+body.material.dark[data-md3-palette="emerald"] {
+  --md-primary: #8bd9a8;
+  --md-on-primary: #00391e;
+  --md-primary-container: #00522e;
+  --md-on-primary-container: #c5f7d5;
+  --md-secondary-container: #273d30;
+  --md-on-secondary-container: #d7efe0;
+  --md-expressive-pink: #95e874;
+  --md-on-expressive-pink: #123600;
+  --md-surface: #101914;
+  --md-surface-container-lowest: #16221b;
+  --md-surface-container-low: #1b2921;
+  --md-surface-container: #213128;
+  --md-surface-container-high: #2a3c32;
+  --md-surface-container-highest: #34493d;
+  --md-on-surface: #e4f3e9;
+  --md-on-surface-variant: #b7cbbd;
+  --md-outline: #819688;
+  --md-outline-variant: #3b4f42;
+}
+body.material[data-md3-palette="emerald"] .hero {
+  background: linear-gradient(130deg, #b9f3ce, #a8ecc4 60%, #c8f79e);
+  color: #002111;
+}
+body.material.dark[data-md3-palette="emerald"] .hero {
+  background: linear-gradient(130deg, #124a2d, #1c6340 65%, #2b6e35);
+  color: #e6fff0;
+}
+
+/* Palette: Rose (Pink / Coral) */
+body.material[data-md3-palette="rose"] {
+  --md-primary: #a3335a;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffd9e3;
+  --md-on-primary-container: #3d001b;
+  --md-secondary-container: #f5dde4;
+  --md-on-secondary-container: #2f141e;
+  --md-expressive-pink: #ffb199;
+  --md-on-expressive-pink: #3e1100;
+  --md-surface: #f9e8ee;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fdf3f6;
+  --md-surface-container: #f7eaf0;
+  --md-surface-container-high: #f1e0e7;
+  --md-surface-container-highest: #ebd5de;
+  --md-on-surface: #23171b;
+  --md-on-surface-variant: #574149;
+  --md-outline: #8a7079;
+  --md-outline-variant: #dcc3cc;
+  --bg: var(--md-surface);
+  --chrome: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --accent: var(--md-primary);
+}
+body.material.dark[data-md3-palette="rose"] {
+  --md-primary: #ffb0c9;
+  --md-on-primary: #63082d;
+  --md-primary-container: #832044;
+  --md-on-primary-container: #ffd9e4;
+  --md-secondary-container: #472b35;
+  --md-on-secondary-container: #f9dde6;
+  --md-expressive-pink: #ffab91;
+  --md-on-expressive-pink: #4a1400;
+  --md-surface: #1d1216;
+  --md-surface-container-lowest: #26181d;
+  --md-surface-container-low: #2d1d23;
+  --md-surface-container: #342229;
+  --md-surface-container-high: #402b33;
+  --md-surface-container-highest: #4d353e;
+  --md-on-surface: #f8e8ed;
+  --md-on-surface-variant: #d6bdc6;
+  --md-outline: #9e868f;
+  --md-outline-variant: #594049;
+}
+body.material[data-md3-palette="rose"] .hero {
+  background: linear-gradient(130deg, #ffd9e3, #ffc4d7 60%, #ffd2be);
+  color: #3d001b;
+}
+body.material.dark[data-md3-palette="rose"] .hero {
+  background: linear-gradient(130deg, #6b1a39, #8a2549 65%, #8f3c2d);
+  color: #ffedf2;
+}
+
+/* Palette: Amber (Gold / Warm Sunset) */
+body.material[data-md3-palette="amber"] {
+  --md-primary: #8e5200;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffddb8;
+  --md-on-primary-container: #2e1700;
+  --md-secondary-container: #f3e2ce;
+  --md-on-secondary-container: #2a1c0c;
+  --md-expressive-pink: #ffd56b;
+  --md-on-expressive-pink: #362200;
+  --md-surface: #f7eee3;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fcf6ee;
+  --md-surface-container: #f5ece1;
+  --md-surface-container-high: #efe3d4;
+  --md-surface-container-highest: #e8d9c7;
+  --md-on-surface: #221a12;
+  --md-on-surface-variant: #544637;
+  --md-outline: #867563;
+  --md-outline-variant: #d9c8b4;
+  --bg: var(--md-surface);
+  --chrome: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --accent: var(--md-primary);
+}
+body.material.dark[data-md3-palette="amber"] {
+  --md-primary: #ffb964;
+  --md-on-primary: #4c2900;
+  --md-primary-container: #6d3d00;
+  --md-on-primary-container: #ffddb8;
+  --md-secondary-container: #453421;
+  --md-on-secondary-container: #f6e2cc;
+  --md-expressive-pink: #ffd166;
+  --md-on-expressive-pink: #3f2800;
+  --md-surface: #1b150e;
+  --md-surface-container-lowest: #231c13;
+  --md-surface-container-low: #2a2117;
+  --md-surface-container: #31271c;
+  --md-surface-container-high: #3d3124;
+  --md-surface-container-highest: #4a3c2d;
+  --md-on-surface: #f6ede2;
+  --md-on-surface-variant: #d4c4b2;
+  --md-outline: #9c8d7c;
+  --md-outline-variant: #554636;
+}
+body.material[data-md3-palette="amber"] .hero {
+  background: linear-gradient(130deg, #ffddb8, #ffd19c 60%, #ffe699);
+  color: #2e1700;
+}
+body.material.dark[data-md3-palette="amber"] .hero {
+  background: linear-gradient(130deg, #5e3406, #80480c 65%, #8a5e10);
+  color: #fff3e4;
+}
+
+/* Palette: Mono (Graphite / Monochrome) */
+body.material[data-md3-palette="mono"] {
+  --md-primary: #3f434a;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #dfe3ea;
+  --md-on-primary-container: #171a1f;
+  --md-secondary-container: #e4e7ec;
+  --md-on-secondary-container: #1b1e23;
+  --md-expressive-pink: #cfd5df;
+  --md-on-expressive-pink: #181b20;
+  --md-surface: #eceef2;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f6f7f9;
+  --md-surface-container: #eef0f4;
+  --md-surface-container-high: #e5e8ed;
+  --md-surface-container-highest: #dcdfe6;
+  --md-on-surface: #191b1f;
+  --md-on-surface-variant: #4a4f58;
+  --md-outline: #79808c;
+  --md-outline-variant: #c8cdd6;
+  --bg: var(--md-surface);
+  --chrome: var(--md-surface);
+  --surface: var(--md-surface-container-lowest);
+  --accent: var(--md-primary);
+}
+body.material.dark[data-md3-palette="mono"] {
+  --md-primary: #c9cfd9;
+  --md-on-primary: #20242a;
+  --md-primary-container: #393e47;
+  --md-on-primary-container: #eceff5;
+  --md-secondary-container: #31353d;
+  --md-on-secondary-container: #e5e8ef;
+  --md-expressive-pink: #aeb6c4;
+  --md-on-expressive-pink: #1b1e24;
+  --md-surface: #141619;
+  --md-surface-container-lowest: #1b1e22;
+  --md-surface-container-low: #21242a;
+  --md-surface-container: #272b32;
+  --md-surface-container-high: #323740;
+  --md-surface-container-highest: #3d434e;
+  --md-on-surface: #eceef2;
+  --md-on-surface-variant: #c0c6d0;
+  --md-outline: #888f9b;
+  --md-outline-variant: #434954;
+}
+body.material[data-md3-palette="mono"] .hero {
+  background: linear-gradient(130deg, #dfe3ea, #d3d8e2 60%, #e7eaf0);
+  color: #171a1f;
+}
+body.material.dark[data-md3-palette="mono"] .hero {
+  background: linear-gradient(130deg, #2a2e35, #3a404a 65%, #474e59);
+  color: #f2f4f8;
+}
+
+/* ==========================================================================
+   MD3 Tile Shapes & Dark/Light Hover Bug Fix
+   ========================================================================== */
+body.material .tile {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent);
+  box-shadow: 0 2px 10px rgba(24, 18, 44, 0.06);
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), background .2s ease, border-color .2s ease, box-shadow .22s ease;
+}
+body.material .tile:hover {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-color: color-mix(in srgb, var(--md-primary) 42%, transparent);
+  box-shadow: 0 8px 22px rgba(24, 18, 44, 0.12);
+  transform: translateY(-3px) scale(1.015);
+  border-radius: 26px;
+}
+
+/* Fix dark-mode raw tile color & sudden purple flash on hover */
+body.material.dark .tile,
+body.material.dark .tile:nth-child(4n+1) {
+  background: color-mix(in srgb, var(--tile-custom-bg, var(--md-primary)) 16%, var(--md-surface-container-low));
+  color: var(--md-on-surface);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+}
+body.material.dark .tile:hover,
+body.material.dark .tile:nth-child(4n+1):hover {
+  background: color-mix(in srgb, var(--tile-custom-bg, var(--md-primary)) 28%, var(--md-surface-container-high));
+  color: var(--md-on-surface);
+  border-color: color-mix(in srgb, var(--md-primary) 55%, transparent);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  transform: translateY(-3px) scale(1.015);
+}
+
+/* Preserve custom icon shape & colors on hover (no sudden circle/purple glitch) */
+body.material .tile:hover .glyph {
+  border-radius: inherit;
+  transform: scale(1.06);
+  background: inherit;
+  color: inherit;
+}
+body.material .tile:nth-child(3n+1):hover .glyph {
+  border-radius: 999px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+body.material .tile:nth-child(3n+2):hover .glyph {
+  border-radius: 16px;
+  background: var(--md-expressive-pink);
+  color: var(--md-on-expressive-pink);
+}
+body.material .tile:nth-child(3n):hover .glyph {
+  border-radius: 22px 8px 22px 8px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+/* Custom Tile Shapes (preserved cleanly on hover) */
+body.material .tile[data-tile-shape="rounded"],
+body.material .tile[data-tile-shape="rounded"]:hover {
+  border-radius: 26px;
+  clip-path: none;
+}
+body.material .tile[data-tile-shape="pill"],
+body.material .tile[data-tile-shape="pill"]:hover {
+  border-radius: 999px;
+  padding-left: 22px;
+  padding-right: 22px;
+  clip-path: none;
+}
+body.material .tile[data-tile-shape="squircle"],
+body.material .tile[data-tile-shape="squircle"]:hover {
+  border-radius: 14px;
+  clip-path: none;
+}
+body.material .tile[data-tile-shape="leaf"],
+body.material .tile[data-tile-shape="leaf"]:hover {
+  border-radius: 36px 8px 36px 8px;
+  clip-path: none;
+}
+body.material .tile[data-tile-shape="arch"],
+body.material .tile[data-tile-shape="arch"]:hover {
+  border-radius: 44px 44px 12px 12px;
+  clip-path: none;
+}
+body.material .tile[data-tile-shape="cut"],
+body.material .tile[data-tile-shape="cut"]:hover {
+  border-radius: 0;
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+
+/* ==========================================================================
+   TeOS Browser 1.0 (X) — Authentic Era Redesigns & OS Desktop Shells
+   ========================================================================== */
+.os-top-bar,
+.ios26-widgets,
+.ios26-search-pill,
+.os-taskbar {
+  display: none;
+}
+
+/* ---------- 1. Windows 8 Classic & 8 Reborn: Centered Icons + 4 Sizes ---------- */
+body.windows8 .tiles,
+body.windows8-reborn .tiles {
+  width: min(100%, 1060px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  grid-auto-rows: 56px;
+  grid-auto-flow: row dense;
+  gap: 6px;
+  margin: 0 0 26px;
+}
+body.windows8 .tile,
+body.windows8-reborn .tile {
+  position: relative;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+body.windows8 .tile .glyph,
+body.windows8-reborn .tile .glyph {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  line-height: 1;
+  font-size: 34px;
+  transform: translateY(-7px);
+  transition: transform .16s ease;
+}
+body.windows8 .tile .label,
+body.windows8-reborn .tile .label {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Small (1x1 = 56x56) */
+body.windows8 .tile[data-metro-size="small"] .glyph,
+body.windows8-reborn .tile[data-metro-size="small"] .glyph {
+  font-size: 22px;
+  transform: none;
+}
+body.windows8 .tile[data-metro-size="small"] .label,
+body.windows8-reborn .tile[data-metro-size="small"] .label {
+  display: none;
+}
+/* Medium (2x2 = 118x118) */
+body.windows8 .tile[data-metro-size="medium"] .glyph,
+body.windows8-reborn .tile[data-metro-size="medium"] .glyph {
+  font-size: 34px;
+  transform: translateY(-7px);
+}
+/* Large / Wide (4x2 = 242x118) */
+body.windows8 .tile[data-metro-size="large"] .glyph,
+body.windows8-reborn .tile[data-metro-size="large"] .glyph {
+  font-size: 38px;
+  transform: translateY(-7px);
+}
+/* Huge (4x4 = 242x242) */
+body.windows8 .tile[data-metro-size="huge"] .glyph,
+body.windows8-reborn .tile[data-metro-size="huge"] .glyph {
+  font-size: 66px;
+  transform: translateY(-10px);
+}
+body.windows8 .tile[data-metro-size="huge"] .label,
+body.windows8-reborn .tile[data-metro-size="huge"] .label {
+  left: 14px;
+  bottom: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+body.windows8 .tile.create-tile,
+body.windows8-reborn .tile.create-tile {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+body.windows8 .tile.live-date .glyph,
+body.windows8-reborn .tile.live-date .glyph {
+  align-self: center;
+  transform: translateY(-6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+body.windows8 .tile.live-date .date-number,
+body.windows8-reborn .tile.live-date .date-number {
+  font-size: 38px;
+  font-weight: 300;
+  line-height: 1;
+}
+body.windows8 .tile[data-metro-size="huge"].live-date .date-number,
+body.windows8-reborn .tile[data-metro-size="huge"].live-date .date-number {
+  font-size: 68px;
+}
+body.windows8 .tile[data-metro-size="small"].live-date .date-number,
+body.windows8-reborn .tile[data-metro-size="small"].live-date .date-number {
+  font-size: 22px;
+}
+body.windows8 .tile[data-metro-size="small"].live-date .date-weekday,
+body.windows8-reborn .tile[data-metro-size="small"].live-date .date-weekday {
+  display: none;
+}
+
+/* ---------- 2. Windows Classic (Windows 2000 Desktop) & 3. SerenityOS ---------- */
+body.classic:not(.has-custom-wallpaper) {
+  background: #3a6ea5;
+}
+body.serenity:not(.has-custom-wallpaper) {
+  background: #5c6a72;
+}
+body.classic .page,
+body.serenity .page {
+  padding: 18px 24px 64px !important;
+  display: grid !important;
+  grid-template-columns: 196px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 16px 24px;
+  align-items: start;
+  background: transparent;
+}
+body.classic .tiles,
+body.serenity .tiles {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid !important;
+  grid-template-columns: repeat(2, 88px) !important;
+  gap: 12px 10px !important;
+  width: auto !important;
+  margin: 0 !important;
+  align-content: start;
+}
+body.classic .tile,
+body.serenity .tile {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  height: auto !important;
+  min-height: 76px;
+  padding: 6px 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  color: #ffffff !important;
+}
+body.classic .tile .glyph,
+body.serenity .tile .glyph {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 85%, #fff), var(--tile-custom-bg, var(--tile-accent)));
+  color: #ffffff;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 0;
+}
+body.classic .tile .label,
+body.serenity .tile .label {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.85);
+  padding: 1px 3px;
+}
+body.classic .tile:hover,
+body.classic .tile:focus-visible {
+  background: rgba(10, 36, 106, 0.32) !important;
+  border: 1px dotted #ffffff !important;
+  transform: none !important;
+}
+body.classic .tile:hover .label {
+  background: #0a246a;
+  color: #ffffff;
+  text-shadow: none;
+}
+body.serenity .tile:hover,
+body.serenity .tile:focus-visible {
+  background: rgba(143, 62, 38, 0.36) !important;
+  border: 1px dotted #ffffff !important;
+  transform: none !important;
+}
+body.serenity .tile:hover .label {
+  background: #8f3e26;
+  color: #ffffff;
+  text-shadow: none;
+}
+body.classic .tile.create-tile,
+body.serenity .tile.create-tile {
+  border: 1px dashed rgba(255, 255, 255, 0.5) !important;
+}
+
+/* Classic Win2000 "Getting Started" & SerenityOS Desktop Window Hero */
+body.classic .hero,
+body.serenity .hero {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+  padding: 36px 20px 18px !important;
+  position: relative;
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35), inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
+  border-radius: 0 !important;
+  height: auto !important;
+}
+body.classic .hero::before,
+body.serenity .hero::before {
+  content: "Getting Started · TeOS Browser";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 22px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #0a246a, #a6caf0);
+}
+body.serenity .hero::before {
+  content: "SerenityOS — TeOS Browser";
+  background: linear-gradient(90deg, #8f3e26, #d47b52);
+}
+body.classic .hero h1,
+body.serenity .hero h1 {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #111111 !important;
+  margin: 0 0 4px;
+}
+body.classic .hero p,
+body.classic .hero .eyebrow,
+body.serenity .hero p,
+body.serenity .hero .eyebrow {
+  color: #444444 !important;
+}
+body.classic .hero .linmark,
+body.serenity .hero .linmark {
+  color: #0a246a !important;
+  font-weight: 800;
+}
+body.serenity .hero .linmark {
+  color: #8f3e26 !important;
+}
+
+body.classic .homecolumns,
+body.serenity .homecolumns {
+  grid-column: 2;
+  grid-row: 2;
+  max-width: none !important;
+  margin: 0 !important;
+  gap: 16px !important;
+}
+body.classic .homecolumns > section,
+body.serenity .homecolumns > section {
+  background: #d4d0c8 !important;
+  border: 2px solid !important;
+  border-color: #ffffff #404040 #404040 #ffffff !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.32) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+body.classic .homecolumns .sectionheading,
+body.serenity .homecolumns .sectionheading {
+  background: linear-gradient(90deg, #0a246a, #a6caf0);
+  color: #ffffff !important;
+  padding: 5px 10px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+body.serenity .homecolumns .sectionheading {
+  background: linear-gradient(90deg, #8f3e26, #d47b52);
+}
+body.classic .homecolumns .sectionheading .textbutton,
+body.serenity .homecolumns .sectionheading .textbutton {
+  background: #d4d0c8;
+  color: #111111;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+body.classic #frequent,
+body.classic #saved,
+body.serenity #frequent,
+body.serenity #saved {
+  background: #ffffff;
+  margin: 6px;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  color: #111111;
+  padding: 4px;
+}
+body.classic .pageRow,
+body.serenity .pageRow {
+  color: #111111 !important;
+  border-bottom: 1px solid #e6e4de;
+}
+body.classic .pageRow:hover {
+  background: #0a246a !important;
+  color: #ffffff !important;
+}
+body.serenity .pageRow:hover {
+  background: #8f3e26 !important;
+  color: #ffffff !important;
+}
+
+/* Classic Win 2000 & SerenityOS Bottom Taskbar */
+body.classic .os-taskbar,
+body.serenity .os-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  padding: 3px 6px;
+  background: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  box-shadow: inset 0 1px 0 #dfdfdf;
+  color: #111111;
+  font-size: 12px;
+  z-index: 25;
+}
+body.classic .os-start-btn,
+body.serenity .os-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  background: #d4d0c8;
+  color: #111111;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  border-radius: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+body.classic .os-start-btn:active,
+body.serenity .os-start-btn:active {
+  border-color: #404040 #ffffff #ffffff #404040;
+}
+body.classic .os-task-items,
+body.serenity .os-task-items {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+body.classic .os-task-pill,
+body.serenity .os-task-pill {
+  height: 24px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  background: #d4d0c8;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  font-size: 11.5px;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.classic .os-task-pill.active,
+body.serenity .os-task-pill.active {
+  background: #e6e3dc;
+  font-weight: 700;
+  border-color: #404040 #ffffff #ffffff #404040;
+}
+body.classic .os-tray,
+body.serenity .os-tray {
+  height: 24px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  font-size: 11.5px;
+}
+body.serenity .serenity-meter {
+  width: 28px;
+  height: 12px;
+  background: #1b2226;
+  border: 1px solid #444;
+  display: inline-flex;
+  align-items: flex-end;
+  padding: 1px;
+}
+body.serenity .serenity-meter i {
+  display: block;
+  width: 60%;
+  height: 75%;
+  background: linear-gradient(90deg, #43b581, #d47b52);
+}
+
+/* ---------- 4. Windows 11 Fluent (Bloom Wallpaper, Mica Start & Centered Taskbar) ---------- */
+body.fluent:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 65% 55% at 52% 45%, rgba(56, 152, 255, 0.38), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 32% 62%, rgba(0, 103, 192, 0.28), transparent 64%),
+    radial-gradient(ellipse 48% 42% at 72% 38%, rgba(124, 198, 255, 0.42), transparent 65%),
+    linear-gradient(145deg, #d7e8fb 0%, #eef5fc 55%, #cfe3fa 100%);
+}
+body.fluent.dark:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 65% 55% at 52% 46%, rgba(28, 118, 224, 0.46), transparent 65%),
+    radial-gradient(ellipse 46% 44% at 34% 62%, rgba(16, 72, 168, 0.42), transparent 62%),
+    radial-gradient(ellipse 44% 40% at 68% 36%, rgba(82, 168, 255, 0.24), transparent 64%),
+    linear-gradient(145deg, #07101f 0%, #0d1d38 55%, #081224 100%);
+}
+body.fluent .page {
+  padding: 28px max(28px, calc((100% - 860px) / 2)) 78px !important;
+}
+body.fluent .hero {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 12px 12px 0 0 !important;
+  margin-bottom: 0 !important;
+  padding: 20px 24px 16px !important;
+  box-shadow: 0 10px 32px rgba(15, 34, 66, 0.08);
+}
+body.fluent.dark .hero {
+  background: rgba(32, 34, 42, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body.fluent .tiles {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  padding: 16px 20px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+  gap: 8px !important;
+  margin-bottom: 16px !important;
+  box-shadow: 0 16px 38px rgba(15, 34, 66, 0.11);
+}
+body.fluent.dark .tiles {
+  background: rgba(32, 34, 42, 0.74);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.fluent .tile {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  height: 88px !important;
+  padding: 10px 6px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+body.fluent .tile:hover {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+  transform: none !important;
+}
+body.fluent.dark .tile:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.fluent .tile .glyph {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 88%, #fff), var(--tile-custom-bg, var(--tile-accent)));
+  color: #ffffff !important;
+  font-size: 19px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+body.fluent .tile .label {
+  font-size: 11.5px;
+  font-weight: 400;
+  text-align: center;
+}
+body.fluent .homecolumns > section {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(15, 34, 66, 0.09);
+}
+body.fluent.dark .homecolumns > section {
+  background: rgba(32, 34, 42, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body.fluent .os-taskbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  padding: 0 16px;
+  background: rgba(243, 247, 252, 0.78);
+  backdrop-filter: blur(26px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
+  color: #182230;
+  font-size: 12px;
+  z-index: 25;
+}
+body.fluent.dark .os-taskbar {
+  background: rgba(24, 26, 34, 0.8);
+  border-top-color: rgba(255, 255, 255, 0.09);
+  color: #f3f6fb;
+}
+body.fluent .fluent-tb-left { font-weight: 500; opacity: 0.85; }
+body.fluent .fluent-tb-center { display: flex; align-items: center; gap: 6px; }
+body.fluent .fluent-tb-right { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-weight: 500; }
+body.fluent .fluent-start-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  grid-template-columns: repeat(2, 8px);
+  grid-template-rows: repeat(2, 8px);
+  gap: 2px;
+  place-content: center;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+body.fluent .fluent-start-btn span {
+  background: linear-gradient(135deg, #4cc2ff, #0067c0);
+  border-radius: 1.5px;
+}
+body.fluent .fluent-start-btn:hover,
+body.fluent .fluent-tb-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+body.fluent.dark .fluent-start-btn:hover,
+body.fluent.dark .fluent-tb-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+body.fluent .fluent-tb-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+}
+body.fluent .fluent-tb-btn.active::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 3px;
+  border-radius: 99px;
+  background: #0067c0;
+}
+body.fluent.dark .fluent-tb-btn.active::after { background: #60cdff; }
+
+/* ---------- 5. OS X Mavericks (Wave Wallpaper, Aqua Menu Bar & 3D Reflective Dock) ---------- */
+body.mavericks:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 110% 62% at 62% 18%, rgba(22, 168, 134, 0.88), transparent 62%),
+    radial-gradient(ellipse 85% 50% at 22% 35%, rgba(16, 118, 128, 0.78), transparent 60%),
+    linear-gradient(166deg, #0b5a55 0%, #168c7d 28%, #1d6488 56%, #18426b 78%, #214e78 100%);
+}
+body.mavericks .page {
+  padding: 40px max(28px, calc((100% - 980px) / 2)) 112px !important;
+}
+body.mavericks .os-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, rgba(252, 254, 255, 0.92), rgba(226, 232, 238, 0.86));
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  font-size: 12px;
+  z-index: 24;
+}
+body.mavericks .os-top-bar .os-bar-left,
+body.mavericks .os-top-bar .os-bar-right,
+body.yosemite .os-top-bar .os-bar-left,
+body.yosemite .os-top-bar .os-bar-right,
+body.macos9 .os-top-bar .os-bar-left,
+body.macos9 .os-top-bar .os-bar-right,
+body.legacy-mode.blend .os-top-bar .os-bar-left,
+body.legacy-mode.blend .os-top-bar .os-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+body.mavericks .hero {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(225, 234, 242, 0.66)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: #172330 !important;
+}
+body.mavericks .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)) !important;
+  gap: 16px !important;
+}
+body.mavericks .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 6px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+body.mavericks .tile .glyph {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 68%, #ffffff) 0%, var(--tile-custom-bg, var(--tile-accent)) 52%, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 78%, #000000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 18px rgba(0, 0, 0, 0.36);
+}
+body.mavericks .tile .label {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+body.mavericks .homecolumns > section {
+  background: linear-gradient(180deg, rgba(247, 249, 252, 0.9), rgba(226, 232, 238, 0.88)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3) !important;
+  color: #16202a !important;
+}
+/* 3D Perspective Reflective Glass Dock */
+body.mavericks .iosDock.visible {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 26px 12px;
+  gap: 14px;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  z-index: 25;
+}
+body.mavericks .iosDock.visible::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(235, 244, 255, 0.56), rgba(188, 210, 232, 0.78));
+  border-top: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.28), inset 0 -4px 10px rgba(255, 255, 255, 0.35);
+  transform: perspective(260px) rotateX(28deg);
+  transform-origin: bottom center;
+  z-index: -1;
+}
+body.mavericks .dock-tile .glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+body.mavericks .dock-tile::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: radial-gradient(circle, #d6f4ff, #5cc2ff);
+  box-shadow: 0 0 8px #7fd3ff;
+  margin-top: 2px;
+}
+body.mavericks .dock-tile .label { display: none; }
+
+/* ---------- 6. OS X Yosemite (Half Dome Sunset, Flat Frosted Menu Bar & 2D Dock) ---------- */
+body.yosemite:not(.has-custom-wallpaper) {
+  background:
+    linear-gradient(180deg, transparent 52%, rgba(28, 34, 48, 0.72) 100%),
+    radial-gradient(ellipse 95% 65% at 18% 22%, rgba(255, 212, 148, 0.92), transparent 62%),
+    radial-gradient(ellipse 80% 58% at 84% 18%, rgba(162, 108, 152, 0.78), transparent 64%),
+    linear-gradient(165deg, #f6c28f 0%, #e79d8e 32%, #8e7794 56%, #465066 78%, #2a3140 100%);
+}
+body.yosemite .page {
+  padding: 40px max(28px, calc((100% - 980px) / 2)) 110px !important;
+}
+body.yosemite .os-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 14px;
+  background: rgba(248, 244, 246, 0.74);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  color: #161618;
+  font-size: 12px;
+  z-index: 24;
+}
+body.yosemite.dark .os-top-bar {
+  background: rgba(34, 34, 40, 0.72);
+  color: #f4f4f8;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+body.yosemite .hero {
+  background: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: 12px !important;
+  color: #181a20 !important;
+}
+body.yosemite.dark .hero {
+  background: rgba(28, 30, 38, 0.64) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f4f5f8 !important;
+}
+body.yosemite .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)) !important;
+  gap: 16px !important;
+}
+body.yosemite .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 6px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+body.yosemite .tile .glyph {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: #ffffff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 84%, #ffffff), var(--tile-custom-bg, var(--tile-accent)));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+body.yosemite .tile .label {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+body.yosemite .homecolumns > section {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  border-radius: 10px !important;
+  color: #181a20 !important;
+}
+body.yosemite.dark .homecolumns > section {
+  background: rgba(28, 30, 38, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f4f5f8 !important;
+}
+/* 2D Flat Frosted Yosemite Dock */
+body.yosemite .iosDock.visible {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px 8px;
+  gap: 12px;
+  border-radius: 10px 10px 0 0;
+  background: rgba(238, 240, 246, 0.56) !important;
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-bottom: 0;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.26);
+  z-index: 25;
+}
+body.yosemite.dark .iosDock.visible {
+  background: rgba(34, 36, 44, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.yosemite .dock-tile .glyph {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+}
+body.yosemite .dock-tile::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: #1b1d22;
+  margin-top: 3px;
+}
+body.yosemite.dark .dock-tile::after { background: #ffffff; }
+body.yosemite .dock-tile .label { display: none; }
+
+/* ---------- 7. Mac OS 9 Platinum (Periwinkle Pattern, Pinstripe Windows & Control Strip) ---------- */
+body.macos9:not(.has-custom-wallpaper) {
+  background-color: #666699;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 18px, transparent 18px 54px),
+    radial-gradient(circle at 28px 28px, rgba(40, 40, 82, 0.22) 2px, transparent 3px);
+  background-size: 84px 84px, 56px 56px;
+}
+body.macos9 .page {
+  padding: 42px 24px 58px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 186px;
+  grid-template-rows: auto 1fr;
+  gap: 16px 22px;
+  align-items: start;
+}
+body.macos9 .os-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 12px;
+  background: #dddddd;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #999999;
+  color: #000000;
+  font-family: "Geneva", "Charcoal", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 24;
+}
+body.macos9 .os-apple-rainbow {
+  background: linear-gradient(180deg, #61bb46 0 22%, #fdb827 22% 40%, #f5821f 40% 58%, #e03a3e 58% 76%, #963d97 76% 90%, #009ddc 90% 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 15px;
+}
+body.macos9 .os-finder-badge {
+  border-left: 1px solid #888;
+  padding-left: 10px;
+}
+/* Right-column classic Mac OS 9 Desktop Icons */
+body.macos9 .tiles {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid !important;
+  grid-template-columns: repeat(2, 86px) !important;
+  gap: 12px 8px !important;
+  margin: 0 !important;
+  align-content: start;
+}
+body.macos9 .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  height: auto !important;
+  padding: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+body.macos9 .tile .glyph {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  background: #e5e5ef;
+  color: #1a1a2e;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9999bb, 2px 2px 0 rgba(0, 0, 0, 0.25);
+  border-radius: 2px;
+}
+body.macos9 .tile .label {
+  background: rgba(255, 255, 255, 0.88);
+  color: #000000;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+}
+body.macos9 .tile:hover .label {
+  background: #333399;
+  color: #ffffff;
+}
+/* Classic Platinum Pinstripe Windows */
+body.macos9 .hero {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 !important;
+  padding: 36px 18px 16px !important;
+  position: relative;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px #dddddd !important;
+}
+body.macos9 .hero::before {
+  content: "Macintosh HD — TeOS Browser";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #000000;
+  background: repeating-linear-gradient(180deg, #9c9c9c 0 1px, #ececec 1px 3px);
+  border-bottom: 1px solid #666666;
+}
+body.macos9 .homecolumns {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: none !important;
+  margin: 0 !important;
+}
+body.macos9 .homecolumns > section {
+  background: #ffffff !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.32), inset 0 0 0 2px #dddddd !important;
+  padding: 0 !important;
+  color: #000000 !important;
+}
+body.macos9 .homecolumns .sectionheading {
+  background: repeating-linear-gradient(180deg, #9c9c9c 0 1px, #ececec 1px 3px);
+  border-bottom: 1px solid #666666;
+  padding: 5px 10px;
+  margin: 0;
+  color: #000000 !important;
+  font-weight: 700;
+  font-size: 12px;
+}
+body.macos9 .os-taskbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 10px;
+  pointer-events: none;
+  z-index: 25;
+}
+body.macos9 .os9-control-strip,
+body.macos9 .os9-window-tabs {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #dddddd;
+  border: 1px solid #000000;
+  border-bottom: 0;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #000000;
+}
+body.macos9 .os9-control-strip button,
+body.macos9 .os9-window-tabs button {
+  background: #eeeeee;
+  border: 1px solid #666666;
+  border-radius: 0;
+  color: #000000;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+/* ---------- 8. iOS 7 (Pastel Bokeh Wallpaper, Status Bar, Flat Gradient Squircles & Frosted Dock) ---------- */
+body.ios7:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(circle 110px at 18% 24%, rgba(255, 255, 255, 0.34), transparent 72%),
+    radial-gradient(circle 85px at 78% 18%, rgba(164, 240, 232, 0.38), transparent 70%),
+    radial-gradient(circle 130px at 66% 62%, rgba(255, 255, 255, 0.28), transparent 72%),
+    radial-gradient(circle 95px at 26% 74%, rgba(168, 224, 255, 0.36), transparent 70%),
+    radial-gradient(circle 68px at 84% 78%, rgba(212, 190, 255, 0.34), transparent 70%),
+    linear-gradient(155deg, #6dbbf0 0%, #7ec9e8 36%, #7da4e6 72%, #9a9be3 100%);
+}
+body.ios7.dark:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(circle 110px at 22% 28%, rgba(100, 195, 255, 0.24), transparent 72%),
+    radial-gradient(circle 120px at 74% 64%, rgba(164, 140, 255, 0.22), transparent 72%),
+    linear-gradient(155deg, #16263d 0%, #1d3654 48%, #21254a 100%);
+}
+body.ios7 .page {
+  padding: 36px max(24px, calc((100% - 760px) / 2)) 118px !important;
+}
+body.ios7 .os-top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 22px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 11.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+  z-index: 24;
+}
+body.ios7 .os-top-bar .os-bar-right { text-align: right; }
+body.ios7 .hero {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  justify-content: center;
+  padding: 8px 0 6px !important;
+  margin-bottom: 10px !important;
+  color: #ffffff !important;
+}
+body.ios7 .hero h1 {
+  font-size: 38px !important;
+  font-weight: 200 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+body.ios7 .hero .eyebrow,
+body.ios7 .hero p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+body.ios7 .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+  gap: 18px 14px !important;
+  margin-bottom: 24px !important;
+}
+body.ios7 .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+body.ios7 .tile .glyph {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 72%, #ffffff), var(--tile-custom-bg, var(--tile-accent)));
+  box-shadow: 0 5px 14px rgba(15, 35, 65, 0.2);
+}
+body.ios7 .tile .label {
+  color: #ffffff !important;
+  font-size: 11.5px;
+  font-weight: 400;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+}
+body.ios7 .homecolumns > section {
+  background: rgba(255, 255, 255, 0.44) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 18px !important;
+  color: #142230 !important;
+}
+body.ios7.dark .homecolumns > section {
+  background: rgba(22, 32, 48, 0.56) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f4f7fb !important;
+}
+body.ios7 .iosDock.visible {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  padding: 12px 24px 14px;
+  gap: 24px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.34) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.48);
+  z-index: 25;
+}
+body.ios7 .dock-tile .glyph {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
+
+/* ---------- 9. iOS 26 · Liquid Glass (Ref Image 8 + Widgets + Default/Dark/Clear/Tinted Icons) ---------- */
+body.ios26:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 68% 70% at 72% 24%, rgba(28, 72, 168, 0.86), transparent 62%),
+    radial-gradient(ellipse 75% 65% at 24% 68%, rgba(126, 224, 212, 0.88), transparent 64%),
+    radial-gradient(ellipse 60% 55% at 80% 78%, rgba(114, 178, 246, 0.82), transparent 62%),
+    linear-gradient(160deg, #b8e3e6 0%, #8ec7e6 42%, #72a9e0 76%, #9cd4ec 100%);
+}
+body.ios26.dark:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 65% 68% at 72% 24%, rgba(36, 98, 220, 0.72), transparent 64%),
+    radial-gradient(ellipse 72% 62% at 26% 70%, rgba(24, 120, 134, 0.62), transparent 64%),
+    linear-gradient(160deg, #0b192c 0%, #102846 48%, #0a1b34 100%);
+}
+body.ios26 .page {
+  padding: 36px max(24px, calc((100% - 760px) / 2)) 132px !important;
+}
+body.ios26 .os-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 18px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  z-index: 24;
+}
+body.ios26 .hero {
+  display: none !important;
+}
+body.ios26 .ios26-widgets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 560px;
+  margin: 4px auto 22px;
+}
+body.ios26 .ios26-widget {
+  border-radius: 24px;
+  padding: 16px 18px;
+  min-height: 126px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1.5px solid rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.72), 0 14px 30px rgba(10, 28, 60, 0.2);
+  backdrop-filter: blur(26px) saturate(200%);
+}
+body.ios26 .ios26-widget-weather {
+  background: linear-gradient(155deg, rgba(44, 102, 166, 0.72), rgba(62, 118, 178, 0.62));
+  color: #ffffff;
+}
+body.ios26 .ios26-w-top { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+body.ios26 .ios26-w-temp { font-size: 36px; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; }
+body.ios26 .ios26-w-sub { font-size: 12px; opacity: 0.86; }
+body.ios26 .ios26-widget-cal {
+  background: rgba(255, 255, 255, 0.88);
+  color: #16181d;
+}
+body.ios26.dark .ios26-widget-cal {
+  background: rgba(24, 30, 44, 0.76);
+  color: #f4f7fc;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+body.ios26 .ios26-w-day { font-size: 11px; font-weight: 700; color: #ff3b30; letter-spacing: .04em; }
+body.ios26 .ios26-w-num { font-size: 38px; font-weight: 300; line-height: 1.05; }
+
+body.ios26 .tiles {
+  max-width: 580px;
+  margin: 0 auto 18px !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 18px 14px !important;
+}
+body.ios26 .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+body.ios26 .tile .glyph,
+body.ios26 .dock-tile .glyph {
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: #ffffff;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 74%, #ffffff), var(--tile-custom-bg, var(--tile-accent)));
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.72), inset 0 -1px 1px rgba(255, 255, 255, 0.25), 0 8px 20px rgba(10, 30, 64, 0.24);
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body.ios26 .tile:hover .glyph,
+body.ios26 .dock-tile:hover .glyph {
+  transform: translateY(-2px) scale(1.06);
+}
+body.ios26 .tile .label {
+  color: #ffffff !important;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
+}
+
+/* iOS 26 Icon Modes: Dark, Clear (Liquid Glass), Tinted */
+body.ios26[data-ios26-icons="dark"] .tile .glyph,
+body.ios26[data-ios26-icons="dark"] .dock-tile .glyph {
+  background: linear-gradient(155deg, rgba(36, 40, 48, 0.92), rgba(16, 18, 24, 0.95));
+  color: color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 85%, #ffffff);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 10px 22px rgba(0, 0, 0, 0.44);
+}
+body.ios26[data-ios26-icons="clear"] .tile .glyph,
+body.ios26[data-ios26-icons="clear"] .dock-tile .glyph {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(20px) saturate(210%);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.8), inset 0 -2px 4px rgba(255, 255, 255, 0.18), 0 10px 24px rgba(10, 28, 60, 0.22);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+body.ios26[data-ios26-icons="tinted"] .tile .glyph,
+body.ios26[data-ios26-icons="tinted"] .dock-tile .glyph {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ios26-tint, #38bdf8) 46%, rgba(22, 26, 36, 0.76)), color-mix(in srgb, var(--ios26-tint, #38bdf8) 26%, rgba(12, 16, 26, 0.88)));
+  backdrop-filter: blur(18px) saturate(190%);
+  color: color-mix(in srgb, var(--ios26-tint, #38bdf8) 78%, #ffffff);
+  border: 1.5px solid color-mix(in srgb, var(--ios26-tint, #38bdf8) 70%, #ffffff);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 10px 24px color-mix(in srgb, var(--ios26-tint, #38bdf8) 28%, rgba(0, 0, 0, 0.42));
+}
+
+body.ios26 .ios26-search-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 auto 20px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(22px) saturate(200%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  width: fit-content;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+body.ios26 .iosDock.visible {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  gap: 16px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.24) !important;
+  backdrop-filter: blur(30px) saturate(220%);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.78), 0 16px 36px rgba(10, 26, 56, 0.26);
+  z-index: 25;
+}
+body.ios26 .dock-tile .label { display: none; }
+body.ios26 .homecolumns > section {
+  background: rgba(255, 255, 255, 0.34) !important;
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.52) !important;
+  border-radius: 22px !important;
+  color: #102034 !important;
+}
+body.ios26.dark .homecolumns > section {
+  background: rgba(18, 28, 44, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #f4f8ff !important;
+}
+
+/* ---------- 10. linOS Legacy Mix Design (Windows 8 Metro × OS X Yosemite) ---------- */
+body.legacy-era.blend:not(.has-custom-wallpaper) {
+  background:
+    linear-gradient(180deg, transparent 52%, rgba(28, 34, 48, 0.72) 100%),
+    radial-gradient(ellipse 95% 65% at 18% 22%, rgba(255, 212, 148, 0.92), transparent 62%),
+    radial-gradient(ellipse 80% 58% at 84% 18%, rgba(162, 108, 152, 0.78), transparent 64%),
+    linear-gradient(165deg, #f6c28f 0%, #e79d8e 32%, #8e7794 56%, #465066 78%, #2a3140 100%) !important;
+  background-attachment: fixed;
+}
+body.legacy-era.blend .page {
+  padding: 40px max(28px, calc((100% - 1060px) / 2)) 112px !important;
+}
+body.legacy-era.blend .os-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 112px;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 14px;
+  background: rgba(248, 244, 246, 0.74);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  color: #161618;
+  font-size: 12px;
+  z-index: 24;
+}
+body.legacy-era.blend.dark .os-top-bar {
+  background: rgba(34, 34, 40, 0.72);
+  color: #f4f4f8;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+body.legacy-era.blend .os-top-bar .os-bar-left,
+body.legacy-era.blend .os-top-bar .os-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+body.legacy-era.blend .hero {
+  background: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  border-radius: 12px !important;
+  color: #181a20 !important;
+  margin-bottom: 18px !important;
+}
+body.legacy-era.blend.dark .hero {
+  background: rgba(28, 30, 38, 0.64) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f4f5f8 !important;
+}
+body.legacy-era.blend .hero h1 {
+  font-weight: 200 !important;
+  letter-spacing: -.035em;
+}
+body.legacy-era.blend .profile-chip {
+  display: flex !important;
+  color: inherit !important;
+}
+/* Exact Windows 8 Metro Live Tile Grid floating over OS X Yosemite Sunset */
+body.legacy-era.blend .tiles {
+  width: min(100%, 1060px);
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)) !important;
+  grid-auto-rows: 56px;
+  grid-auto-flow: row dense;
+  gap: 6px !important;
+  margin: 0 0 26px !important;
+}
+body.legacy-era.blend .tile:not(.dock-tile) {
+  position: relative;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 92%, rgba(255, 255, 255, 0.08)) !important;
+  color: #ffffff !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 20, 35, 0.22) !important;
+  transition: filter .14s ease, transform .14s ease;
+}
+body.legacy-era.blend .tile:not(.dock-tile):hover {
+  filter: brightness(1.12);
+  transform: scale(1.018);
+  z-index: 2;
+}
+body.legacy-era.blend .tile:not(.dock-tile) .glyph {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  line-height: 1;
+  font-size: 34px;
+  color: #ffffff !important;
+  background: transparent !important;
+  transform: translateY(-7px);
+}
+body.legacy-era.blend .tile:not(.dock-tile) .label {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #ffffff !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.legacy-era.blend .tile[data-metro-size="small"]:not(.dock-tile) .glyph { font-size: 22px; transform: none; }
+body.legacy-era.blend .tile[data-metro-size="small"]:not(.dock-tile) .label { display: none; }
+body.legacy-era.blend .tile[data-metro-size="large"]:not(.dock-tile) .glyph { font-size: 38px; transform: translateY(-7px); }
+body.legacy-era.blend .tile[data-metro-size="huge"]:not(.dock-tile) .glyph { font-size: 64px; transform: translateY(-10px); }
+body.legacy-era.blend .tile[data-metro-size="huge"]:not(.dock-tile) .label { left: 14px; bottom: 12px; font-size: 13.5px; }
+body.legacy-era.blend .tile.create-tile {
+  grid-column: span 2;
+  grid-row: span 2;
+  background: rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(16px);
+  border: 1.5px dashed rgba(255, 255, 255, 0.58) !important;
+}
+body.legacy-era.blend .tile.live-date .glyph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+body.legacy-era.blend .tile.live-date .date-number { font-size: 38px; font-weight: 300; line-height: 1; }
+body.legacy-era.blend .tile.live-date .date-weekday { font-size: 11px; }
+
+/* OS X Yosemite Frosted Columns */
+body.legacy-era.blend .homecolumns > section {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  border-radius: 10px !important;
+  color: #181a20 !important;
+}
+body.legacy-era.blend.dark .homecolumns > section {
+  background: rgba(28, 30, 38, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f4f5f8 !important;
+}
+/* OS X Yosemite 2D Frosted Bottom Dock */
+body.legacy-era.blend .iosDock.visible {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  gap: 12px;
+  border-radius: 10px 10px 0 0;
+  background: rgba(238, 240, 246, 0.56) !important;
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-bottom: 0;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.26);
+  z-index: 25;
+}
+body.legacy-era.blend.dark .iosDock.visible {
+  background: rgba(34, 36, 44, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.legacy-era.blend .dock-tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+body.legacy-era.blend .dock-tile .glyph {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: #ffffff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 84%, #ffffff), var(--tile-custom-bg, var(--tile-accent)));
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+}
+body.legacy-era.blend .dock-tile::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: #1b1d22;
+  margin-top: 3px;
+}
+body.legacy-era.blend.dark .dock-tile::after { background: #ffffff; }
+body.legacy-era.blend .dock-tile .label { display: none; }
+
+/* ==========================================================================
+   Windows 11 Fluent (Ref Image 1) & Windows 7 Aero Glass (Ref Image 2)
+   ========================================================================== */
+
+/* ---------- Windows 11 Fluent: Bloom Wallpaper + Unified Centered Start Menu ---------- */
+body.fluent:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 36% 42% at 52% 38%, rgba(16, 108, 248, 0.92), rgba(22, 128, 255, 0.45) 52%, transparent 72%),
+    radial-gradient(ellipse 34% 40% at 35% 60%, rgba(28, 146, 255, 0.85), rgba(14, 96, 232, 0.38) 54%, transparent 74%),
+    radial-gradient(ellipse 32% 38% at 68% 64%, rgba(12, 76, 212, 0.88), rgba(18, 112, 240, 0.35) 54%, transparent 72%),
+    radial-gradient(ellipse 52% 46% at 50% 48%, rgba(74, 174, 255, 0.52), transparent 70%),
+    linear-gradient(155deg, #c2daf2 0%, #dceaf8 48%, #b8d3ee 100%) !important;
+  background-attachment: fixed;
+}
+body.fluent.dark:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 36% 42% at 52% 38%, rgba(20, 118, 255, 0.78), rgba(10, 62, 175, 0.38) 54%, transparent 74%),
+    radial-gradient(ellipse 34% 40% at 35% 60%, rgba(16, 98, 230, 0.72), transparent 72%),
+    radial-gradient(ellipse 32% 38% at 68% 64%, rgba(10, 56, 168, 0.78), transparent 72%),
+    linear-gradient(155deg, #060e1c 0%, #0b1830 50%, #071020 100%) !important;
+  background-attachment: fixed;
+}
+body.fluent .page {
+  padding: 26px 20px 68px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+}
+body.fluent .ios26-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 640px);
+  padding: 22px 26px 10px;
+  background: rgba(243, 247, 253, 0.88);
+  backdrop-filter: blur(34px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -2px 24px rgba(10, 28, 64, 0.08);
+  order: 1;
+}
+body.fluent.dark .ios26-widgets {
+  background: rgba(32, 34, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.fluent .win11-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 2px solid #0067c0;
+  background: #ffffff;
+  color: #5c6573;
+  font-size: 13px;
+  cursor: text;
+  text-align: left;
+}
+body.fluent.dark .win11-search-bar {
+  background: rgba(22, 24, 30, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+  border-bottom-color: #60cdff;
+  color: #b4becd;
+}
+body.fluent .win11-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #1a202c;
+}
+body.fluent.dark .win11-section-row { color: #f2f5fa; }
+body.fluent .win11-pill-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  color: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+body.fluent.dark .win11-pill-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.fluent .tiles {
+  width: min(100%, 640px) !important;
+  margin: 0 !important;
+  padding: 6px 22px 16px !important;
+  background: rgba(243, 247, 253, 0.88) !important;
+  backdrop-filter: blur(34px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+  order: 2;
+}
+body.fluent.dark .tiles {
+  background: rgba(32, 34, 42, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body.fluent .tile {
+  height: 78px !important;
+  padding: 8px 4px !important;
+  gap: 6px;
+}
+body.fluent .tile .glyph {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+body.fluent .tile .label { font-size: 11px; }
+body.fluent .homecolumns {
+  width: min(100%, 640px) !important;
+  max-width: 640px !important;
+  margin: 0 !important;
+  padding: 8px 26px 18px;
+  background: rgba(243, 247, 253, 0.88);
+  backdrop-filter: blur(34px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-top: 0;
+  border-bottom: 0;
+  gap: 14px !important;
+  order: 3;
+}
+body.fluent.dark .homecolumns {
+  background: rgba(32, 34, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.fluent .homecolumns > section {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.fluent .hero {
+  width: min(100%, 640px) !important;
+  height: 52px !important;
+  margin: 0 !important;
+  padding: 0 26px !important;
+  background: rgba(232, 238, 248, 0.92) !important;
+  backdrop-filter: blur(34px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+  border-radius: 0 0 10px 10px !important;
+  box-shadow: 0 22px 54px rgba(10, 28, 64, 0.24) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  order: 4;
+}
+body.fluent.dark .hero {
+  background: rgba(24, 26, 34, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.fluent .hero > div:first-child { display: none; }
+body.fluent .hero .profile-chip { display: flex !important; font-size: 12.5px; font-weight: 500; }
+body.fluent .fluent-tray-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  font-size: 11px;
+}
+body.fluent .fluent-tray-clock b { font-weight: 600; font-size: 11.5px; }
+
+/* ---------- Windows 7 Aero Glass (Ref Image 2): Harmony Wallpaper, Glass Windows & Superbar ---------- */
+body.aero:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 90% 60% at 24% 18%, rgba(164, 238, 255, 0.72), transparent 60%),
+    radial-gradient(ellipse 75% 55% at 78% 78%, rgba(18, 152, 224, 0.72), transparent 62%),
+    linear-gradient(132deg, #42c5f2 0%, #1c9be0 38%, #0e72c4 70%, #1ba4df 100%) !important;
+  background-attachment: fixed;
+}
+body.aero.dark:not(.has-custom-wallpaper) {
+  background:
+    radial-gradient(ellipse 85% 55% at 24% 18%, rgba(56, 174, 232, 0.38), transparent 62%),
+    linear-gradient(135deg, #0b243d 0%, #0e3860 52%, #091d34 100%) !important;
+  background-attachment: fixed;
+}
+body.aero .page {
+  padding: 20px 26px 68px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-rows: auto auto 1fr;
+  gap: 16px 22px;
+  align-items: start;
+}
+body.aero .hero {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 !important;
+  padding: 36px 20px 18px !important;
+  position: relative;
+  background: linear-gradient(135deg, rgba(210, 240, 255, 0.56), rgba(118, 186, 232, 0.38) 48%, rgba(226, 246, 255, 0.52)) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(16, 54, 92, 0.55) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.76), 0 12px 32px rgba(8, 36, 70, 0.34) !important;
+  color: #0e2438 !important;
+}
+body.aero .hero::before {
+  content: "TeOS Browser — Windows Aero";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #082038;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(180, 224, 255, 0.12) 100%);
+  border-radius: 7px 7px 0 0;
+}
+body.aero .hero::after {
+  content: "—   □   ×";
+  position: absolute;
+  top: 0;
+  right: 10px;
+  height: 20px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(180deg, #f39a8e 0%, #d44234 52%, #b8291d 100%);
+  border: 1px solid rgba(80, 20, 14, 0.65);
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 6px rgba(220, 50, 35, 0.45);
+}
+body.aero .tiles {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 !important;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+  gap: 14px !important;
+}
+body.aero .tile {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  height: auto !important;
+  padding: 8px 6px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+body.aero .tile:hover {
+  background: linear-gradient(180deg, rgba(220, 244, 255, 0.45), rgba(154, 214, 248, 0.35)) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(8, 40, 80, 0.22) !important;
+  transform: none !important;
+}
+body.aero .tile .glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 62%, #ffffff) 0%, var(--tile-custom-bg, var(--tile-accent)) 50%, color-mix(in srgb, var(--tile-custom-bg, var(--tile-accent)) 76%, #000000) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 14px rgba(8, 36, 68, 0.36);
+}
+body.aero .tile .label {
+  color: #ffffff !important;
+  font-size: 11.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+body.aero .homecolumns {
+  grid-column: 1;
+  grid-row: 3;
+  max-width: none !important;
+  margin: 0 !important;
+}
+body.aero .homecolumns > section {
+  background: linear-gradient(135deg, rgba(206, 238, 255, 0.56), rgba(118, 186, 232, 0.42)) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(16, 54, 92, 0.52) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 10px 26px rgba(8, 36, 70, 0.28) !important;
+  padding: 8px !important;
+}
+body.aero .homecolumns .sectionheading {
+  color: #092038 !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+  padding: 2px 6px 6px;
+}
+body.aero #frequent,
+body.aero #saved {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(28, 72, 114, 0.35);
+  border-radius: 4px;
+  padding: 4px;
+  color: #12202e;
+}
+/* Windows 7 Desktop Gadgets (Right Sidebar) */
+body.aero .ios26-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+body.aero .aero-clock-gadget {
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.52), rgba(160, 212, 245, 0.34));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 24px rgba(8, 36, 70, 0.26);
+  display: grid;
+  place-items: center;
+}
+body.aero .aero-clock-face {
+  width: 126px;
+  height: 126px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #e6eff7 75%, #c5d6e6 100%);
+  border: 5px solid rgba(40, 74, 110, 0.72);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #162638;
+}
+body.aero .aero-clock-time { font-size: 24px; font-weight: 600; }
+body.aero .aero-clock-day { font-size: 11px; color: #4a6278; text-transform: capitalize; }
+body.aero .aero-sticky-note {
+  padding: 14px;
+  min-height: 108px;
+  background: linear-gradient(180deg, #fff9a8 0%, #fef184 100%);
+  border: 1px solid #d6c55a;
+  border-top: 14px solid #f2e066;
+  box-shadow: 0 8px 18px rgba(8, 32, 60, 0.26);
+  color: #2c2810;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+/* Windows 7 Aero Glass Superbar (Taskbar) */
+body.aero .os-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  padding: 0 0 0 10px;
+  background: linear-gradient(180deg, rgba(168, 224, 252, 0.62) 0%, rgba(34, 114, 168, 0.78) 48%, rgba(16, 74, 122, 0.88) 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border-top: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 -2px 14px rgba(0, 24, 52, 0.35);
+  color: #ffffff;
+  z-index: 25;
+}
+body.aero .aero-start-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: radial-gradient(circle at 35% 24%, #82e0ff 0%, #1c85d8 48%, #0a427a 100%);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85), 0 0 12px rgba(90, 205, 255, 0.75);
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-template-rows: repeat(2, 6px);
+  gap: 2px;
+  place-content: center;
+  cursor: pointer;
+}
+body.aero .aero-start-orb span:nth-child(1) { background: #f25022; border-radius: 1px; }
+body.aero .aero-start-orb span:nth-child(2) { background: #7fba00; border-radius: 1px; }
+body.aero .aero-start-orb span:nth-child(3) { background: #00a4ef; border-radius: 1px; }
+body.aero .aero-start-orb span:nth-child(4) { background: #ffb900; border-radius: 1px; }
+body.aero .aero-tb-apps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+body.aero .aero-tb-item {
+  width: 44px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08));
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+body.aero .aero-tb-item.active {
+  background: linear-gradient(180deg, rgba(214, 242, 255, 0.65), rgba(114, 192, 244, 0.48));
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 10px rgba(120, 214, 255, 0.55);
+}
+body.aero .aero-tb-tray {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  font-size: 11.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+body.aero .aero-tray-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  font-size: 11px;
+}
+body.aero .aero-show-desktop {
+  width: 14px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.14));
+  border-left: 1px solid rgba(255, 255, 255, 0.65);
 }

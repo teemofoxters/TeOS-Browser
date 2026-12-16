@@ -49,6 +49,7 @@
   <div id="pageBackdrop" class="page-backdrop hidden" aria-hidden="true"></div>
 
   <main id="start" class="page hidden">
+    <div id="osTopBar" class="os-top-bar" aria-hidden="true"></div>
     <section class="hero">
       <div>
         <div class="eyebrow" id="today"></div>
@@ -58,11 +59,13 @@
       <div class="linmark">TeOS<span>.</span></div>
       <div class="profile-chip"><span class="profile-avatar">T</span><span>Профиль TeOS</span></div>
     </section>
+    <div id="ios26Widgets" class="ios26-widgets" aria-hidden="true"></div>
     <div id="folderToolbar" class="folder-toolbar" hidden>
       <button id="createFolderButton" class="folder-create" data-i18n="createFolder">＋ Создать папку</button>
       <span data-i18n="folderHint">Соберите приложения и закладки в папки</span>
     </div>
     <section id="tiles" class="tiles"></section>
+    <button type="button" id="ios26SearchPill" class="ios26-search-pill">⌕ Search</button>
     <nav id="iosDock" class="iosDock" aria-label="Dock"></nav>
     <div class="homecolumns">
       <section>
@@ -74,6 +77,7 @@
         <div id="saved"></div>
       </section>
     </div>
+    <div id="osTaskbar" class="os-taskbar" aria-hidden="true"></div>
   </main>
 
   <section id="panel" class="panel hidden"></section>
@@ -98,9 +102,9 @@
       <div id="legacyBanner" class="legacy-banner" hidden>
         <div>
           <b>linOS 1.0 · TeOS Legacy</b>
-          <span>One System. Every Era — debug-выбор тем активен</span>
+          <span data-i18n="legacyBannerSub">One System. Every Era — debug-выбор тем активен</span>
         </div>
-        <button type="button" id="exitLegacyBtn" class="appearance-button">Вернуться в TeOS</button>
+        <button type="button" id="exitLegacyBtn" class="appearance-button" data-i18n="exitLegacyBtn">Вернуться в TeOS</button>
       </div>
       <label class="fieldlabel" for="language" data-i18n="languageLabel">Язык интерфейса</label>
       <select id="language">
@@ -113,16 +117,16 @@
       <div class="style-header-row">
         <label class="fieldlabel" data-i18n="interfaceStyle">Стиль интерфейса</label>
         <div class="style-header-actions">
-          <button type="button" id="themeInspectorBtn" class="appearance-button">🎛 Настройки тем</button>
+          <button type="button" id="themeInspectorBtn" class="appearance-button" data-i18n="themeInspectorBtn">🎛 Настройки тем</button>
           <button type="button" id="randomThemeBtn" class="appearance-button" data-i18n="randomThemeBtn">🎲 Случайная тема</button>
         </div>
       </div>
       <div id="styles" class="stylechoices"></div>
       <div id="classicBannerRow" class="classic-banner-row" hidden>
-        <label class="fieldlabel" for="classicBannerSelect">Надпись в меню Win Classic</label>
+        <label class="fieldlabel" for="classicBannerSelect" data-i18n="classicBannerLabel">Надпись в меню Win Classic</label>
         <select id="classicBannerSelect">
           <option value="Windows 2000 Pro">Windows 2000 Pro</option>
-          <option value="__browser__">Браузер (TeOS Browser)</option>
+          <option value="__browser__" data-i18n="classicBannerBrowser">Браузер (TeOS Browser)</option>
           <option value="Windows 95">Windows 95</option>
           <option value="Windows 98">Windows 98</option>
           <option value="Windows ME">Windows ME</option>
@@ -132,6 +136,37 @@
           <option value="Windows Vista Classic">Windows Vista Classic</option>
           <option value="Windows 7 Classic">Windows 7 Classic</option>
         </select>
+      </div>
+      <div id="md3PaletteRow" class="md3-palette-row" hidden>
+        <label class="fieldlabel" data-i18n="md3PaletteLabel">Цветовая палитра Material Design 3</label>
+        <div id="md3PaletteChoices" class="md3-palette-choices">
+          <button type="button" class="md3-pal-btn" data-md3-palette="violet"><span style="background:#6750a4"></span><em data-i18n="palViolet" style="font-style:normal">Лаванда</em></button>
+          <button type="button" class="md3-pal-btn" data-md3-palette="ocean"><span style="background:#0061a4"></span><em data-i18n="palOcean" style="font-style:normal">Океан</em></button>
+          <button type="button" class="md3-pal-btn" data-md3-palette="emerald"><span style="background:#2b6b3e"></span><em data-i18n="palEmerald" style="font-style:normal">Изумруд</em></button>
+          <button type="button" class="md3-pal-btn" data-md3-palette="rose"><span style="background:#9c3959"></span><em data-i18n="palRose" style="font-style:normal">Роза</em></button>
+          <button type="button" class="md3-pal-btn" data-md3-palette="amber"><span style="background:#8c4f00"></span><em data-i18n="palAmber" style="font-style:normal">Янтарь</em></button>
+          <button type="button" class="md3-pal-btn" data-md3-palette="mono"><span style="background:#46464f"></span><em data-i18n="palMono" style="font-style:normal">Графит</em></button>
+        </div>
+      </div>
+      <div id="ios26IconRow" class="ios26-icon-row" hidden>
+        <label class="fieldlabel" data-i18n="ios26IconLabel">Стиль иконок iOS 26 · Liquid Glass</label>
+        <div id="ios26IconChoices" class="md3-palette-choices">
+          <button type="button" class="md3-pal-btn" data-ios26-mode="default"><span style="background:linear-gradient(135deg,#34c759,#007aff)"></span><em data-i18n="ios26Default" style="font-style:normal">Обычные</em></button>
+          <button type="button" class="md3-pal-btn" data-ios26-mode="dark"><span style="background:#1c1f26"></span><em data-i18n="ios26Dark" style="font-style:normal">Тёмные</em></button>
+          <button type="button" class="md3-pal-btn" data-ios26-mode="clear"><span style="background:rgba(255,255,255,0.65);border:1px solid #94a3b8"></span><em data-i18n="ios26Clear" style="font-style:normal">Прозрачные</em></button>
+          <button type="button" class="md3-pal-btn" data-ios26-mode="tinted"><span style="background:var(--ios26-tint,#38bdf8)"></span><em data-i18n="ios26Tinted" style="font-style:normal">Цветные</em></button>
+        </div>
+        <div id="ios26TintRow" class="ios26-tint-row">
+          <label class="color-control"><input id="ios26TintColor" type="color" value="#38bdf8"><span data-i18n="ios26TintColor">Цвет иконок</span></label>
+          <div id="ios26TintSwatches" class="ios26-swatches">
+            <button type="button" class="ios26-swatch" data-tint="#38bdf8" style="background:#38bdf8" title="Небесный"></button>
+            <button type="button" class="ios26-swatch" data-tint="#a855f7" style="background:#a855f7" title="Фиолетовый"></button>
+            <button type="button" class="ios26-swatch" data-tint="#fb7185" style="background:#fb7185" title="Коралловый"></button>
+            <button type="button" class="ios26-swatch" data-tint="#34d399" style="background:#34d399" title="Изумрудный"></button>
+            <button type="button" class="ios26-swatch" data-tint="#fbbf24" style="background:#fbbf24" title="Золотой"></button>
+            <button type="button" class="ios26-swatch" data-tint="#f8fafc" style="background:#f8fafc" title="Ледяной"></button>
+          </div>
+        </div>
       </div>
       <section class="wallpaper-section">
         <div class="customize-heading"><h3 data-i18n="wallpaperTitle">Обои стиля</h3><p data-i18n="wallpaperDesc">Настройте фон отдельно для каждой темы.</p></div>
@@ -168,28 +203,39 @@
       </section>
       <div class="privacyNote" data-i18n="privacyNote">История и закладки остаются на этом устройстве. Приватные вкладки не записываются в историю.</div>
       <button id="clearData" class="danger" data-i18n="clearHistoryBtn">Очистить историю посещений</button>
-      <footer id="settingsFooter">TeOS Browser 0.9 Release · Chromium</footer>
+      <footer id="settingsFooter">TeOS Browser 1.0 (X) · Chromium</footer>
     </section>
     <section id="settingsProfiles" class="settings-view profiles-page" hidden>
       <p class="about-lead" data-i18n="profilesDesc">Отдельные настройки, история и сеансы сайтов</p>
       <div id="profileList"></div>
       <button id="openAccount" class="appearance-button" data-i18n="signInAccount">Войти в аккаунт TeOS Browser</button>
+      <section class="profile-portability">
+        <div class="customize-heading">
+          <h3 data-i18n="profilePortabilityTitle">Перенос профиля (TeOS 1.0)</h3>
+          <p data-i18n="profilePortabilityDesc">Сохраните тему эпохи, закладки, базовые настройки и состояние TeOS Legacy в один файл .teosprofile.</p>
+        </div>
+        <div class="account-actions">
+          <button type="button" id="exportProfileBtn" class="appearance-button" data-i18n="exportProfileBtn">⬇ Экспорт профиля (.teosprofile)</button>
+          <button type="button" id="importProfileBtn" class="appearance-button" data-i18n="importProfileBtn">⬆ Импорт профиля (.teosprofile)</button>
+        </div>
+      </section>
       <label class="fieldlabel" for="profileName" data-i18n="newProfile">Новый профиль</label>
       <div class="profile-create"><input id="profileName" maxlength="32" data-i18n-placeholder="profilePlaceholder" placeholder="Например, Работа"><button id="createProfile" class="primary" data-i18n="createBtn">Создать</button></div>
       <button id="guestProfile" class="appearance-button" data-i18n="guestBtn">Продолжить как гость</button>
     </section>
     <section id="settingsAbout" class="settings-view about-page" hidden>
       <div class="about-mark" id="aboutMark" title="TeOS">TeOS<span>.</span></div>
-      <span id="insiderBadge" class="insider-badge" hidden>Dev Preview Insider 🏆</span>
-      <h3 id="aboutRelease">TeOS Browser 0.9 Release</h3>
+      <span id="insiderBadge" class="insider-badge" data-no-legacy-replace="true" hidden>TeOS Browser X RELEASE!!!</span>
+      <h3 id="aboutRelease">TeOS Browser 1.0 (X)</h3>
       <p class="about-lead" id="aboutLead" data-i18n="aboutLead">Самостоятельный браузер экосистемы TeOS для повседневной работы в интернете.</p>
       <dl class="about-facts">
-        <div><dt data-i18n="aboutVersionLabel">Версия</dt><dd id="aboutVersion">0.9 Release</dd></div>
-        <div><dt data-i18n="aboutReleaseLabel">Релиз</dt><dd id="aboutReleaseRow">Release</dd></div>
+        <div><dt data-i18n="aboutVersionLabel">Версия</dt><dd id="aboutVersion">1.0 (X)</dd></div>
+        <div><dt data-i18n="aboutReleaseLabel">Релиз</dt><dd id="aboutReleaseRow">1.0 Final · X</dd></div>
         <div><dt data-i18n="aboutPlatformLabel">Платформа</dt><dd id="aboutPlatform">—</dd></div>
         <div><dt data-i18n="aboutCodenameLabel">Кодовое имя этой сборки</dt><dd id="aboutCodename">—</dd></div>
         <div><dt data-i18n="aboutEngineLabel">Движок</dt><dd>Chromium · Blink</dd></div>
       </dl>
+      <button type="button" id="openWhatsNewBtn" class="appearance-button" data-i18n="openWhatsNewBtn" style="width:100%;margin-bottom:8px">✨ Что нового в X</button>
       <div class="about-copy">
         <h4 data-i18n="aboutWhatTitle">Что это</h4>
         <p id="aboutWhatBody" data-i18n="aboutWhatBody">TeOS Browser объединяет браузерный движок Chromium с собственным интерфейсом, стартовой страницей и коллекцией из 12 тем оформления.</p>
@@ -241,34 +287,34 @@
   </dialog>
 
   <dialog id="realAdminDialog" class="compact-dialog">
-    <div class="dialoghead"><div><h2>🛡 TeOS Admin Panel</h2><p>Системный спуфинг, ОЗУ браузера и характеристики ПК</p></div><button class="icon" id="closeRealAdmin">×</button></div>
+    <div class="dialoghead"><div><h2>🛡 TeOS Admin Panel</h2><p data-i18n="adminSubtitle">Системный спуфинг, ОЗУ браузера и характеристики ПК</p></div><button class="icon" id="closeRealAdmin">×</button></div>
     <section id="adminLockView">
-      <label class="fieldlabel" for="adminPasswordInput">Пароль администратора</label>
-      <input id="adminPasswordInput" type="password" autocomplete="off" placeholder="Введите пароль…">
+      <label class="fieldlabel" for="adminPasswordInput" data-i18n="adminPasswordLabel">Пароль администратора</label>
+      <input id="adminPasswordInput" type="password" autocomplete="off" data-i18n-placeholder="adminPasswordPlaceholder" placeholder="Введите пароль…">
       <div id="adminPasswordError" class="theme-unlock-error" role="status"></div>
       <div class="account-actions">
         <button type="button" id="cancelRealAdmin" class="appearance-button" data-i18n="cancelBtn">Отмена</button>
-        <button type="button" id="submitRealAdmin" class="primary">Войти</button>
+        <button type="button" id="submitRealAdmin" class="primary" data-i18n="adminEnterBtn">Войти</button>
       </div>
     </section>
     <section id="adminUnlockedView" hidden>
-      <label class="fieldlabel" for="spoofPlatformSelect">Спуфинг ОС (User-Agent и системный режим)</label>
+      <label class="fieldlabel" for="spoofPlatformSelect" data-i18n="adminSpoofLabel">Спуфинг ОС (User-Agent и системный режим)</label>
       <select id="spoofPlatformSelect">
-        <option value="">Авто (реальная ОС)</option>
+        <option value="" data-i18n="adminSpoofAuto">Авто (реальная ОС)</option>
         <option value="darwin">macOS (Macintosh)</option>
         <option value="win32">Windows (Win64)</option>
         <option value="linux">Linux (X11)</option>
       </select>
       <div class="admin-section-head">
-        <label class="fieldlabel">Потребление браузера сейчас</label>
-        <button type="button" id="refreshStatsBtn" class="textbutton">↻ Обновить</button>
+        <label class="fieldlabel" data-i18n="adminUsageLabel">Потребление браузера сейчас</label>
+        <button type="button" id="refreshStatsBtn" class="textbutton" data-i18n="adminRefreshBtn">↻ Обновить</button>
       </div>
       <div class="admin-metrics-grid">
-        <div class="admin-metric-card"><span class="admin-metric-val" id="adminRamValue">—</span><span class="admin-metric-lbl">ОЗУ браузера</span></div>
-        <div class="admin-metric-card"><span class="admin-metric-val" id="adminProcsValue">—</span><span class="admin-metric-lbl">Процессы</span></div>
+        <div class="admin-metric-card"><span class="admin-metric-val" id="adminRamValue">—</span><span class="admin-metric-lbl" data-i18n="adminRamLabel">ОЗУ браузера</span></div>
+        <div class="admin-metric-card"><span class="admin-metric-val" id="adminProcsValue">—</span><span class="admin-metric-lbl" data-i18n="adminProcsLabel">Процессы</span></div>
         <div class="admin-metric-card"><span class="admin-metric-val" id="adminCpuValue">—</span><span class="admin-metric-lbl">CPU</span></div>
       </div>
-      <label class="fieldlabel">Характеристики ПК</label>
+      <label class="fieldlabel" data-i18n="adminSpecsLabel">Характеристики ПК</label>
       <dl id="adminPcSpecs" class="about-facts"></dl>
     </section>
   </dialog>
@@ -368,33 +414,33 @@
 
   <dialog id="themeInspectorDialog" class="compact-dialog inspector-dialog" data-no-legacy-replace="true">
     <div class="dialoghead">
-      <div><h2>Настройки тем (оригиналы)</h2><p>Оригинальные названия и описания всех тем без замен TeOS → linOS</p></div>
+      <div><h2 data-i18n="themeInspectorTitle">Настройки тем (оригиналы)</h2><p data-i18n="themeInspectorDesc">Оригинальные названия и описания всех тем без замен TeOS → linOS</p></div>
       <button class="icon" id="closeThemeInspector">×</button>
     </div>
     <div id="themeInspectorList" class="theme-inspector-list"></div>
   </dialog>
 
   <div id="homeContextMenu" class="home-context-menu hidden" role="menu">
-    <button type="button" class="menu-item" data-home-ctx="personalize"><span class="menu-icon">🎨</span><span class="menu-label">Персонализация…</span></button>
-    <button type="button" class="menu-item" data-home-ctx="create-tile"><span class="menu-icon">＋</span><span class="menu-label">Создать плитку</span></button>
+    <button type="button" class="menu-item" data-home-ctx="personalize"><span class="menu-icon">🎨</span><span class="menu-label" data-i18n="ctxPersonalize">Персонализация…</span></button>
+    <button type="button" class="menu-item" data-home-ctx="create-tile"><span class="menu-icon">＋</span><span class="menu-label" data-i18n="ctxCreateTile">Создать плитку</span></button>
     <div class="menu-sep"></div>
-    <button type="button" class="menu-item" data-home-ctx="refresh"><span class="menu-icon">↻</span><span class="menu-label">Обновить стартовую</span></button>
-    <button type="button" class="menu-item" data-home-ctx="settings"><span class="menu-icon">⚙</span><span class="menu-label">Все настройки</span></button>
+    <button type="button" class="menu-item" data-home-ctx="refresh"><span class="menu-icon">↻</span><span class="menu-label" data-i18n="ctxRefreshHome">Обновить стартовую</span></button>
+    <button type="button" class="menu-item" data-home-ctx="settings"><span class="menu-icon">⚙</span><span class="menu-label" data-i18n="ctxAllSettings">Все настройки</span></button>
   </div>
 
   <dialog id="personalizeDialog" class="compact-dialog personalize-dialog">
     <div class="dialoghead">
-      <div><h2>Персонализация</h2><p>Цвет, обои и фото для текущей темы</p></div>
+      <div><h2 data-i18n="personalizeTitle">Персонализация</h2><p data-i18n="personalizeDesc">Цвет, обои и фото для текущей темы</p></div>
       <button class="icon" id="closePersonalize">×</button>
     </div>
     <div id="personalizePreview" class="personalize-preview">
-      <span>Предпросмотр фона</span>
+      <span data-i18n="personalizePreview">Предпросмотр фона</span>
     </div>
-    <label class="fieldlabel" for="personalizeTheme">Тема оформления</label>
+    <label class="fieldlabel" for="personalizeTheme" data-i18n="personalizeTheme">Тема оформления</label>
     <select id="personalizeTheme"></select>
-    <label class="fieldlabel">Цвет фона</label>
+    <label class="fieldlabel" data-i18n="bgColor">Цвет фона</label>
     <div class="personalize-color-row">
-      <label class="color-control"><input id="personalizeColor" type="color" value="#3b6ea5"><span>Выбрать цвет</span></label>
+      <label class="color-control"><input id="personalizeColor" type="color" value="#3b6ea5"><span data-i18n="personalizePickColor">Выбрать цвет</span></label>
       <div class="personalize-swatches">
         <button type="button" class="swatch-dot" data-swatch="#3b6ea5" style="background:#3b6ea5" title="Windows Classic"></button>
         <button type="button" class="swatch-dot" data-swatch="#008080" style="background:#008080" title="Windows 95 Teal"></button>
@@ -404,12 +450,30 @@
         <button type="button" class="swatch-dot" data-swatch="#f2f0e9" style="background:#f2f0e9" title="Paper"></button>
       </div>
     </div>
-    <label class="fieldlabel">Обои и фото</label>
+    <label class="fieldlabel" data-i18n="personalizeWallpaper">Обои и фото</label>
     <div class="personalize-photo-row">
-      <button type="button" id="personalizeImageBtn" class="primary">🖼 Выбрать фото / обои…</button>
-      <button type="button" id="personalizeResetBtn" class="appearance-button">Сбросить</button>
+      <button type="button" id="personalizeImageBtn" class="primary" data-i18n="personalizeChoosePhoto">🖼 Выбрать фото / обои…</button>
+      <button type="button" id="personalizeResetBtn" class="appearance-button" data-i18n="reset">Сбросить</button>
     </div>
-    <label class="switchrow"><span>Тёмная тема</span> <input id="personalizeDark" type="checkbox"><span class="switch"></span></label>
+    <label class="switchrow"><span data-i18n="darkMode">Тёмная тема</span> <input id="personalizeDark" type="checkbox"><span class="switch"></span></label>
+  </dialog>
+
+  <dialog id="whatsNewDialog" class="compact-dialog whats-new-dialog">
+    <div class="whats-new-hero">
+      <div class="whats-new-badge">TeOS Browser 1.0 (X)</div>
+      <h2 data-i18n="whatsNewTitle">What's New in X</h2>
+      <p data-i18n="whatsNewLead">Финальный релиз TeOS Browser 1.0 (X) — эволюция от 0.8/0.9 к 1.0.</p>
+    </div>
+    <ul class="whats-new-list">
+      <li data-i18n="whatsNewItem1">14 отполированных эпох: Material Design 3 Expressive, iOS 26 Liquid Glass, Windows Fluent/Aero/8/Classic, OS X Mavericks/Yosemite, Mac OS 9, SerenityOS и режим TeOS Legacy.</li>
+      <li data-i18n="whatsNewItem2">Перенос профиля (.teosprofile): экспорт и импорт темы, закладок, настроек и режима Legacy в один файл для будущей ОС TeOS 1.0.</li>
+      <li data-i18n="whatsNewItem3">Единая навигация и персонализация: стабильные боковые панели справа, быстрая персонализация по ПКМ на главной и 5 языков интерфейса.</li>
+    </ul>
+    <label class="fieldlabel" data-i18n="whatsNewPickTheme">Выберите стартовую эпоху</label>
+    <div id="whatsNewThemes" class="whats-new-themes"></div>
+    <div class="account-actions">
+      <button type="button" id="closeWhatsNew" class="primary" data-i18n="whatsNewStartBtn">Начать работу в TeOS Browser 1.0 (X)</button>
+    </div>
   </dialog>
 
   <dialog id="customUrlDialog" class="compact-dialog">

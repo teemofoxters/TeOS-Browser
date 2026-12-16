@@ -1,15 +1,49 @@
-# TeOS Browser 0.8.5 SP1
+# TeOS Browser 1.0 (X)
 
-TeOS Browser is an independent desktop browser built with Electron and bundled Chromium. It includes 12 themes: Windows 8 Classic, Windows 8 Reborn, Windows Classic, Windows Aero, Windows Fluent, OS X Mavericks, OS X Yosemite, Mac OS 9, iOS 7, iOS 26 Liquid Glass, Light Design, and password-locked Material Design 3 Beta — each with its own start screen, customization options, and theme-matched browser menu.
+**TeOS Browser 1.0 (X)** (`TeOS_X_1.0`) — самостоятельный кроссплатформенный десктоп-браузер экосистемы **TeOS** на базе Electron и Chromium с коллекцией из **14 переработанных эпох дизайна** и полной поддержкой 5 языков.
 
-Websites see the product token `TeOSBrowser/<version>` alongside Chromium identifiers. Existing linOS Browser profile data is copied forward on first launch.
+## Основные возможности 1.0 (X)
 
-## Build
+- **14 аутентичных эпох интерфейса:**
+  - **Windows 8 Classic** и **Windows 8 Reborn** — плитки с центрированными иконками, 4 размерами (`Маленькая`, `Средняя`, `Большая`, `Огромная`), живым календарём и Charms Bar / Центром действий.
+  - **Windows Classic** — рабочий стол Windows 2000 с иконками слева, рельефными окнами, нижней панелью задач, кнопкой **Start** и выбором баннера эпохи (`Windows 95/98/ME/2000/XP/Server 2003/Vista Classic/7 Classic`).
+  - **SerenityOS** — классический ретро-рабочий стол в терракотовой палитре SerenityOS.
+  - **Windows 7 Aero** — обои Harmony, стеклянные окна Aero Glass с красной кнопкой закрытия, гаджеты (часы и стикер) и стеклянный Superbar с кнопкой Start Orb и меню «Пуск».
+  - **Windows 11 Fluent** — обои Bloom, единая парящая Mica-карточка меню «Пуск» (поиск, Pinned, Recommended, профиль) и центрированная панель задач.
+  - **OS X Mavericks** — обои с волной, глянцевая верхняя строка меню Aqua и 3D-стеклянный Dock.
+  - **OS X Yosemite** — закатные обои Half Dome, матовая строка меню Vibrancy и плоский 2D-Dock.
+  - **Mac OS 9** — фиолетовый паттерн, строка меню Platinum, окна с 6-полосным заголовком и Control Strip.
+  - **iOS 7** — пастельные bokeh-обои, статус-бар, плоские градиентные иконки и матовый Пункт управления.
+  - **iOS 26 · Liquid Glass** — виджеты, пилюля Search, парящий Liquid Glass Dock и 4 стиля иконок: **Обычные**, **Тёмные**, **Прозрачные** и **Цветные** (с выбором оттенка).
+  - **Material Design 3 Expressive** — 6 динамических цветовых палитр (Лаванда, Океан, Изумруд, Роза, Янтарь, Графит), настройка размеров/форм иконок и 6 форм самих плиток.
+  - **Light Design** — светлая редакционная сетка.
+  - **TeOS Legacy (`linOS 1.0`)** — пасхалка и режим отката интерфейса в эпоху `linOS-Browser 1.0-Release` («One System. Every Era»), включая гибридную тему **Mix Design (Metro × OS X Yosemite)** и инспектор оригиналов тем.
+- **Аутентичное меню браузера для каждой эпохи** (Пуск, меню macOS, Пункт управления, Charms Bar) и стабильная боковая панель настроек справа.
+- **Экран первого запуска «What's New in X»** с быстрым выбором стартовой эпохи.
+- **Перенос профиля (`.teosprofile`)** — экспорт и импорт темы, палитры, закладок, настроек и состояния Legacy в один JSON-файл (совместим с **TeOS Notepad 1.0 (X)**).
+- **5 полных языков интерфейса:** Русский, English, Українська, 中文 (简体), 日本語.
+- **Профили, приватные вкладки, группы вкладок, поиск по вкладкам, блокировщик рекламы, PiP, персонализация по ПКМ на стартовой странице, Админ-панель и пасхалки.**
 
-- `npm install` installs desktop build tools.
-- `npm run start` launches the app in development.
-- `npm run dist:mac` creates Intel and Apple Silicon DMG and ZIP packages.
-- `npm run dist:win` creates an x64 ZIP containing `TeOS Browser.exe`.
-- `npm run dist:linux` creates a portable x64 AppImage named **TeOS Browser Beta** for common Linux distributions.
+## Сборки (Downloads)
 
-Local accounts are stored in the application data folder in `accounts.json`; passwords are stored as salted scrypt hashes. Cross-device sync and email verification require a separately configured account service.
+- **macOS Apple Silicon (`arm64`):** `.dmg` и `.zip`
+- **macOS Intel (`x64`):** `.dmg` и `.zip`
+- **Windows (`x64`):** `.zip` (`TeOS Browser.exe`)
+- **Linux (universal `x64`):** `.AppImage`
+
+## Сборка из исходников
+
+```bash
+npm install
+npm run start        # запуск в режиме разработки
+npm run dist:mac     # macOS arm64 + x64 (DMG, ZIP)
+npm run dist:win     # Windows x64 (ZIP)
+npm run dist:linux   # Linux x64 (AppImage)
+```
+
+## Благодарности
+
+- **Teemo Foxters** ([@TeemoFoxters](https://t.me/TeemoFoxters)) — создатель и автор экосистемы TeOS
+- **Codex & Antigravity** (`GPT6 Sol` & `Gemini 4 Neon`) — разработка, дизайн и архитектура
+- **Qwertyks_Tech** — за идеи
+- **Виола Фрамитова** — за существование ✨

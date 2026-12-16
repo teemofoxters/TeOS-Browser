@@ -7,14 +7,14 @@ const { promisify } = require('node:util');
 const packageInfo = require('../package.json');
 
 const PRODUCT_NAME = process.platform === 'linux' ? 'TeOS Browser Beta' : 'TeOS Browser';
-const DISPLAY_VERSION = packageInfo.displayVersion || '0.9 Release';
+const DISPLAY_VERSION = packageInfo.displayVersion || '1.0 (X)';
 app.setName(PRODUCT_NAME);
 if (process.platform === 'win32') app.setAppUserModelId('com.teos.browser');
 app.userAgentFallback = `${app.userAgentFallback} TeOSBrowser/${packageInfo.version}`;
 
 const scryptAsync = promisify(scrypt);
 const RELEASE_LABEL = `TeOS Browser ${DISPLAY_VERSION}`;
-const BUILD_CODENAME = 'linOSComeback';
+const BUILD_CODENAME = 'TeOS_X_1.0';
 const MATERIAL_PASSWORD_SALT = Buffer.from('12801a8988fca318c7dea57856fcdc5e', 'hex');
 const MATERIAL_PASSWORD_HASH = Buffer.from('ccab70e11dd15150458349ca2f6edf7fe18a41bffa01716118a5058e78de6ba7', 'hex');
 const PASSWORD_SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -30,7 +30,7 @@ let overlayActive = false;
 let overlaySeq = 0;
 let topInset = 0;
 let isHtmlFullscreen = false;
-const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, legacyMode: false, classicBanner: 'Windows 2000 Pro', home: 'teos://home', restore: true, accountServer: '', spoofPlatform: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, legacyMode: false, seenWhatsNewX: false, classicBanner: 'Windows 2000 Pro', md3Palette: 'violet', ios26IconMode: 'default', ios26IconTint: '#38bdf8', home: 'teos://home', restore: true, accountServer: '', spoofPlatform: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
 const MAIN_I18N = {
   ru: { newTab: 'Новая вкладка', privateTab: 'Приватная вкладка', pin: 'Закрепить вкладку', unpin: 'Открепить вкладку', group: 'Назначить группу…', duplicate: 'Дублировать вкладку', reloadTab: 'Обновить вкладку', mute: 'Выключить звук', unmute: 'Включить звук', closeOthers: 'Закрыть другие вкладки', closeTab: 'Закрыть вкладку', openLink: 'Открыть ссылку в новой вкладке', copyLink: 'Скопировать адрес ссылки', pip: 'Картинка в картинке', copy: 'Копировать', cut: 'Вырезать', paste: 'Вставить', searchIn: 'Найти «{q}» в {e}', back: 'Назад', forward: 'Вперёд', reload: 'Обновить', inspect: 'Просмотреть код элемента', adminTitle: 'Админ панель TeOS', adminMsg: 'Упс, вы не админ', adminDetail: 'Доступ к секретной панели администратора TeOS запрещён. (Даже если вы правда админ 😉)' },
   en: { newTab: 'New Tab', privateTab: 'Private Tab', pin: 'Pin tab', unpin: 'Unpin tab', group: 'Set group…', duplicate: 'Duplicate tab', reloadTab: 'Reload tab', mute: 'Mute tab', unmute: 'Unmute tab', closeOthers: 'Close other tabs', closeTab: 'Close tab', openLink: 'Open link in new tab', copyLink: 'Copy link address', pip: 'Picture-in-Picture', copy: 'Copy', cut: 'Cut', paste: 'Paste', searchIn: 'Search "{q}" with {e}', back: 'Back', forward: 'Forward', reload: 'Reload', inspect: 'Inspect Element', adminTitle: 'TeOS Admin Panel', adminMsg: 'Oops, you are not an admin', adminDetail: 'Access to the secret TeOS Admin Panel is denied. (Even if you really are an admin 😉)' },
@@ -477,7 +477,7 @@ function navigate(input) {
   const tab = selected(); if (!tab) return;
   const raw = String(input || '').trim();
   const lower = raw.toLowerCase();
-  if (['teos://credits', 'teos://about', 'teos://admin', 'teos://legacy', 'lin://legacy', 'teos://party', 'teos://barrel', 'teos://matrix', 'teos://crt', 'teos://gravity', 'teos://hack', 'teos://panic', 'teos://bsod', 'teos://linux-panic', 'teos://delete-system'].includes(lower)) {
+  if (['teos://credits', 'teos://about', 'teos://admin', 'teos://legacy', 'lin://legacy', 'teos://whats-new', 'teos://party', 'teos://barrel', 'teos://matrix', 'teos://crt', 'teos://gravity', 'teos://hack', 'teos://panic', 'teos://bsod', 'teos://linux-panic', 'teos://delete-system'].includes(lower)) {
     const egg = lower.startsWith('lin://') ? lower.slice(6) : lower.slice(7);
     if (win && !win.isDestroyed()) win.webContents.send('browser:easter-egg', egg);
     return;
