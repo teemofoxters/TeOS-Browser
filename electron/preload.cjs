@@ -14,5 +14,8 @@ contextBridge.exposeInMainWorld('lin', {
   onPromptGroup: callback => ipcRenderer.on('browser:prompt-group', (_event, payload) => callback(payload)),
   onEasterEgg: callback => ipcRenderer.on('browser:easter-egg', (_event, name) => callback(name)),
   onAdminUnlock: callback => ipcRenderer.on('browser:admin-unlock', (_event, result) => callback(result)),
-  onSystemStats: callback => ipcRenderer.on('browser:system-stats', (_event, stats) => callback(stats))
+  onSystemStats: callback => ipcRenderer.on('browser:system-stats', (_event, stats) => callback(stats)),
+  getTabMedia: () => ipcRenderer.invoke('media:state'),
+  controlTabMedia: payload => ipcRenderer.invoke('media:control', payload),
+  checkUpdates: () => ipcRenderer.invoke('updates:check')
 });

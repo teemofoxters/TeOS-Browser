@@ -7,7 +7,7 @@ const { promisify } = require('node:util');
 const packageInfo = require('../package.json');
 
 const PRODUCT_NAME = process.platform === 'linux' ? 'TeOS Browser Beta' : 'TeOS Browser';
-const DISPLAY_VERSION = packageInfo.displayVersion || '1.0 (X)';
+const DISPLAY_VERSION = packageInfo.displayVersion || '1.0 X Remake';
 app.setName(PRODUCT_NAME);
 if (process.platform === 'win32') app.setAppUserModelId('com.teos.browser');
 app.userAgentFallback = `${app.userAgentFallback} TeOSBrowser/${packageInfo.version}`;
@@ -30,7 +30,27 @@ let overlayActive = false;
 let overlaySeq = 0;
 let topInset = 0;
 let isHtmlFullscreen = false;
-const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, legacyMode: false, seenWhatsNewX: false, classicBanner: 'Windows 2000 Pro', md3Palette: 'violet', ios26IconMode: 'default', ios26IconTint: '#38bdf8', home: 'teos://home', restore: true, accountServer: '', spoofPlatform: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const defaultPrefs = () => ({ lang: 'ru', engine: 'DuckDuckGo', theme: 'blend', dark: false, legacyMode: false, seenWhatsNewX: false, classicBanner: 'Windows 2000 Pro', md3Palette: 'violet', ios26IconMode: 'default', ios26IconTint: '#38bdf8', home: 'teos://home', restore: true, accountServer: '', spoofPlatform: '', spoofVersion: '', tileTargets: {}, tileAppearance: {}, themeBackgrounds: {}, tileOrder: {}, tileSizes: {}, folders: {}, hiddenTiles: {}, customTiles: [], blockAds: true });
+const SPOOF_VERSIONS = {
+  '0.9': { semver: '0.9.0', display: '0.9 Release' },
+  '1.0(X)': { semver: '1.0.0', display: '1.0 (X)' },
+  'X SP1': { semver: '1.1.0', display: 'X SP1' }
+};
+function effectiveVersionInfo() {
+  const sp = SPOOF_VERSIONS[prefs.spoofVersion || ''];
+  if (sp) return { semver: sp.semver, display: sp.display, spoofed: prefs.spoofVersion };
+  return { semver: packageInfo.version || '1.0.1', display: DISPLAY_VERSION, spoofed: '' };
+}
+function compareSemver(a, b) {
+  const pa = String(a || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = String(b || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+    const da = pa[i] || 0, db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
 const MAIN_I18N = {
   ru: { newTab: 'Новая вкладка', privateTab: 'Приватная вкладка', pin: 'Закрепить вкладку', unpin: 'Открепить вкладку', group: 'Назначить группу…', duplicate: 'Дублировать вкладку', reloadTab: 'Обновить вкладку', mute: 'Выключить звук', unmute: 'Включить звук', closeOthers: 'Закрыть другие вкладки', closeTab: 'Закрыть вкладку', openLink: 'Открыть ссылку в новой вкладке', copyLink: 'Скопировать адрес ссылки', pip: 'Картинка в картинке', copy: 'Копировать', cut: 'Вырезать', paste: 'Вставить', searchIn: 'Найти «{q}» в {e}', back: 'Назад', forward: 'Вперёд', reload: 'Обновить', inspect: 'Просмотреть код элемента', adminTitle: 'Админ панель TeOS', adminMsg: 'Упс, вы не админ', adminDetail: 'Доступ к секретной панели администратора TeOS запрещён. (Даже если вы правда админ 😉)' },
   en: { newTab: 'New Tab', privateTab: 'Private Tab', pin: 'Pin tab', unpin: 'Unpin tab', group: 'Set group…', duplicate: 'Duplicate tab', reloadTab: 'Reload tab', mute: 'Mute tab', unmute: 'Unmute tab', closeOthers: 'Close other tabs', closeTab: 'Close tab', openLink: 'Open link in new tab', copyLink: 'Copy link address', pip: 'Picture-in-Picture', copy: 'Copy', cut: 'Cut', paste: 'Paste', searchIn: 'Search "{q}" with {e}', back: 'Back', forward: 'Forward', reload: 'Reload', inspect: 'Inspect Element', adminTitle: 'TeOS Admin Panel', adminMsg: 'Oops, you are not an admin', adminDetail: 'Access to the secret TeOS Admin Panel is denied. (Even if you really are an admin 😉)' },
@@ -62,10 +82,13 @@ const selected = () => tabs.find(t => t.id === selectedId);
 
 function state() {
   const current = selected();
+  const verInfo = effectiveVersionInfo();
   return {
     productName: PRODUCT_NAME,
-    version: DISPLAY_VERSION,
-    releaseLabel: RELEASE_LABEL,
+    version: verInfo.display,
+    semver: verInfo.semver,
+    spoofVersion: verInfo.spoofed,
+    releaseLabel: `${PRODUCT_NAME} ${verInfo.display}`,
     buildCodename: BUILD_CODENAME,
     platform: prefs.spoofPlatform || process.platform,
     realPlatform: process.platform,
@@ -316,7 +339,23 @@ function attachEvents(tab) {
     updateBounds();
     sendState();
   });
-  wc.on('did-finish-load', () => { sendState(); });
+  const injectMediaHook = frame => {
+    try {
+      if (frame && !frame.isDestroyed?.() && /^https?:\/\//i.test(frame.url || '')) {
+        frame.executeJavaScript(MEDIA_HOOK_SCRIPT).catch(() => {});
+      }
+    } catch {}
+  };
+  wc.on('dom-ready', () => {
+    try { wc.mainFrame?.framesInSubtree?.forEach(injectMediaHook); } catch {}
+  });
+  wc.on('did-frame-finish-load', (_e, _isMain, _fId, _fName) => {
+    try { wc.mainFrame?.framesInSubtree?.forEach(injectMediaHook); } catch {}
+  });
+  wc.on('did-finish-load', () => {
+    try { wc.mainFrame?.framesInSubtree?.forEach(injectMediaHook); } catch {}
+    sendState();
+  });
   wc.on('found-in-page', (_e, result) => {
     if (tab.id === selectedId && win && !win.isDestroyed()) {
       win.webContents.send('browser:find-result', { activeMatchOrdinal: result.activeMatchOrdinal || 0, matches: result.matches || 0 });
@@ -638,6 +677,13 @@ ipcMain.on('browser:command', (event, payload) => {
       sendState();
       break;
     }
+    case 'set-spoof-version': {
+      const next = SPOOF_VERSIONS[payload.value] ? payload.value : '';
+      prefs.spoofVersion = next;
+      saveProfile();
+      sendState();
+      break;
+    }
     case 'get-system-stats': {
       if (win && !win.isDestroyed()) {
         const metrics = app.getAppMetrics();
@@ -668,3 +714,198 @@ ipcMain.on('browser:command', (event, payload) => {
   }
 });
 ipcMain.on('browser:bookmark-result', (event, bookmark) => { if (event.sender === win?.webContents && bookmark && /^https?:/.test(bookmark.url)) win.webContents.send('browser:bookmark-save', bookmark); });
+
+const MEDIA_HOOK_SCRIPT = `(() => {
+  if (window.__teosMediaHooked) return;
+  window.__teosMediaHooked = true;
+  const pool = window.__teosMediaPool = window.__teosMediaPool || new Set();
+  const origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function(...args) {
+    try { pool.add(this); } catch {}
+    return origPlay.apply(this, args);
+  };
+  const OrigAudio = window.Audio;
+  if (typeof OrigAudio === 'function') {
+    window.Audio = new Proxy(OrigAudio, {
+      construct(target, args, newTarget) {
+        const inst = Reflect.construct(target, args, newTarget);
+        try { pool.add(inst); } catch {}
+        return inst;
+      }
+    });
+  }
+})()`;
+
+const MEDIA_PROBE_SCRIPT = `(() => {
+  try {
+    const pool = window.__teosMediaPool ? [...window.__teosMediaPool] : [];
+    const dom = [...document.querySelectorAll('video, audio')];
+    const els = [...new Set([...pool, ...dom])];
+    const playingEl = els.find(el => el && !el.paused && !el.ended && (el.readyState > 0 || el.currentTime > 0));
+    const readyEl = playingEl || els.find(el => el && ((Number.isFinite(el.duration) && el.duration > 0) || el.readyState >= 2 || el.currentTime > 0));
+    const ms = navigator.mediaSession && navigator.mediaSession.metadata;
+    if (!readyEl && !(ms && ms.title)) return null;
+    let cover = '';
+    if (ms && Array.isArray(ms.artwork) && ms.artwork.length) {
+      cover = ms.artwork[ms.artwork.length - 1].src || ms.artwork[0].src || '';
+    }
+    if (!cover && /youtube\\.com$/i.test(location.hostname)) {
+      const v = new URLSearchParams(location.search).get('v');
+      if (v) cover = 'https://i.ytimg.com/vi/' + encodeURIComponent(v) + '/hqdefault.jpg';
+    }
+    if (!cover) {
+      const og = document.querySelector('meta[property="og:image"], meta[name="twitter:image"]');
+      if (og && og.content) cover = og.content;
+    }
+    const rawTitle = (ms && ms.title) || document.title.replace(/\\s*[-–|·]\\s*(YouTube|Spotify|SoundCloud|VK|Twitch).*$/i, '').trim() || location.hostname;
+    const artist = (ms && (ms.artist || ms.album)) || location.hostname.replace(/^www\\./, '');
+    const duration = readyEl && Number.isFinite(readyEl.duration) && readyEl.duration > 0 ? readyEl.duration : 0;
+    const currentTime = readyEl && Number.isFinite(readyEl.currentTime) ? readyEl.currentTime : 0;
+    const playing = readyEl ? (!readyEl.paused && !readyEl.ended) : (navigator.mediaSession && navigator.mediaSession.playbackState === 'playing');
+    const muted = readyEl ? !!readyEl.muted : false;
+    return {
+      active: true,
+      title: rawTitle,
+      artist,
+      cover,
+      playing: !!playing,
+      currentTime,
+      duration,
+      muted,
+      isVideo: !!(readyEl && readyEl.tagName === 'VIDEO')
+    };
+  } catch { return null; }
+})()`;
+
+ipcMain.handle('media:state', async () => {
+  const ordered = [
+    ...tabs.filter(t => t.view?.webContents && !t.view.webContents.isDestroyed() && t.view.webContents.isCurrentlyAudible()),
+    ...tabs.filter(t => t.id === selectedId),
+    ...tabs
+  ];
+  const seen = new Set();
+  let fallback = null;
+  for (const t of ordered) {
+    if (!t || seen.has(t.id) || !t.view?.webContents || t.view.webContents.isDestroyed()) continue;
+    seen.add(t.id);
+    const url = t.url || '';
+    if (!/^https?:\/\//i.test(url)) continue;
+    const isAudible = !!t.view.webContents.isCurrentlyAudible();
+    const frames = t.view.webContents.mainFrame?.framesInSubtree || [t.view.webContents.mainFrame];
+    for (const frame of frames) {
+      if (!frame || frame.isDestroyed?.()) continue;
+      try {
+        const info = await frame.executeJavaScript(MEDIA_PROBE_SCRIPT, true);
+        if (info && info.active) {
+          const result = { ...info, tabId: t.id, tabTitle: t.title || '' };
+          if (result.playing || isAudible) return result;
+          if (!fallback) fallback = result;
+        }
+      } catch {}
+    }
+    if (isAudible) {
+      let host = '';
+      try { host = new URL(url).hostname.replace(/^www\./, ''); } catch {}
+      return {
+        active: true,
+        tabId: t.id,
+        tabTitle: t.title || '',
+        title: (t.title || host || 'Аудио во вкладке').replace(/\s*[-–|·]\s*(YouTube|Spotify|SoundCloud|VK|Twitch).*$/i, '').trim(),
+        artist: host || 'Вкладка браузера',
+        cover: '',
+        playing: true,
+        currentTime: 0,
+        duration: 0,
+        muted: !!t.view.webContents.isAudioMuted(),
+        isVideo: false
+      };
+    }
+  }
+  return fallback || { active: false };
+});
+
+ipcMain.handle('media:control', async (_event, payload = {}) => {
+  const { tabId, action, value } = payload || {};
+  const tab = tabs.find(t => t.id === tabId) || tabs.find(t => t.view?.webContents?.isCurrentlyAudible?.()) || selected();
+  if (!tab || !tab.view?.webContents || tab.view.webContents.isDestroyed()) return { ok: false };
+  const safeVal = Number.isFinite(Number(value)) ? Number(value) : 0;
+  const script = `(() => {
+    const pool = window.__teosMediaPool ? [...window.__teosMediaPool] : [];
+    const dom = [...document.querySelectorAll('video, audio')];
+    const els = [...new Set([...pool, ...dom])];
+    const el = els.find(e => e && !e.paused && !e.ended && (e.readyState > 0 || e.currentTime > 0))
+      || els.find(e => e && ((Number.isFinite(e.duration) && e.duration > 0) || e.readyState >= 2 || e.currentTime > 0))
+      || els[0];
+    const act = ${JSON.stringify(action)};
+    if (act === 'toggle') {
+      if (el) { if (el.paused) el.play().catch(() => {}); else el.pause(); return true; }
+      const btn = document.querySelector('[data-testid="control-button-playpause"], .ytp-play-button, .jp-pause, .jp-play, button[aria-label*="Play" i], button[aria-label*="Pause" i]');
+      if (btn) { btn.click(); return true; }
+      return false;
+    }
+    if (act === 'mute') {
+      if (el) { el.muted = !el.muted; return true; }
+      return false;
+    }
+    if (act === 'seek' && el && Number.isFinite(el.duration) && el.duration > 0) {
+      el.currentTime = Math.max(0, Math.min(el.duration, ${safeVal} * el.duration));
+      return true;
+    }
+    if (act === 'prev') {
+      const btn = document.querySelector('.ytp-prev-button, [data-testid="control-button-skip-back"], button[aria-label*="Previous" i]');
+      if (btn && btn.offsetParent !== null) { btn.click(); return true; }
+      if (el) { el.currentTime = Math.max(0, (el.currentTime || 0) - 10); return true; }
+      return false;
+    }
+    if (act === 'next') {
+      const btn = document.querySelector('.ytp-next-button, [data-testid="control-button-skip-forward"], button[aria-label*="Next" i]');
+      if (btn && btn.offsetParent !== null) { btn.click(); return true; }
+      if (el && Number.isFinite(el.duration)) { el.currentTime = Math.min(el.duration, (el.currentTime || 0) + 10); return true; }
+      return false;
+    }
+    return false;
+  })()`;
+  const frames = tab.view.webContents.mainFrame?.framesInSubtree || [tab.view.webContents.mainFrame];
+  for (const frame of frames) {
+    if (!frame || frame.isDestroyed?.()) continue;
+    try {
+      const handled = await frame.executeJavaScript(script, true);
+      if (handled) return { ok: true, result: handled };
+    } catch {}
+  }
+  if (action === 'mute') {
+    const nextMuted = !tab.view.webContents.isAudioMuted();
+    tab.view.webContents.setAudioMuted(nextMuted);
+    tab.muted = nextMuted;
+    sendState();
+    return { ok: true, result: nextMuted };
+  }
+  return { ok: false };
+});
+
+ipcMain.handle('updates:check', async () => {
+  const verInfo = effectiveVersionInfo();
+  try {
+    const res = await fetch('https://api.github.com/repos/teemofoxters/TeOS-Browser/releases/latest', {
+      headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': `TeOS-Browser/${verInfo.semver}` }
+    });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+    const data = await res.json();
+    const latestTag = data.tag_name || 'v1.0.0';
+    const latestName = data.name || latestTag;
+    const cmp = compareSemver(verInfo.semver, latestTag);
+    const status = cmp < 0 ? 'outdated' : cmp > 0 ? 'ahead' : 'latest';
+    return {
+      ok: true,
+      status,
+      currentDisplay: verInfo.display,
+      currentSemver: verInfo.semver,
+      latestTag,
+      latestName,
+      changelog: (data.body || '').trim(),
+      url: data.html_url || 'https://github.com/teemofoxters/TeOS-Browser/releases'
+    };
+  } catch (err) {
+    return { ok: false, status: 'error', error: err?.message || 'Network error', currentDisplay: verInfo.display, currentSemver: verInfo.semver };
+  }
+});

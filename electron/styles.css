@@ -6336,3 +6336,679 @@ body.aero .aero-show-desktop {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.14));
   border-left: 1px solid rgba(255, 255, 255, 0.65);
 }
+
+/* ==========================================================================
+   iOS 26 Real Liquid Glass (millkivey/liquid-glass) + Apple Buttons Tuning
+   ========================================================================== */
+body.ios26 {
+  --glass-bezel: 18;
+  --glass-depth: 22;
+  --glass-gap: 10;
+  --glass-ior: 1.5;
+  --glass-blur: 2;
+  --glass-saturate: 1.65;
+  --glass-rainbow: 1.15;
+  --glass-shine: 0.72;
+  --glass-glow: 0.25;
+  --glass-rim: 1.2;
+  --tint: #007aff;
+}
+body.ios26.dark {
+  --glass-blur: 3;
+  --glass-saturate: 1.8;
+  --glass-shine: 0.56;
+  --glass-glow: 0.18;
+  --tint: #38bdf8;
+}
+body.ios26 .addressbox {
+  --glass-bezel: 12;
+  --glass-depth: 14;
+  --glass-blur: 1.5;
+  --glass-rainbow: 0.8;
+}
+body.ios26 .iosDock.visible {
+  --glass-bezel: 22;
+  --glass-depth: 26;
+  --glass-blur: 2;
+  --glass-rainbow: 1.3;
+  --glass-shine: 0.82;
+  --glass-glow: 0.3;
+  backdrop-filter: none;
+}
+body.ios26 .ios26-widget {
+  --glass-bezel: 20;
+  --glass-depth: 24;
+  --glass-blur: 3;
+  --glass-rainbow: 1.1;
+}
+body.ios26 .ios26-search-pill {
+  --glass-bezel: 12;
+  --glass-depth: 16;
+  --glass-blur: 1.5;
+  --glass-rainbow: 0.9;
+}
+body.ios26[data-ios26-icons="clear"] .tile .glyph,
+body.ios26[data-ios26-icons="clear"] .dock-tile .glyph {
+  --glass-bezel: 14;
+  --glass-depth: 18;
+  --glass-blur: 1;
+  --glass-rainbow: 1.2;
+  --glass-shine: 0.85;
+  background: rgba(255, 255, 255, 0.14);
+}
+/* Keep Apple Buttons tactile & clean inside TeOS Browser chrome and tiles */
+body.ios26 .navline > .icon.apple-button,
+body.ios26 .tabsline > .icon.apple-button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+}
+body.ios26 .tile.apple-button,
+body.ios26 .dock-tile.apple-button {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 4px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+body.ios26 .tile.apple-button::after,
+body.ios26 .dock-tile.apple-button::after {
+  border-radius: 18px;
+}
+body.ios26 .appearance-button.apple-button,
+body.ios26 .folder-create.apple-button,
+body.ios26 .ios26-search-pill.apple-button {
+  width: auto !important;
+  height: auto !important;
+  min-height: 30px;
+  padding: 6px 14px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+body.ios26 .primary.apple-button {
+  width: auto;
+  height: auto;
+  min-height: 34px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+}
+
+/* ==========================================================================
+   TeOS Media Player (Original MD3 Expressive + All 14 Era Theme Styles)
+   ========================================================================== */
+.media-player-popover {
+  position: fixed;
+  top: 118px;
+  right: 16px;
+  width: min(372px, calc(100vw - 28px));
+  z-index: 60;
+  animation: teos-mp-pop .22s cubic-bezier(.22, 1, .36, 1);
+}
+#mediaPlayerButton.playing-media {
+  color: var(--accent);
+  position: relative;
+}
+#mediaPlayerButton.playing-media::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+@keyframes teos-mp-pop {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Base = Exact Original MD3 Expressive Player (OKLCH Cover-Art Dynamic Colors) */
+.teos-player {
+  --seed: oklch(.6 .13 14);
+  --card: oklch(from var(--seed) .91 calc(c * .4) h);
+  --text: oklch(from var(--seed) .25 calc(c * .4) h);
+  --soft: oklch(from var(--seed) .43 calc(c * .45) h);
+  --main: oklch(from var(--seed) .45 calc(c * .95) h);
+  --on-main: oklch(from var(--seed) .97 calc(c * .15) h);
+  --side: oklch(from var(--seed) .81 calc(c * .75) h);
+  --line: oklch(from var(--seed) .77 calc(c * .6) h);
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  border-radius: 28px;
+  padding: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+  transition: background-color .45s, color .45s, box-shadow .25s;
+  user-select: none;
+}
+body.material.dark .teos-player {
+  --card: oklch(from var(--seed) .24 calc(c * .35) h);
+  --text: oklch(from var(--seed) .94 calc(c * .18) h);
+  --soft: oklch(from var(--seed) .76 calc(c * .25) h);
+  --main: oklch(from var(--seed) .78 calc(c * .78) h);
+  --on-main: oklch(from var(--seed) .2 calc(c * .35) h);
+  --side: oklch(from var(--seed) .34 calc(c * .45) h);
+  --line: oklch(from var(--seed) .44 calc(c * .3) h);
+}
+.teos-player.drag-over {
+  outline: 2px dashed var(--main);
+  outline-offset: -4px;
+}
+.tp-cover {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 78%;
+  height: 100px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, transparent 4%, #000 58%), linear-gradient(#000 50%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent 4%, #000 58%), linear-gradient(#000 50%, transparent 96%);
+  mask-composite: intersect;
+}
+.tp-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .45s;
+}
+.tp-cover img.out { opacity: 0; }
+.tp-video-wrap {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+.tp-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: pointer;
+}
+.tp-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tp-name { min-width: 0; flex: 1; }
+.tp-title {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-who {
+  font-size: 13px;
+  color: var(--soft);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .45s;
+}
+.tp-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.tp-tool {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 58%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+}
+.tp-tool:hover {
+  transform: scale(1.08);
+  background: var(--side);
+}
+.tp-time {
+  position: relative;
+  z-index: 2;
+  height: 44px;
+  margin-top: auto;
+}
+.tp-time svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  display: block;
+  overflow: visible;
+}
+.tp-time path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke .45s;
+}
+.tp-wave, .tp-knob { stroke: var(--main); }
+.tp-rest { stroke: var(--line); }
+.tp-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tp-keys {
+  position: relative;
+  z-index: 2;
+  display: flex;
+}
+.tp-keys button {
+  flex: none;
+  height: 50px;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color .45s, color .45s;
+}
+.tp-play { background: var(--main); color: var(--on-main); }
+.tp-side { background: var(--side); color: var(--text); }
+
+/* 1. Windows 8 Classic — Sharp Metro Live Tile Player */
+body.windows8 .teos-player {
+  --card: #082655;
+  --text: #ffffff;
+  --soft: #b8d3f2;
+  --main: #0078d7;
+  --on-main: #ffffff;
+  --side: #133c78;
+  --line: #28518a;
+  border-radius: 0;
+  border: 1px solid #2b5a99;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+body.windows8 .tp-tool,
+body.windows8 .tp-video-wrap { border-radius: 0; }
+body.windows8 .tp-title { font-weight: 300; letter-spacing: -.02em; }
+
+/* 2. Windows 8 Reborn — Modern Metro Acrylic Player */
+body.windows8-reborn .teos-player {
+  --card: rgba(14, 34, 66, 0.84);
+  --text: #f3f8ff;
+  --soft: #a9c6e8;
+  --main: #00a4ef;
+  --on-main: #00192b;
+  --side: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+/* 3. Windows Classic (Win 2000 Media Player) & 4. SerenityOS */
+body.classic .teos-player,
+body.serenity .teos-player {
+  --card: #d4d0c8;
+  --text: #111111;
+  --soft: #444444;
+  --main: #0a246a;
+  --on-main: #ffffff;
+  --side: #c8c4bc;
+  --line: #808080;
+  border-radius: 0;
+  padding-top: 34px;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+}
+body.classic .teos-player::before,
+body.serenity .teos-player::before {
+  content: "Windows Media Player";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 22px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #0a246a, #a6caf0);
+  z-index: 3;
+}
+body.serenity .teos-player {
+  --main: #8f3e26;
+}
+body.serenity .teos-player::before {
+  content: "SerenityOS — SoundPlayer";
+  background: linear-gradient(90deg, #8f3e26, #d47b52);
+}
+body.classic .tp-cover,
+body.serenity .tp-cover { top: 26px; opacity: 0.35; }
+body.classic .tp-keys button,
+body.serenity .tp-keys button,
+body.classic .tp-tool,
+body.serenity .tp-tool {
+  border-radius: 0 !important;
+  border: 2px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  background: #d4d0c8;
+  color: #111111;
+}
+body.classic .tp-play { background: #0a246a; color: #ffffff; }
+body.serenity .tp-play { background: #8f3e26; color: #ffffff; }
+
+/* 5. Windows 7 Aero — Aero Glass Media Player 12 */
+body.aero .teos-player {
+  --card: rgba(24, 78, 124, 0.78);
+  --text: #ffffff;
+  --soft: #d2eeff;
+  --main: #38bdf8;
+  --on-main: #062138;
+  --side: rgba(255, 255, 255, 0.24);
+  --line: rgba(255, 255, 255, 0.34);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(164, 224, 252, 0.56), rgba(26, 92, 148, 0.78) 52%, rgba(14, 58, 102, 0.88));
+  backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(10, 40, 72, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 18px 44px rgba(4, 28, 56, 0.48);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+body.aero .tp-play {
+  background: radial-gradient(circle at 35% 25%, #8ae4ff, #1782d6 55%, #0b4880);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(0, 140, 255, 0.45);
+}
+
+/* 6. Windows 11 Fluent — Mica / Acrylic Quick Settings Media Card */
+body.fluent .teos-player {
+  --card: rgba(243, 247, 253, 0.88);
+  --text: #16202e;
+  --soft: #566375;
+  --main: #0067c0;
+  --on-main: #ffffff;
+  --side: rgba(0, 0, 0, 0.06);
+  --line: rgba(0, 0, 0, 0.16);
+  border-radius: 12px;
+  backdrop-filter: blur(32px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 44px rgba(10, 28, 64, 0.2);
+}
+body.fluent.dark .teos-player {
+  --card: rgba(32, 34, 42, 0.86);
+  --text: #f3f6fb;
+  --soft: #aeb8c7;
+  --main: #60cdff;
+  --on-main: #082032;
+  --side: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 7. OS X Mavericks — Brushed Metallic Aqua iTunes Player */
+body.mavericks .teos-player {
+  --card: #d6dfe7;
+  --text: #18222c;
+  --soft: #4e5d6b;
+  --main: #2185d0;
+  --on-main: #ffffff;
+  --side: rgba(255, 255, 255, 0.7);
+  --line: #95a4b3;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #eef3f7 0%, #d4dee7 55%, #becad6 100%);
+  border: 1px solid #768899;
+  box-shadow: inset 0 1px 0 #ffffff, 0 16px 38px rgba(0, 0, 0, 0.34);
+}
+body.mavericks .tp-play {
+  background: linear-gradient(180deg, #62b6ff 0%, #1d7ed6 55%, #1665b3 100%);
+  border: 1px solid #135596;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 8. OS X Yosemite — Flat Frosted Vibrancy Player */
+body.yosemite .teos-player {
+  --card: rgba(248, 246, 250, 0.76);
+  --text: #16181e;
+  --soft: #5b606e;
+  --main: #2a84ff;
+  --on-main: #ffffff;
+  --side: rgba(0, 0, 0, 0.08);
+  --line: rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+}
+body.yosemite.dark .teos-player {
+  --card: rgba(32, 34, 42, 0.78);
+  --text: #f4f5f8;
+  --soft: #b2b8c6;
+  --main: #4a9dff;
+  --on-main: #081c33;
+  --side: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* 9. Mac OS 9 — Platinum QuickTime Pinstripe Player */
+body.macos9 .teos-player {
+  --card: #eeeeee;
+  --text: #000000;
+  --soft: #444444;
+  --main: #333399;
+  --on-main: #ffffff;
+  --side: #dcdce6;
+  --line: #9999cc;
+  border-radius: 0;
+  padding-top: 34px;
+  border: 1px solid #000000;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px #dddddd;
+}
+body.macos9 .teos-player::before {
+  content: "QuickTime Player";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #000000;
+  background: repeating-linear-gradient(180deg, #9c9c9c 0 1px, #ececec 1px 3px);
+  border-bottom: 1px solid #666666;
+  z-index: 3;
+}
+body.macos9 .tp-cover { top: 26px; opacity: 0.3; }
+body.macos9 .tp-keys button,
+body.macos9 .tp-tool {
+  border-radius: 0 !important;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9999bb;
+}
+
+/* 10. iOS 7 — Frosted Control Center Music Player */
+body.ios7 .teos-player {
+  --card: rgba(255, 255, 255, 0.56);
+  --text: #122030;
+  --soft: #455a70;
+  --main: #1685e5;
+  --on-main: #ffffff;
+  --side: rgba(255, 255, 255, 0.55);
+  --line: rgba(20, 40, 65, 0.22);
+  border-radius: 20px;
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+body.ios7.dark .teos-player {
+  --card: rgba(22, 32, 48, 0.72);
+  --text: #f4f7fc;
+  --soft: #b2c2d6;
+  --main: #4ba7ff;
+  --on-main: #081e34;
+  --side: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+body.ios7 .tp-title { font-weight: 300; }
+
+/* 11. iOS 26 · Liquid Glass — Real Snell's Law Refraction Music Widget */
+body.ios26 .teos-player {
+  --card: rgba(255, 255, 255, 0.24);
+  --text: #ffffff;
+  --soft: rgba(255, 255, 255, 0.84);
+  --main: #ffffff;
+  --on-main: #0e2440;
+  --side: rgba(255, 255, 255, 0.22);
+  --line: rgba(255, 255, 255, 0.42);
+  --glass-bezel: 20;
+  --glass-depth: 24;
+  --glass-blur: 3;
+  --glass-rainbow: 1.2;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.78), 0 18px 46px rgba(8, 28, 60, 0.34);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+/* 12. Light Design (Blend) — Editorial Paper Card */
+body.blend:not(.legacy-era) .teos-player {
+  --card: #fffefa;
+  --text: #19333a;
+  --soft: #637777;
+  --main: #0b7771;
+  --on-main: #ffffff;
+  --side: #ebe8de;
+  --line: #d1d6cd;
+  border-radius: 18px;
+  border: 1px solid #d6dad0;
+}
+body.blend.dark:not(.legacy-era) .teos-player {
+  --card: #22272e;
+  --text: #eef2f5;
+  --soft: #9aa7b4;
+  --main: #f38b2a;
+  --on-main: #1d1206;
+  --side: #2e353e;
+  --line: #434d59;
+  border-color: #353d47;
+}
+
+/* 13. linOS Legacy Mix Design (Metro × Yosemite) */
+body.legacy-era.blend .teos-player {
+  --card: rgba(248, 244, 248, 0.68);
+  --text: #161820;
+  --soft: #4e5362;
+  --main: #0078d7;
+  --on-main: #ffffff;
+  --side: rgba(0, 120, 215, 0.18);
+  --line: rgba(0, 120, 215, 0.32);
+  border-radius: 0;
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-top: 3px solid #0078d7;
+}
+body.legacy-era.blend.dark .teos-player {
+  --card: rgba(24, 28, 40, 0.76);
+  --text: #f4f6fb;
+  --soft: #b6c0d4;
+  --main: #00a4ef;
+  --on-main: #041c2c;
+  --side: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.24);
+}
+
+/* GitHub Update Checker Card in Settings -> About */
+.update-check-wrap {
+  margin: 10px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.update-status-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, var(--chrome));
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.update-status-box b {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+.update-status-box p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+.update-status-box.latest {
+  border-color: #22c55e;
+  background: color-mix(in srgb, #22c55e 12%, var(--surface));
+}
+.update-status-box.outdated {
+  border-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 12%, var(--surface));
+}
+.update-status-box.ahead {
+  border-color: #a855f7;
+  background: color-mix(in srgb, #a855f7 12%, var(--surface));
+}
+.update-status-box.error {
+  border-color: #ef4444;
+  background: color-mix(in srgb, #ef4444 10%, var(--surface));
+}
+.update-changelog-title {
+  color: var(--text) !important;
+  font-weight: 600;
+  margin-top: 8px !important;
+}
+.update-changelog {
+  max-height: 150px;
+  overflow: auto;
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: normal;
+}
+.update-open-btn {
+  width: 100%;
+}

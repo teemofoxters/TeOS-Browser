@@ -8,8 +8,8 @@ const state = {
   history: [],
   downloads: [],
   account: { authenticated: false },
-  version: '1.0 (X)',
-  releaseLabel: 'TeOS Browser 1.0 (X)',
+  version: '1.0 X Remake',
+  releaseLabel: 'TeOS Browser 1.0 X Remake',
   buildCodename: '',
   platform: '',
   zoom: 100,
@@ -221,7 +221,7 @@ function send(type, value) { window.lin.command(type, value); }
 function isLegacy() { return !!state.prefs.legacyMode; }
 function brandName() { return isLegacy() ? 'linOS Browser' : (state.productName || 'TeOS Browser'); }
 function brandShort() { return isLegacy() ? 'linOS' : 'TeOS'; }
-function brandVersion() { return isLegacy() ? '1.0-Release' : (state.version || '1.0 (X)'); }
+function brandVersion() { return isLegacy() ? '1.0-Release' : (state.version || '1.0 X Remake'); }
 function brandSlogan() { return isLegacy() ? 'One System. Every Era' : tr('welcomeSubtitle'); }
 function visibleThemeTabs() {
   return THEME_TAB_LABELS
@@ -357,7 +357,8 @@ function hasActiveOverlay() {
   const panelOpen = !$('#panel').classList.contains('hidden');
   const crashOpen = !$('#crashOverlay').classList.contains('hidden');
   const dlOpen = !$('#downloadsPopover').classList.contains('hidden');
-  return anyDialog || menuOpen || panelOpen || crashOpen || dlOpen;
+  const mpOpen = !!($('#mediaPlayerPopover') && !$('#mediaPlayerPopover').classList.contains('hidden'));
+  return anyDialog || menuOpen || panelOpen || crashOpen || dlOpen || mpOpen;
 }
 
 function syncOverlayState() {
@@ -427,6 +428,53 @@ function applyTheme() {
   document.body.style.backgroundSize = image ? 'cover' : '';
   document.body.style.backgroundPosition = image ? 'center' : '';
   document.body.style.backgroundAttachment = image ? 'fixed' : '';
+  syncIos26LiquidGlass();
+}
+
+function syncIos26LiquidGlass() {
+  const on = state.prefs.theme === 'ios26';
+  const clearIcons = on && (state.prefs.ios26IconMode === 'clear');
+  if (window.AppleButtons) {
+    window.AppleButtons.grow = 6;
+    window.AppleButtons.lean = 6;
+  }
+  const setGlass = (el, val) => {
+    if (!el) return;
+    if (on && val) {
+      if (el.getAttribute('data-glass') !== val) el.setAttribute('data-glass', val);
+    } else if (el.hasAttribute('data-glass')) {
+      el.removeAttribute('data-glass');
+    }
+  };
+  const setAppleBtn = (el, extraClasses = []) => {
+    if (!el) return;
+    if (on) {
+      el.classList.add('apple-button', ...extraClasses);
+    } else {
+      el.classList.remove('apple-button', 'glass', 'round', 'small', 'tinted', ...extraClasses);
+      el.style.removeProperty('translate');
+      el.style.removeProperty('scale');
+      el.style.removeProperty('--press');
+    }
+  };
+
+  setGlass($('.addressbox'), 'clear');
+  setGlass($('#iosDock'), 'clear');
+  setGlass($('#ios26SearchPill'), 'button');
+  setGlass($('#themeMenu'), 'panel');
+  setGlass($('#downloadsPopover'), 'panel');
+  setGlass($('#mediaPlayerPopover .teos-player'), 'panel');
+  setGlass($('#panel'), 'panel');
+  setGlass($('#homeContextMenu'), 'panel');
+  $$('.homecolumns > section').forEach(el => setGlass(el, 'panel'));
+  $$('.ios26-widget').forEach(el => setGlass(el, 'panel'));
+  $$('#start .tile .glyph, #iosDock .dock-tile .glyph').forEach(el => setGlass(el, clearIcons ? 'clear' : ''));
+
+  $$('.navline > .icon, .tabsline > .icon').forEach(el => setAppleBtn(el, ['glass', 'round']));
+  setAppleBtn($('#ios26SearchPill'), ['glass']);
+  $$('#start .tile, #iosDock .dock-tile').forEach(el => setAppleBtn(el, []));
+  $$('#settingsDialog .primary, #whatsNewDialog .primary, #personalizeDialog .primary').forEach(el => setAppleBtn(el, []));
+  $$('#settingsDialog .appearance-button, #folderToolbar .folder-create').forEach(el => setAppleBtn(el, ['glass']));
 }
 
 /* ===== Tabs & Toolbar ===== */
@@ -718,6 +766,7 @@ function renderHome() {
   const list = readBookmarks();
   const ungroupedBookmarks = list.filter(item => !supportsFolders(mode) || !assigned.has(`bookmark:${item.url}`));
   $('#saved').innerHTML = ungroupedBookmarks.slice(0, 8).map(item => pageRow(item, 'bookmark')).join('') || `<div class="pageRow"><span class="rowurl">${esc(tr('emptyBookmarksHint'))}</span></div>`;
+  syncIos26LiquidGlass();
 }
 
 /* ===== Theme-Authentic Browser Menu (Side Drawers & Popovers) ===== */
@@ -1238,10 +1287,10 @@ function renderAbout() {
     $('#aboutNewBody').textContent = 'Первый релиз linOS Browser: темы Metro и Mix Design, стартовый экран с плитками, профили, локальные закладки, блокировщик рекламы и слоган «One System. Every Era».';
     return;
   }
-  $('#aboutRelease').textContent = state.releaseLabel || 'TeOS Browser 1.0 (X)';
+  $('#aboutRelease').textContent = state.releaseLabel || 'TeOS Browser 1.0 X Remake';
   $('#aboutLead').textContent = tr('aboutLead');
-  $('#aboutVersion').textContent = state.version || '1.0 (X)';
-  $('#aboutReleaseRow').textContent = '1.0 Final · X';
+  $('#aboutVersion').textContent = state.version || '1.0 X Remake';
+  $('#aboutReleaseRow').textContent = state.version || '1.0 X Remake';
   $('#aboutCodename').textContent = state.buildCodename || '—';
   $('#aboutWhatBody').textContent = tr('aboutWhatBody');
   $('#aboutNewTitle').textContent = tr('aboutNewTitle');
@@ -1652,6 +1701,12 @@ $('#bookmark').onclick = () => {
 $('#historyButton').onclick = () => openPanel('history');
 $('#bookmarksButton').onclick = () => openPanel('bookmarks');
 $('#downloadsButton').onclick = toggleDownloadsPopover;
+$('#mediaPlayerButton').onclick = () => {
+  closeDownloadsPopover();
+  closeThemeMenu();
+  window.TeosMediaPlayer?.toggle();
+};
+window.addEventListener('teos-overlay-changed', syncOverlayState);
 $('#settingsButton').onclick = () => openSettings('general');
 $('#pipButton').onclick = () => send('picture-in-picture');
 $('#profileButton').onclick = showProfiles;
@@ -2418,6 +2473,7 @@ function openRealAdminPanel() {
   $('#adminLockView').hidden = realAdminUnlocked;
   $('#adminUnlockedView').hidden = !realAdminUnlocked;
   $('#spoofPlatformSelect').value = state.spoofPlatform || '';
+  if ($('#spoofVersionSelect')) $('#spoofVersionSelect').value = state.spoofVersion || '';
   openDialog($('#realAdminDialog'));
   if (realAdminUnlocked) startAdminStatsPoll();
   else $('#adminPasswordInput').focus();
@@ -2438,6 +2494,66 @@ $('#spoofPlatformSelect').onchange = event => {
   send('set-spoof-platform', event.target.value);
   toast(event.target.value ? tr('adminSpoofOn', { os: event.target.value }) : tr('adminSpoofOff'));
 };
+$('#spoofVersionSelect').onchange = event => {
+  send('set-spoof-version', event.target.value);
+  toast(event.target.value ? tr('adminSpoofVerOn', { ver: event.target.value }) : tr('adminSpoofVerOff'));
+};
+
+$('#checkUpdatesBtn').onclick = async () => {
+  const btn = $('#checkUpdatesBtn');
+  const box = $('#updateStatusBox');
+  if (!btn || !box) return;
+  if (isLegacy()) {
+    box.hidden = false;
+    box.className = 'update-status-box error';
+    box.innerHTML = `<b data-no-legacy-replace="true">${esc(tr('updateLegacyMsg'))}</b><p data-no-legacy-replace="true">linOS-Browser 1.0-Release · One System. Every Era</p>`;
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = tr('checkingUpdatesBtn');
+  box.hidden = false;
+  box.className = 'update-status-box checking';
+  box.innerHTML = `<span>${esc(tr('checkingUpdatesMsg'))}</span>`;
+  try {
+    const res = await window.lin?.checkUpdates?.();
+    if (!res || !res.ok) {
+      box.className = 'update-status-box error';
+      box.innerHTML = `<b>${esc(tr('updateErrTitle'))}</b><p>${esc(res?.error || tr('updateErrNet'))}</p>`;
+    } else if (res.status === 'outdated') {
+      box.className = 'update-status-box outdated';
+      const logHtml = esc(res.changelog || '').replace(/\n/g, '<br>');
+      box.innerHTML = `
+        <b>${esc(tr('updateOutdatedTitle'))}</b>
+        <p>${esc(tr('updateVersionDiff', { cur: res.currentDisplay, latest: res.latestName }))}</p>
+        <p class="update-changelog-title">${esc(tr('updateChangelogTitle'))}</p>
+        <div class="update-changelog">${logHtml}</div>
+        <button type="button" class="primary update-open-btn" data-update-url="${esc(res.url)}">${esc(tr('updateDownloadBtn', { tag: res.latestTag }))}</button>`;
+    } else if (res.status === 'ahead') {
+      box.className = 'update-status-box ahead';
+      box.innerHTML = `
+        <b>${esc(tr('updateAheadTitle'))}</b>
+        <p>${esc(tr('updateAheadSub', { cur: res.currentDisplay, semver: res.currentSemver, tag: res.latestTag }))}</p>`;
+    } else {
+      box.className = 'update-status-box latest';
+      box.innerHTML = `
+        <b>${esc(tr('updateLatestTitle'))}</b>
+        <p>${esc(tr('updateLatestSub', { cur: res.currentDisplay, tag: res.latestTag }))}</p>`;
+    }
+  } catch {
+    box.className = 'update-status-box error';
+    box.innerHTML = `<b>${esc(tr('updateErrTitle'))}</b>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr('checkUpdatesBtn');
+  }
+};
+$('#updateStatusBox').addEventListener('click', event => {
+  const openBtn = event.target.closest('[data-update-url]');
+  if (openBtn) {
+    closeDialog($('#settingsDialog'));
+    send('navigate', openBtn.dataset.updateUrl);
+  }
+});
 
 if (window.lin.onAdminUnlock) {
   window.lin.onAdminUnlock(res => {
@@ -2453,6 +2569,7 @@ if (window.lin.onAdminUnlock) {
     $('#adminLockView').hidden = true;
     $('#adminUnlockedView').hidden = false;
     $('#spoofPlatformSelect').value = state.spoofPlatform || '';
+  if ($('#spoofVersionSelect')) $('#spoofVersionSelect').value = state.spoofVersion || '';
     startAdminStatsPoll();
   });
 }

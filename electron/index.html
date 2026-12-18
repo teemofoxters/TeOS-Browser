@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https: http:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob: https: http:; media-src 'self' blob: data:">
   <title>TeOS Browser</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -28,6 +28,7 @@
       <button class="icon" id="bookmarksButton" data-i18n-title="bookmarks" title="Закладки">▤</button>
       <button class="icon" id="historyButton" data-i18n-title="history" title="История">◷</button>
       <button class="icon" id="downloadsButton" data-i18n-title="downloads" title="Загрузки">↓</button>
+      <button class="icon" id="mediaPlayerButton" data-i18n-title="mediaPlayerTitle" title="Плеер (Аудио / Видео)">♫</button>
       <button class="icon" id="pipButton" data-i18n-title="pip" title="Картинка в картинке">▣</button>
       <button class="icon" id="profileButton" data-i18n-title="profiles" title="Профили">●</button>
       <button class="icon" id="settingsButton" data-i18n-title="settings" title="Настройки">⚙</button>
@@ -83,6 +84,34 @@
   <section id="panel" class="panel hidden"></section>
 
   <aside id="downloadsPopover" class="downloads-popover hidden" aria-label="Downloads"></aside>
+
+  <aside id="mediaPlayerPopover" class="media-player-popover hidden" aria-label="Media Player">
+    <div class="teos-player">
+      <div class="tp-cover"></div>
+      <div class="tp-video-wrap" hidden><video class="tp-video" playsinline></video></div>
+      <div class="tp-head">
+        <div class="tp-name">
+          <div class="tp-title" data-i18n="playerNothingPlaying">Ничего не играет</div>
+          <div class="tp-who" data-i18n="playerIdleHint">Включите медиа на сайте или откройте файл 📂</div>
+        </div>
+        <div class="tp-tools">
+          <button type="button" class="tp-tool tp-open-file" data-i18n-title="playerOpenFile" title="Открыть аудио / видео файл">📂</button>
+          <button type="button" class="tp-tool tp-mute" data-i18n-title="playerSound" title="Звук">🔊</button>
+          <button type="button" class="tp-tool tp-close" data-i18n-title="playerClose" title="Закрыть">×</button>
+          <input type="file" class="tp-file-input" accept="audio/*,video/*" multiple hidden>
+        </div>
+      </div>
+      <div class="tp-time">
+        <svg aria-hidden="true"><path class="tp-rest"/><path class="tp-wave"/><path class="tp-knob"/></svg>
+        <input type="range" class="tp-range" min="0" max="1000" value="340" aria-label="Перемотка">
+      </div>
+      <div class="tp-keys">
+        <button type="button" class="tp-play" aria-label="Играть"><svg width="24" height="24" viewBox="0 0 46 46"><path class="l" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path class="r" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-side" data-go="-1" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 30 30" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 7v16M24 7.5v15L12.500 15z"/></svg></button>
+        <button type="button" class="tp-side" data-go="1" aria-label="Дальше"><svg width="20" height="20" viewBox="0 0 30 30" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 7v16M6 7.5v15L17.500 15z"/></svg></button>
+      </div>
+    </div>
+  </aside>
 
   <div id="menuBackdrop" class="menu-backdrop hidden"></div>
   <aside id="themeMenu" class="theme-menu hidden" aria-label="Browser menu"></aside>
@@ -226,15 +255,19 @@
     <section id="settingsAbout" class="settings-view about-page" hidden>
       <div class="about-mark" id="aboutMark" title="TeOS">TeOS<span>.</span></div>
       <span id="insiderBadge" class="insider-badge" data-no-legacy-replace="true" hidden>TeOS Browser X RELEASE!!!</span>
-      <h3 id="aboutRelease">TeOS Browser 1.0 (X)</h3>
+      <h3 id="aboutRelease">TeOS Browser 1.0 X Remake</h3>
       <p class="about-lead" id="aboutLead" data-i18n="aboutLead">Самостоятельный браузер экосистемы TeOS для повседневной работы в интернете.</p>
       <dl class="about-facts">
-        <div><dt data-i18n="aboutVersionLabel">Версия</dt><dd id="aboutVersion">1.0 (X)</dd></div>
-        <div><dt data-i18n="aboutReleaseLabel">Релиз</dt><dd id="aboutReleaseRow">1.0 Final · X</dd></div>
+        <div><dt data-i18n="aboutVersionLabel">Версия</dt><dd id="aboutVersion">1.0 X Remake</dd></div>
+        <div><dt data-i18n="aboutReleaseLabel">Релиз</dt><dd id="aboutReleaseRow">1.0 X Remake</dd></div>
         <div><dt data-i18n="aboutPlatformLabel">Платформа</dt><dd id="aboutPlatform">—</dd></div>
         <div><dt data-i18n="aboutCodenameLabel">Кодовое имя этой сборки</dt><dd id="aboutCodename">—</dd></div>
         <div><dt data-i18n="aboutEngineLabel">Движок</dt><dd>Chromium · Blink</dd></div>
       </dl>
+      <div class="update-check-wrap">
+        <button type="button" id="checkUpdatesBtn" class="primary" data-i18n="checkUpdatesBtn" style="width:100%">🔄 Проверить обновления</button>
+        <div id="updateStatusBox" class="update-status-box" hidden></div>
+      </div>
       <button type="button" id="openWhatsNewBtn" class="appearance-button" data-i18n="openWhatsNewBtn" style="width:100%;margin-bottom:8px">✨ Что нового в X</button>
       <div class="about-copy">
         <h4 data-i18n="aboutWhatTitle">Что это</h4>
@@ -304,6 +337,13 @@
         <option value="darwin">macOS (Macintosh)</option>
         <option value="win32">Windows (Win64)</option>
         <option value="linux">Linux (X11)</option>
+      </select>
+      <label class="fieldlabel" for="spoofVersionSelect" data-i18n="adminSpoofVerLabel">Спуфинг версии браузера</label>
+      <select id="spoofVersionSelect">
+        <option value="" data-i18n="adminSpoofVerAuto">Авто (1.0 X Remake)</option>
+        <option value="0.9">0.9 (0.9.0 — старая версия)</option>
+        <option value="1.0(X)">1.0 (X) (1.0.0 — актуальная на GitHub)</option>
+        <option value="X SP1">X SP1 (1.1.0 — тестовая сборка)</option>
       </select>
       <div class="admin-section-head">
         <label class="fieldlabel" data-i18n="adminUsageLabel">Потребление браузера сейчас</label>
@@ -486,7 +526,10 @@
   <div id="crashOverlay" class="crash-overlay hidden" role="dialog" aria-modal="true"></div>
   <canvas id="confettiCanvas" class="confetti-canvas hidden" aria-hidden="true"></canvas>
   <div id="toast" role="status"></div>
+  <script src="vendor/liquid-glass.min.js"></script>
+  <script src="vendor/apple-buttons.js"></script>
   <script src="i18n.js"></script>
   <script src="renderer.js"></script>
+  <script src="player.js"></script>
 </body>
 </html>
