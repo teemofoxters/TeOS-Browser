@@ -516,7 +516,7 @@ function navigate(input) {
   const tab = selected(); if (!tab) return;
   const raw = String(input || '').trim();
   const lower = raw.toLowerCase();
-  if (['teos://credits', 'teos://about', 'teos://admin', 'teos://legacy', 'lin://legacy', 'teos://whats-new', 'teos://party', 'teos://barrel', 'teos://matrix', 'teos://crt', 'teos://gravity', 'teos://hack', 'teos://panic', 'teos://bsod', 'teos://linux-panic', 'teos://delete-system'].includes(lower)) {
+  if (['teos://credits', 'teos://about', 'teos://admin', 'teos://legacy', 'lin://legacy', 'teos://whats-new', 'teos://party', 'teos://barrel', 'teos://matrix', 'teos://crt', 'teos://gravity', 'teos://hack', 'teos://panic', 'teos://bsod', 'teos://linux-panic', 'teos://delete-system', 'teos://todo', 'teos://time', 'teos://sheet', 'teos://login', 'teos://modal', 'teos://loader', 'teos://say-yes'].includes(lower)) {
     const egg = lower.startsWith('lin://') ? lower.slice(6) : lower.slice(7);
     if (win && !win.isDestroyed()) win.webContents.send('browser:easter-egg', egg);
     return;

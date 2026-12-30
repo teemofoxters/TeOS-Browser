@@ -103,7 +103,8 @@ class MainActivity : Activity() {
             "teos://credits", "teos://about", "teos://admin", "teos://legacy", "lin://legacy",
             "teos://whats-new", "teos://party", "teos://barrel", "teos://matrix", "teos://crt",
             "teos://gravity", "teos://hack", "teos://panic", "teos://bsod", "teos://linux-panic",
-            "teos://delete-system"
+            "teos://delete-system", "teos://todo", "teos://time", "teos://sheet", "teos://login",
+            "teos://modal", "teos://loader", "teos://say-yes"
         )
 
         private val MEDIA_PROBE_SCRIPT = """

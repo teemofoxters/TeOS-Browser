@@ -17,7 +17,7 @@ val syncTeosUi by tasks.registering {
         if (dst.exists()) dst.deleteRecursively()
         dst.mkdirs()
 
-        listOf("styles.css", "renderer.js", "i18n.js", "player.js").forEach { name ->
+        listOf("styles.css", "extras.css", "renderer.js", "i18n.js", "player.js", "extras.js").forEach { name ->
             val f = src.resolve(name)
             if (f.exists()) f.copyTo(dst.resolve(name), overwrite = true)
         }
@@ -30,8 +30,8 @@ val syncTeosUi by tasks.registering {
         val htmlFile = src.resolve("index.html")
         var html = htmlFile.readText(Charsets.UTF_8)
         html = html.replace(
-            "<link rel=\"stylesheet\" href=\"styles.css\">",
-            "<link rel=\"stylesheet\" href=\"styles.css\">\n  <link rel=\"stylesheet\" href=\"android-mobile.css\">"
+            "<link rel=\"stylesheet\" href=\"extras.css\">",
+            "<link rel=\"stylesheet\" href=\"extras.css\">\n  <link rel=\"stylesheet\" href=\"android-mobile.css\">"
         )
         html = html.replace(
             "<script src=\"vendor/liquid-glass.min.js\"></script>",
