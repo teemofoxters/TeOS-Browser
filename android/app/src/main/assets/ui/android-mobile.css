@@ -1,0 +1,140 @@
+/* Android responsive adaptations for TeOS Browser 1.0 X Remake (preserves all 14 themes) */
+
+html, body.android-port {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.android-port button,
+body.android-port .tab,
+body.android-port .icon,
+body.android-port .tile {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Remove macOS traffic-light padding on Android */
+body.android-port .tabsline {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  -webkit-app-region: no-drag !important;
+}
+
+body.android-port #tabs,
+body.android-port #subline,
+body.android-port .navline {
+  -webkit-app-region: no-drag !important;
+}
+
+/* Touch-scrollable tab strip */
+body.android-port #tabs {
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+body.android-port #tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Touch-scrollable nav toolbar on compact phones */
+body.android-port .navline {
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  gap: 4px !important;
+}
+body.android-port .navline::-webkit-scrollbar {
+  display: none;
+}
+
+body.android-port .navline > .icon,
+body.android-port .tabsline > .icon {
+  flex: 0 0 auto;
+  min-width: 34px;
+  min-height: 36px;
+}
+
+body.android-port .tab {
+  min-height: 34px;
+  flex: 0 0 auto;
+  max-width: 190px;
+}
+
+body.android-port .addressbox {
+  flex: 1 1 148px;
+  min-width: 148px;
+  min-height: 36px;
+}
+
+body.android-port #address {
+  font-size: 14px;
+  min-width: 0;
+}
+
+/* Fit overlays, settings, dialogs, and popovers comfortably on phones & tablets */
+body.android-port dialog,
+body.android-port #accountDialog,
+body.android-port #settingsDialog {
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 24px) !important;
+}
+
+body.android-port #panel {
+  max-width: calc(100vw - 12px) !important;
+  max-height: calc(100dvh - 118px) !important;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.android-port .downloads-popover,
+body.android-port .media-player-popover {
+  max-width: calc(100vw - 16px) !important;
+  right: 8px !important;
+  max-height: calc(100dvh - 128px) !important;
+  overflow-y: auto;
+}
+
+body.android-port #start {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 600px) {
+  body.android-port #subline {
+    padding: 0 10px !important;
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  body.android-port #subline #status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.android-port .hero {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    gap: 12px;
+  }
+
+  body.android-port .hero h1 {
+    font-size: clamp(22px, 6.2vw, 34px) !important;
+  }
+
+  body.android-port .homecolumns {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  body.android-port .linmark {
+    display: none;
+  }
+}

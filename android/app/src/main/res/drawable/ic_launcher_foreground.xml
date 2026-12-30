@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle compass / browser ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24A30,30 0,1 1,53.99 24Z"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.88" />
+    <!-- Stylized "T" monogram -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,39h38v7.5h-15.2v25.5h-7.6v-25.5h-15.2z" />
+    <!-- Accent spark dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M68,66a5,5 0,1 1,0.01 0z" />
+</vector>

@@ -32,6 +32,7 @@
 - **macOS Intel (`x64`):** `.dmg` и `.zip`
 - **Windows (`x64`):** `.zip` (`TeOS Browser.exe`)
 - **Linux (universal `x64`):** `.AppImage`
+- **Android (`8.0+`, API 26–35):** `TeOS-Browser-1.0.1-android.apk` — полный порт 1.0 X Remake (все 14 тем, Liquid Glass, MD3 Expressive, TeOS Legacy, 5 языков, плеер, админ-панель со статами Android и спуфингом ОС, `.teosprofile` и нативные вкладки Chromium WebView)
 
 ## Сборка из исходников
 
@@ -41,6 +42,8 @@ npm run start        # запуск в режиме разработки
 npm run dist:mac     # macOS arm64 + x64 (DMG, ZIP)
 npm run dist:win     # Windows x64 (ZIP)
 npm run dist:linux   # Linux x64 (AppImage)
+# Android APK собирается автоматически через GitHub Actions (.github/workflows/build-android.yml)
+# или локально: cd android && ./gradlew assembleRelease
 ```
 
 ## Благодарности
