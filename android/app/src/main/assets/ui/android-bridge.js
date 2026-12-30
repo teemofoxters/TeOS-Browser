@@ -27,6 +27,12 @@
 
   window.__teosReceiveEvent = (channel, jsonStr) => {
     emit(channel, safeParse(jsonStr));
+    if (channel === 'browser:state') {
+      requestAnimationFrame(() => {
+        reportChromeHeight();
+        reportThemeBarColor();
+      });
+    }
   };
 
   window.__teosResolveInvoke = (reqId, jsonStr) => {
@@ -143,25 +149,64 @@
     return origAnchorClick.apply(this, arguments);
   };
 
-  // Report live #chrome height to Android so native tab WebViews align precisely below toolbar
+  // Report live #chrome height and effective theme color to Android
   let lastReportedChromeH = -1;
   function reportChromeHeight() {
     const chrome = document.getElementById('chrome');
-    if (!chrome || !window.AndroidLin || typeof window.AndroidLin.setChromeHeight !== 'function') return;
+    if (!chrome) return;
     const rect = chrome.getBoundingClientRect();
-    const h = Math.ceil(rect.height || 112);
+    const h = Math.ceil(rect.height || 84);
     if (h > 0 && h !== lastReportedChromeH) {
       lastReportedChromeH = h;
-      window.AndroidLin.setChromeHeight(h);
+      document.documentElement.style.setProperty('--android-chrome-h', h + 'px');
+      if (window.AndroidLin && typeof window.AndroidLin.setChromeHeight === 'function') {
+        window.AndroidLin.setChromeHeight(h);
+      }
     }
+  }
+
+  function parseRgba(str) {
+    const m = String(str || '').match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] !== undefined ? Number(m[4]) : 1];
+  }
+
+  let lastBarSig = '';
+  function reportThemeBarColor() {
+    if (!window.AndroidLin || typeof window.AndroidLin.setSystemBarColor !== 'function') return;
+    const chrome = document.getElementById('chrome');
+    const bodyBg = parseRgba(getComputedStyle(document.body).backgroundColor) || [24, 32, 48, 1];
+    const chromeBg = chrome ? parseRgba(getComputedStyle(chrome).backgroundColor) : null;
+    let r = bodyBg[0], g = bodyBg[1], b = bodyBg[2];
+    if (chromeBg && chromeBg[3] > 0.05) {
+      const a = chromeBg[3];
+      r = Math.round(chromeBg[0] * a + bodyBg[0] * (1 - a));
+      g = Math.round(chromeBg[1] * a + bodyBg[1] * (1 - a));
+      b = Math.round(chromeBg[2] * a + bodyBg[2] * (1 - a));
+    }
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const lightIcons = lum < 145;
+    const sig = `${r},${g},${b},${lightIcons}`;
+    if (sig === lastBarSig) return;
+    lastBarSig = sig;
+    try { window.AndroidLin.setSystemBarColor(r, g, b, lightIcons); } catch {}
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('android-port');
     reportChromeHeight();
+    reportThemeBarColor();
     const chrome = document.getElementById('chrome');
     if (chrome && typeof ResizeObserver === 'function') {
       new ResizeObserver(reportChromeHeight).observe(chrome);
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
+        setTimeout(() => {
+          reportChromeHeight();
+          reportThemeBarColor();
+        }, 40);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-md3-palette'] });
     }
     window.addEventListener('resize', () => {
       reportChromeHeight();
@@ -170,6 +215,7 @@
     // Sync initial state once renderer listeners are attached
     setTimeout(() => {
       reportChromeHeight();
+      reportThemeBarColor();
       try { window.AndroidLin?.ready(); } catch {}
     }, 0);
   });

@@ -177,6 +177,8 @@ class MainActivity : Activity() {
     private var topInsetDp = 0
     private var overlayActive = false
     private var isAppFullscreen = false
+    private var dynamicBarColor: Int? = null
+    private var dynamicBarLightIcons: Boolean? = null
     private var defaultUserAgent = ""
     private var pendingIntentUrl: String? = null
     private var materialUnlockFailures = 0
@@ -273,7 +275,30 @@ class MainActivity : Activity() {
             )
         )
 
+        rootLayout.setOnApplyWindowInsetsListener { view, insets ->
+            if (isAppFullscreen || customFullscreenView != null) {
+                view.setPadding(0, 0, 0, 0)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val sys = insets.getInsets(
+                    WindowInsets.Type.systemBars() or
+                        WindowInsets.Type.displayCutout() or
+                        WindowInsets.Type.ime()
+                )
+                view.setPadding(sys.left, sys.top, sys.right, sys.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom
+                )
+            }
+            insets
+        }
+
         setContentView(rootLayout)
+        rootLayout.requestApplyInsets()
     }
 
     private fun defaultPrefs(): JSONObject = JSONObject()
@@ -470,7 +495,7 @@ class MainActivity : Activity() {
         runOnUiThread {
             val dark = prefs.optBoolean("dark", false)
             val theme = prefs.optString("theme", "blend")
-            val barColor = when {
+            val barColor = dynamicBarColor ?: when {
                 dark -> Color.parseColor("#18181f")
                 theme == "classic" -> Color.parseColor("#c0c0c0")
                 theme == "serenity" -> Color.parseColor("#d4d0c8")
@@ -479,14 +504,17 @@ class MainActivity : Activity() {
                 theme == "ios7" -> Color.parseColor("#e8f3f5")
                 theme == "ios26" -> Color.parseColor("#dbe7f7")
                 theme == "aero" -> Color.parseColor("#cfe3f5")
-                theme == "windows8" -> Color.parseColor("#1d1d1d")
+                theme == "windows8" -> Color.parseColor("#0b2447")
                 theme == "windows8-reborn" -> Color.parseColor("#e3edf8")
                 theme == "fluent" -> Color.parseColor("#eef3fa")
                 else -> Color.parseColor("#e9e7df")
             }
-            val lightIcons = dark || theme == "windows8"
+            val lightIcons = dynamicBarLightIcons ?: (dark || theme == "windows8")
             window.statusBarColor = barColor
             window.navigationBarColor = barColor
+            if (::rootLayout.isInitialized) {
+                rootLayout.setBackgroundColor(barColor)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                 window.insetsController?.setSystemBarsAppearance(if (lightIcons) 0 else mask, mask)
@@ -529,6 +557,7 @@ class MainActivity : Activity() {
                     View.SYSTEM_UI_FLAG_VISIBLE
                 }
             }
+            if (::rootLayout.isInitialized) rootLayout.requestApplyInsets()
             updateContentBounds()
         }
     }
@@ -1491,11 +1520,18 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setChromeHeight(heightCssPx: Int) {
-            val h = heightCssPx.coerceIn(72, 220)
+            val h = heightCssPx.coerceIn(56, 220)
             if (h != chromeHeightDp) {
                 chromeHeightDp = h
                 updateContentBounds()
             }
+        }
+
+        @JavascriptInterface
+        fun setSystemBarColor(r: Int, g: Int, b: Int, lightIcons: Boolean) {
+            dynamicBarColor = Color.rgb(r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255))
+            dynamicBarLightIcons = lightIcons
+            applySystemBarColors()
         }
 
         @JavascriptInterface
