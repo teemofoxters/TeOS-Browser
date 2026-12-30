@@ -1520,7 +1520,7 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setChromeHeight(heightCssPx: Int) {
-            val h = heightCssPx.coerceIn(56, 220)
+            val h = heightCssPx.coerceIn(44, 220)
             if (h != chromeHeightDp) {
                 chromeHeightDp = h
                 updateContentBounds()

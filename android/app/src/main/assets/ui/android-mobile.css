@@ -30,9 +30,16 @@ body.android-port .tabsline {
   padding-right: 8px !important;
 }
 
+/* Hide phone-only Chrome controls on tablets (> 720px) */
+.mob-chrome-btn,
+.mob-svg,
+.mob-menu-quickbar {
+  display: none !important;
+}
+
 /* Dynamic chrome-height anchoring for all Android widths */
 body.android-port .page {
-  height: calc(100dvh - var(--android-chrome-h, 88px)) !important;
+  height: calc(100dvh - var(--android-chrome-h, 56px)) !important;
   padding-bottom: 36px !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
@@ -40,38 +47,38 @@ body.android-port .page {
 
 body.android-port .page-backdrop,
 body.android-port .panel {
-  inset: var(--android-chrome-h, 88px) 0 0 0 !important;
-  top: var(--android-chrome-h, 88px) !important;
+  inset: var(--android-chrome-h, 56px) 0 0 0 !important;
+  top: var(--android-chrome-h, 56px) !important;
   height: auto !important;
 }
 
 body.android-port #menuBackdrop {
-  top: var(--android-chrome-h, 88px) !important;
+  top: var(--android-chrome-h, 56px) !important;
 }
 
 body.android-port #osTopBar,
 body.android-port #findBar {
-  top: var(--android-chrome-h, 88px) !important;
+  top: var(--android-chrome-h, 56px) !important;
 }
 
 body.android-port .media-player-popover,
 body.android-port .downloads-popover {
-  top: calc(var(--android-chrome-h, 88px) + 6px) !important;
+  top: calc(var(--android-chrome-h, 56px) + 6px) !important;
   right: 8px !important;
   max-width: calc(100vw - 16px) !important;
-  max-height: calc(100dvh - var(--android-chrome-h, 88px) - 16px) !important;
+  max-height: calc(100dvh - var(--android-chrome-h, 56px) - 16px) !important;
   overflow-y: auto;
 }
 
 body.android-port #themeMenu {
-  top: var(--android-chrome-h, 88px) !important;
+  top: var(--android-chrome-h, 56px) !important;
   max-width: calc(100vw - 12px) !important;
-  max-height: calc(100dvh - var(--android-chrome-h, 88px) - 8px) !important;
+  max-height: calc(100dvh - var(--android-chrome-h, 56px) - 8px) !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Clean touch-scrollable tab strip */
+/* Touch-scrollable tab strip on tablets */
 body.android-port #tabs {
   overflow-x: auto !important;
   overflow-y: hidden;
@@ -84,111 +91,358 @@ body.android-port #tabs::-webkit-scrollbar {
   display: none;
 }
 
-/* Clean compact 2-row header on phones (Pixel 7 Pro & similar) */
+/* Chrome-style single-row top bar on phones (<= 720px): [Home] [(i) URL pill] [+] [[N]] [⋮] */
 @media (max-width: 720px) {
-  body.android-port #chrome {
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-  }
-
-  body.android-port .tabsline {
-    height: 38px !important;
-    padding: 4px 8px 0 8px !important;
-    gap: 4px !important;
-    align-items: center !important;
-  }
-
-  body.android-port #tabs {
-    gap: 4px !important;
-  }
-
-  body.android-port .tab {
-    height: 30px !important;
-    min-width: 92px !important;
-    max-width: 165px !important;
-    padding: 0 8px !important;
-    font-size: 12px !important;
-    flex: 0 0 auto;
-  }
-
-  body.android-port #tabSearch {
-    display: none !important;
-  }
-
-  body.android-port #newTab,
-  body.android-port #menuButton {
-    width: 32px !important;
-    height: 32px !important;
-    min-width: 32px !important;
-    flex: 0 0 32px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  /* Spacious single-row mobile toolbar: Back, Home, wide URL bar, Reload, Player, Settings */
-  body.android-port .navline {
-    height: 46px !important;
-    padding: 4px 8px 6px 8px !important;
-    gap: 4px !important;
-    overflow: visible !important;
-    flex-wrap: nowrap !important;
-  }
-
-  body.android-port #forward,
-  body.android-port #bookmarksButton,
-  body.android-port #historyButton,
-  body.android-port #downloadsButton,
-  body.android-port #pipButton,
-  body.android-port #profileButton {
-    display: none !important;
-  }
-
-  body.android-port .navline > .icon {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    flex: 0 0 34px !important;
-    font-size: 17px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-  }
-
-  body.android-port .addressbox {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    height: 36px !important;
-    padding: 0 6px 0 10px !important;
-    gap: 6px !important;
-  }
-
-  body.android-port #address {
-    font-size: 14px !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
+  body.android-port .tabsline,
   body.android-port #subline {
     display: none !important;
   }
 
-  body.android-port #subline:has(#privateBadge:not([hidden])) {
+  body.android-port #chrome {
+    height: 56px !important;
+    min-height: 56px !important;
     display: flex !important;
-    height: 16px !important;
-    justify-content: flex-end !important;
     align-items: center !important;
-    padding: 0 10px !important;
+    padding: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent) !important;
   }
 
-  body.android-port #subline #status {
+  body.android-port .navline {
+    width: 100% !important;
+    height: 56px !important;
+    padding: 0 6px !important;
+    gap: 2px !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+  }
+
+  /* Hide desktop toolbar buttons; keep only the 5 exact Chrome Android controls */
+  body.android-port #back,
+  body.android-port #forward,
+  body.android-port #reload,
+  body.android-port #bookmark,
+  body.android-port #bookmarksButton,
+  body.android-port #historyButton,
+  body.android-port #downloadsButton,
+  body.android-port #mediaPlayerButton,
+  body.android-port #pipButton,
+  body.android-port #profileButton,
+  body.android-port #settingsButton {
     display: none !important;
   }
 
+  body.android-port #home,
+  body.android-port .mob-chrome-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    flex: 0 0 40px !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+    font-size: 0 !important;
+    line-height: 1 !important;
+    transition: background 120ms ease;
+  }
+
+  body.android-port #home:active,
+  body.android-port .mob-chrome-btn:active {
+    background: color-mix(in srgb, var(--text) 14%, transparent) !important;
+  }
+
+  body.android-port .mob-svg {
+    display: block !important;
+  }
+
+  /* Rounded Chrome address pill */
+  body.android-port .addressbox {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    margin: 0 4px !important;
+    padding: 0 14px 0 10px !important;
+    gap: 8px !important;
+    border-radius: 999px !important;
+    border: 1px solid color-mix(in srgb, var(--text) 10%, transparent) !important;
+    background: color-mix(in srgb, var(--text) 10%, var(--chrome)) !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  body.android-port #security {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+    font-size: 0 !important;
+    color: var(--text) !important;
+    opacity: 0.85;
+  }
+
+  body.android-port #address {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    color: var(--text) !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    padding: 0 !important;
+  }
+
+  body.android-port #address::placeholder {
+    color: var(--text) !important;
+    opacity: 0.56;
+  }
+
+  /* Rounded-square Chrome tab count badge */
+  body.android-port .mob-tab-count-box {
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  body.android-port #mobTabSwitcherBtn.is-private .mob-tab-count-box {
+    background: var(--text);
+    color: var(--chrome);
+  }
+
+  /* Quick-action bar prepended to #themeMenu on phones */
+  body.android-port .mob-menu-quickbar {
+    display: grid !important;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    padding: 8px 8px 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  body.android-port .mob-menu-quickbar button {
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  body.android-port .mob-menu-quickbar button:active {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  body.android-port .mob-menu-quickbar button:disabled {
+    opacity: 0.35;
+  }
+
+  /* Chrome-style Mobile Tab Switcher dialog */
+  dialog.mob-tab-switcher {
+    width: calc(100vw - 20px);
+    max-width: 520px;
+    max-height: 82dvh;
+    border-radius: 20px;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+    overflow: hidden;
+  }
+
+  dialog.mob-tab-switcher[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  dialog.mob-tab-switcher::backdrop {
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(8px);
+  }
+
+  .mob-switcher-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mob-switcher-new,
+  .mob-switcher-priv {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mob-switcher-new {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .mob-switcher-badge {
+    margin-left: auto;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1.5px solid var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .mob-switcher-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    color: var(--text);
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .mob-tab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .mob-tab-card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 118px;
+    color: var(--text);
+  }
+
+  .mob-tab-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  .mob-tab-card.private {
+    background: #1f222a;
+    color: #f3f4f6;
+    border-color: #3f4452;
+  }
+
+  .mob-tab-card-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px 8px 10px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+    min-width: 0;
+  }
+
+  .mob-tab-fav {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    object-fit: contain;
+    flex: 0 0 15px;
+  }
+
+  .mob-tab-glyph {
+    font-size: 13px;
+    opacity: 0.72;
+    flex: 0 0 auto;
+  }
+
+  .mob-tab-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mob-tab-card-close {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    opacity: 0.72;
+    font-size: 17px;
+    line-height: 1;
+    flex: 0 0 24px;
+    padding: 0;
+  }
+
+  .mob-tab-card-body {
+    flex: 1;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    background: color-mix(in srgb, var(--chrome) 45%, transparent);
+  }
+
+  .mob-tab-priv {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+
+  .mob-tab-card-host {
+    font-size: 11px;
+    opacity: 0.68;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* Constrain overlays, dialogs & theme menus cleanly inside phone viewport */
-  body.android-port dialog,
+  body.android-port dialog:not(#mobileTabSwitcher),
   body.android-port #settingsDialog,
   body.android-port #accountDialog,
   body.android-port .folder-dialog,
